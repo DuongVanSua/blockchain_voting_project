@@ -1,0 +1,379 @@
+# @version ^0.4.3
+"""
+@title Election Interface
+@notice Interface for election contract
+"""
+
+# Election State Flags
+flag ElectionState:
+    CREATED
+    ONGOING
+    PAUSED
+    ENDED
+    FINALIZED
+
+# Candidate Struct
+struct Candidate:
+    candidate_id: uint256
+    name: String[100]
+    party: String[100]
+    age: uint256
+    manifesto: String[500]
+    image_hash: bytes32
+    vote_count: uint256
+    is_active: bool
+
+# Vote Struct
+struct Vote:
+    voter: address
+    candidate_id: uint256
+    timestamp: uint256
+    vote_hash: bytes32
+    is_valid: bool
+
+@external
+@view
+def election_id() -> uint256:
+    """
+    @notice Get the election ID
+    @return Election ID
+    """
+    ...
+
+@external
+@view
+def title() -> String[200]:
+    """
+    @notice Get the election title
+    @return Election title
+    """
+    ...
+
+@external
+@view
+def description() -> String[1000]:
+    """
+    @notice Get the election description
+    @return Election description
+    """
+    ...
+
+@external
+@view
+def election_type() -> String[50]:
+    """
+    @notice Get the election type
+    @return Election type
+    """
+    ...
+
+@external
+@view
+def chairperson() -> address:
+    """
+    @notice Get the chairperson address
+    @return Chairperson address
+    """
+    ...
+
+@external
+@view
+def voter_registry() -> address:
+    """
+    @notice Get the voter registry address
+    @return Voter registry address
+    """
+    ...
+
+@external
+@view
+def voting_token() -> address:
+    """
+    @notice Get the voting token address
+    @return Voting token address
+    """
+    ...
+
+@external
+@view
+def start_time() -> uint256:
+    """
+    @notice Get the election start time
+    @return Start timestamp
+    """
+    ...
+
+@external
+@view
+def end_time() -> uint256:
+    """
+    @notice Get the election end time
+    @return End timestamp
+    """
+    ...
+
+@external
+@view
+def state() -> ElectionState:
+    """
+    @notice Get the current election state
+    @return Election state
+    """
+    ...
+
+@external
+@view
+def candidates(_candidate_id: uint256) -> Candidate:
+    """
+    @notice Get candidate information
+    @param _candidate_id Candidate ID
+    @return Candidate struct
+    """
+    ...
+
+@external
+@view
+def total_candidates() -> uint256:
+    """
+    @notice Get total number of candidates
+    @return Total candidates
+    """
+    ...
+
+@external
+@view
+def votes(_voter: address) -> Vote:
+    """
+    @notice Get vote information for a voter
+    @param _voter Voter address
+    @return Vote struct
+    """
+    ...
+
+@external
+@view
+def has_voted(_voter: address) -> bool:
+    """
+    @notice Check if a voter has voted
+    @param _voter Voter address
+    @return True if voted
+    """
+    ...
+
+@external
+@view
+def total_votes() -> uint256:
+    """
+    @notice Get total number of votes cast
+    @return Total votes
+    """
+    ...
+
+@external
+@view
+def winner_id() -> uint256:
+    """
+    @notice Get the winner candidate ID
+    @return Winner ID
+    """
+    ...
+
+@external
+@view
+def winner_vote_count() -> uint256:
+    """
+    @notice Get the winner's vote count
+    @return Winner vote count
+    """
+    ...
+
+@external
+@view
+def allow_realtime_results() -> bool:
+    """
+    @notice Check if realtime results are allowed
+    @return True if allowed
+    """
+    ...
+
+@external
+@view
+def require_token() -> bool:
+    """
+    @notice Check if voting token is required
+    @return True if required
+    """
+    ...
+
+@external
+@view
+def voting_token_amount() -> uint256:
+    """
+    @notice Get the required voting token amount
+    @return Token amount
+    """
+    ...
+
+@external
+def addCandidate(
+    _name: String[100],
+    _party: String[100],
+    _age: uint256,
+    _manifesto: String[500],
+    _image_hash: bytes32
+):
+    """
+    @notice Add a new candidate to the election
+    @param _name Candidate name
+    @param _party Political party
+    @param _age Candidate age
+    @param _manifesto Candidate manifesto
+    @param _image_hash Hash of candidate image
+    """
+    ...
+
+@external
+def removeCandidate(_candidate_id: uint256):
+    """
+    @notice Remove a candidate from the election
+    @param _candidate_id ID of candidate to remove
+    """
+    ...
+
+@external
+def startElection():
+    """
+    @notice Start the election
+    """
+    ...
+
+@external
+def pauseElection():
+    """
+    @notice Pause the election
+    """
+    ...
+
+@external
+def resumeElection():
+    """
+    @notice Resume the paused election
+    """
+    ...
+
+@external
+def endElection():
+    """
+    @notice End the election
+    """
+    ...
+
+@external
+def vote(_candidate_id: uint256, _vote_hash: bytes32):
+    """
+    @notice Cast a vote for a candidate
+    @param _candidate_id ID of the candidate to vote for
+    @param _vote_hash Encrypted vote hash for privacy
+    """
+    ...
+
+@external
+def finalizeElection():
+    """
+    @notice Finalize the election and determine winner
+    """
+    ...
+
+@external
+@view
+def getCandidate(_candidate_id: uint256) -> Candidate:
+    """
+    @notice Get candidate information
+    @param _candidate_id Candidate ID
+    @return Candidate struct
+    """
+    ...
+
+@external
+@view
+def getAllCandidates() -> DynArray[Candidate, 1000]:
+    """
+    @notice Get all candidates
+    @return Array of candidates
+    """
+    ...
+
+@external
+@view
+def getResults() -> DynArray[Candidate, 1000]:
+    """
+    @notice Get election results
+    @return Array of candidates with vote counts
+    """
+    ...
+
+@external
+@view
+def getWinner() -> Candidate:
+    """
+    @notice Get the winning candidate
+    @return Winner candidate struct
+    """
+    ...
+
+@external
+@view
+def hasVoterVoted(_voter: address) -> bool:
+    """
+    @notice Check if a voter has voted
+    @param _voter Voter address
+    @return True if voted, False otherwise
+    """
+    ...
+
+@external
+@view
+def getVoteReceipt(_voter: address) -> Vote:
+    """
+    @notice Get vote receipt for a voter
+    @param _voter Voter address
+    @return Vote struct
+    """
+    ...
+
+@external
+@view
+def verifyVote(_voter: address, _vote_hash: bytes32) -> bool:
+    """
+    @notice Verify a vote using its hash
+    @param _voter Voter address
+    @param _vote_hash Vote hash to verify
+    @return True if valid, False otherwise
+    """
+    ...
+
+@external
+@view
+def getElectionInfo() -> (uint256, String[200], String[1000], String[50], uint256, uint256, ElectionState, uint256, uint256):
+    """
+    @notice Get comprehensive election information
+    @return Tuple containing election details
+    """
+    ...
+
+@external
+def updateElectionTimes(_start_time: uint256, _end_time: uint256):
+    """
+    @notice Update election times (only before it starts)
+    @param _start_time New start time
+    @param _end_time New end time
+    """
+    ...
+
+@external
+def transferChairperson(_new_chairperson: address):
+    """
+    @notice Transfer chairperson role
+    @param _new_chairperson New chairperson address
+    """
+    ...

@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+
+# Build artifacts
+build/
+*.json.bak
+
+# Logs
+logs/
+*.log
+
+# Deployment records (keep structure, ignore sensitive data)
+deployments/*/private_keys.json
+deployments/*/mnemonic.txt
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Brownie
+.brownie/
+
+# Ape
+.ape/
+
+# Vyper cache
+__pycache__/
+*.vyc

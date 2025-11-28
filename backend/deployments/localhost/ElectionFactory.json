@@ -1,0 +1,571 @@
+{
+  "address": "0x504E89ac21e69d107cae466133889aDFC06fEB97",
+  "tx_hash": "751f9d4510cf9c4097dd6e49e6e105bdfd0da4fce86933a1664dc0ed3ba26090",
+  "abi": [
+    {
+      "name": "ElectionCreated",
+      "inputs": [
+        {
+          "name": "election_id",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "election_address",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "indexed": false
+        },
+        {
+          "name": "creator",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "ElectionDeactivated",
+      "inputs": [
+        {
+          "name": "election_id",
+          "type": "uint256",
+          "indexed": true
+        },
+        {
+          "name": "election_address",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "deactivated_by",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "OwnershipTransferred",
+      "inputs": [
+        {
+          "name": "previous_owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "new_owner",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "VoterRegistryUpdated",
+      "inputs": [
+        {
+          "name": "old_registry",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "new_registry",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "updated_by",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "name": "VotingTokenUpdated",
+      "inputs": [
+        {
+          "name": "old_token",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "new_token",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "updated_by",
+          "type": "address",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "uint256",
+          "indexed": false
+        }
+      ],
+      "anonymous": false,
+      "type": "event"
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "setElectionBlueprint",
+      "inputs": [
+        {
+          "name": "_blueprint",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "createElection",
+      "inputs": [
+        {
+          "name": "_title",
+          "type": "string"
+        },
+        {
+          "name": "_description",
+          "type": "string"
+        },
+        {
+          "name": "_election_type",
+          "type": "string"
+        },
+        {
+          "name": "_start_time",
+          "type": "uint256"
+        },
+        {
+          "name": "_end_time",
+          "type": "uint256"
+        },
+        {
+          "name": "_allow_realtime_results",
+          "type": "bool"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "deactivateElection",
+      "inputs": [
+        {
+          "name": "_election_id",
+          "type": "uint256"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "getElection",
+      "inputs": [
+        {
+          "name": "_election_id",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple",
+          "components": [
+            {
+              "name": "election_address",
+              "type": "address"
+            },
+            {
+              "name": "election_id",
+              "type": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "name": "creation_time",
+              "type": "uint256"
+            },
+            {
+              "name": "is_active",
+              "type": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "getAllElections",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple[]",
+          "components": [
+            {
+              "name": "election_address",
+              "type": "address"
+            },
+            {
+              "name": "election_id",
+              "type": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "name": "creation_time",
+              "type": "uint256"
+            },
+            {
+              "name": "is_active",
+              "type": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "getActiveElections",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple[]",
+          "components": [
+            {
+              "name": "election_address",
+              "type": "address"
+            },
+            {
+              "name": "election_id",
+              "type": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "name": "creation_time",
+              "type": "uint256"
+            },
+            {
+              "name": "is_active",
+              "type": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "getElectionsByCreator",
+      "inputs": [
+        {
+          "name": "_creator",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple[]",
+          "components": [
+            {
+              "name": "election_address",
+              "type": "address"
+            },
+            {
+              "name": "election_id",
+              "type": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "name": "creation_time",
+              "type": "uint256"
+            },
+            {
+              "name": "is_active",
+              "type": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "isElectionContract",
+      "inputs": [
+        {
+          "name": "_address",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "updateVoterRegistry",
+      "inputs": [
+        {
+          "name": "_new_registry",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "updateVotingToken",
+      "inputs": [
+        {
+          "name": "_new_token",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "function",
+      "name": "transferOwnership",
+      "inputs": [
+        {
+          "name": "_new_owner",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "owner",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "voter_registry",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "voting_token",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "elections",
+      "inputs": [
+        {
+          "name": "arg0",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "tuple",
+          "components": [
+            {
+              "name": "election_address",
+              "type": "address"
+            },
+            {
+              "name": "election_id",
+              "type": "uint256"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "creator",
+              "type": "address"
+            },
+            {
+              "name": "creation_time",
+              "type": "uint256"
+            },
+            {
+              "name": "is_active",
+              "type": "bool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "election_addresses",
+      "inputs": [
+        {
+          "name": "arg0",
+          "type": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "total_elections",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "is_election",
+      "inputs": [
+        {
+          "name": "arg0",
+          "type": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "stateMutability": "view",
+      "type": "function",
+      "name": "election_blueprint",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address"
+        }
+      ]
+    },
+    {
+      "stateMutability": "nonpayable",
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "_voter_registry",
+          "type": "address"
+        },
+        {
+          "name": "_voting_token",
+          "type": "address"
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "timestamp": 1764316665,
+  "network": "localhost"
+}

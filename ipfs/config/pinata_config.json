@@ -1,0 +1,4 @@
+{
+  "jwt": "PINATA_JWT_PLACEHOLDER",
+  "gateway": "https://gateway.pinata.cloud"
+}

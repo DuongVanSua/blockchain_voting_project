@@ -1,0 +1,215 @@
+.candidate-card {
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.candidate-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.candidate-card.selected {
+  border: 2px solid #2563eb;
+  background: #eff6ff;
+}
+
+.candidate-avatar {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.candidate-avatar img,
+.avatar-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 0 auto;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  font-weight: 600;
+}
+
+.selected-badge {
+  position: absolute;
+  bottom: 0;
+  right: calc(50% - 60px + 8px);
+  width: 32px;
+  height: 32px;
+  background: #10b981;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 3px solid white;
+  animation: scaleIn 0.2s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.candidate-info {
+  margin-bottom: 16px;
+}
+
+.candidate-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0 0 8px 0;
+}
+
+.candidate-party {
+  color: #6b7280;
+  font-size: 14px;
+  margin: 0 0 4px 0;
+}
+
+.candidate-age {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.candidate-actions {
+  margin-top: 16px;
+}
+
+/* List View */
+.candidate-card-list {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.candidate-card-list:hover {
+  background: #f9fafb;
+  border-color: #2563eb;
+}
+
+.candidate-card-list.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.candidate-avatar-list {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.candidate-avatar-list img,
+.candidate-avatar-list .avatar-placeholder {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.candidate-info-list {
+  flex: 1;
+}
+
+.candidate-info-list h4 {
+  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.candidate-actions-list {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.radio-select input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+/* Details Modal */
+.candidate-details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.details-avatar {
+  text-align: center;
+}
+
+.details-avatar img,
+.avatar-placeholder-large {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  margin: 0 auto;
+  object-fit: cover;
+}
+
+.avatar-placeholder-large {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+  font-weight: 600;
+}
+
+.details-info h3 {
+  margin: 0 0 16px 0;
+  text-align: center;
+}
+
+.details-info p {
+  margin-bottom: 8px;
+}
+
+.details-bio,
+.details-policies {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.details-bio h4,
+.details-policies h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+}
+
+.details-policies ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.details-policies li {
+  margin-bottom: 8px;
+}
+
+.details-actions {
+  margin-top: 8px;
+}
+

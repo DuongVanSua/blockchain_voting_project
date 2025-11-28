@@ -1,0 +1,12 @@
+{
+  "contracts": {
+    "VotingToken": "0x161Bff9Cdb34fBc7201d0E52Bff2e5257B411839",
+    "VoterRegistry": "0xe01F7d1a53FA3996e4cE3D1D851D96FF485b835c",
+    "ElectionFactory": "0x504E89ac21e69d107cae466133889aDFC06fEB97"
+  },
+  "network": {
+    "name": "localhost",
+    "rpc_url": "http://127.0.0.1:8545",
+    "chain_id": 1337
+  }
+}

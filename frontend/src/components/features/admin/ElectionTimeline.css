@@ -1,0 +1,157 @@
+.election-timeline {
+  padding: 24px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.timeline-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.timeline-status {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.timeline-status.upcoming {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.timeline-status.active {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.timeline-status.ended {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.timeline-container {
+  display: flex;
+  height: 120px;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+
+.timeline-phase {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.registration-phase {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  border-right: 2px solid #3b82f6;
+}
+
+.voting-phase {
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+}
+
+.phase-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.phase-date {
+  font-size: 11px;
+  color: #6b7280;
+  text-align: center;
+}
+
+.phase-dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.phase-separator {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.phase-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.timeline-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.timeline-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.detail-value {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 600;
+}
+
+.election-timeline-empty {
+  padding: 48px;
+  text-align: center;
+  color: #9ca3af;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 2px dashed #e5e7eb;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .timeline-container {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .timeline-phase {
+    width: 100% !important;
+    min-height: 80px;
+  }
+
+  .phase-dates {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+

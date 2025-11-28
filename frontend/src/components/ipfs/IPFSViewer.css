@@ -1,0 +1,33 @@
+.ipfs-viewer {
+  width: 100%;
+}
+
+.ipfs-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.ipfs-json {
+  background: #f9fafb;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 12px;
+  font-family: monospace;
+}
+
+.ipfs-text {
+  padding: 16px;
+  text-align: center;
+}
+
+.ipfs-text a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.ipfs-text a:hover {
+  text-decoration: underline;
+}
+

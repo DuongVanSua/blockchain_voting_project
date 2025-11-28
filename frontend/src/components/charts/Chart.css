@@ -1,0 +1,21 @@
+/* Chart container styles */
+.recharts-wrapper {
+  font-family: var(--font-family);
+}
+
+.recharts-tooltip-wrapper {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  padding: 8px;
+}
+
+.recharts-legend-wrapper {
+  margin-top: 16px;
+}
+
+.recharts-legend-item {
+  font-size: 14px;
+}
+

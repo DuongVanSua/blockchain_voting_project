@@ -1,0 +1,8 @@
+{
+  "schema": "election",
+  "fields": [
+    "title",
+    "description",
+    "assets"
+  ]
+}

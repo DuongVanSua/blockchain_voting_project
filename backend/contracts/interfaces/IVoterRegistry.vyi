@@ -1,0 +1,229 @@
+# @version ^0.4.3
+"""
+@title Voter Registry Interface
+@notice Interface for voter registration and verification system
+"""
+
+# Voter Status Flags
+flag VoterStatus:
+    REGISTERED
+    VERIFIED
+    APPROVED
+    BLOCKED
+
+# Voter Struct
+struct Voter:
+    voter_address: address
+    voter_id: String[64]
+    name: String[100]
+    age: uint256
+    status: VoterStatus
+    registration_time: uint256
+    approval_time: uint256
+    kyc_hash: bytes32
+
+@external
+@view
+def owner() -> address:
+    """
+    @notice Get the contract owner
+    @return Owner address
+    """
+    ...
+
+@external
+@view
+def chairpersons(_address: address) -> bool:
+    """
+    @notice Check if an address is a chairperson
+    @param _address Address to check
+    @return True if chairperson
+    """
+    ...
+
+@external
+@view
+def voters(_address: address) -> Voter:
+    """
+    @notice Get voter information
+    @param _address Voter address
+    @return Voter struct
+    """
+    ...
+
+@external
+@view
+def voter_by_id(_voter_id: String[64]) -> address:
+    """
+    @notice Get voter address by voter ID
+    @param _voter_id Voter ID
+    @return Voter address
+    """
+    ...
+
+@external
+@view
+def total_voters() -> uint256:
+    """
+    @notice Get total number of registered voters
+    @return Total voters
+    """
+    ...
+
+@external
+@view
+def total_approved_voters() -> uint256:
+    """
+    @notice Get total number of approved voters
+    @return Total approved voters
+    """
+    ...
+
+@external
+@view
+def total_blocked_voters() -> uint256:
+    """
+    @notice Get total number of blocked voters
+    @return Total blocked voters
+    """
+    ...
+
+@external
+@view
+def min_voting_age() -> uint256:
+    """
+    @notice Get minimum voting age
+    @return Minimum age
+    """
+    ...
+
+@external
+def addChairperson(_chairperson: address):
+    """
+    @notice Add a new chairperson
+    @param _chairperson Address to grant chairperson rights
+    """
+    ...
+
+@external
+def removeChairperson(_chairperson: address):
+    """
+    @notice Remove a chairperson
+    @param _chairperson Address to revoke chairperson rights
+    """
+    ...
+
+@external
+def registerVoter(
+    _voter_id: String[64],
+    _name: String[100],
+    _age: uint256,
+    _kyc_hash: bytes32
+):
+    """
+    @notice Register a new voter
+    @param _voter_id Unique voter ID
+    @param _name Voter's full name
+    @param _age Voter's age
+    @param _kyc_hash Hash of KYC documents
+    """
+    ...
+
+@external
+def approveVoter(_voter_address: address):
+    """
+    @notice Approve a registered voter
+    @param _voter_address Address of the voter to approve
+    """
+    ...
+
+@external
+def rejectVoter(_voter_address: address, _reason: String[256]):
+    """
+    @notice Reject a voter registration
+    @param _voter_address Address of the voter to reject
+    @param _reason Reason for rejection
+    """
+    ...
+
+@external
+def blockVoter(_voter_address: address, _reason: String[256]):
+    """
+    @notice Block a voter
+    @param _voter_address Address of the voter to block
+    @param _reason Reason for blocking
+    """
+    ...
+
+@external
+def unblockVoter(_voter_address: address):
+    """
+    @notice Unblock a voter
+    @param _voter_address Address of the voter to unblock
+    """
+    ...
+
+@external
+@view
+def isVoterEligible(_voter_address: address) -> bool:
+    """
+    @notice Check if a voter is eligible to vote
+    @param _voter_address Address of the voter
+    @return True if eligible, False otherwise
+    """
+    ...
+
+@external
+@view
+def getVoterInfo(_voter_address: address) -> Voter:
+    """
+    @notice Get voter information
+    @param _voter_address Address of the voter
+    @return Voter struct
+    """
+    ...
+
+@external
+@view
+def getVoterByID(_voter_id: String[64]) -> Voter:
+    """
+    @notice Get voter by ID
+    @param _voter_id Voter ID
+    @return Voter struct
+    """
+    ...
+
+@external
+@view
+def getAllVoters() -> DynArray[address, 1000000]:
+    """
+    @notice Get all registered voter addresses
+    @return Array of voter addresses
+    """
+    ...
+
+@external
+@view
+def isChairperson(_address: address) -> bool:
+    """
+    @notice Check if an address is a chairperson
+    @param _address Address to check
+    @return True if chairperson, False otherwise
+    """
+    ...
+
+@external
+def updateMinVotingAge(_new_age: uint256):
+    """
+    @notice Update minimum voting age
+    @param _new_age New minimum age
+    """
+    ...
+
+@external
+def transferOwnership(_new_owner: address):
+    """
+    @notice Transfer contract ownership
+    @param _new_owner New owner address
+    """
+    ...

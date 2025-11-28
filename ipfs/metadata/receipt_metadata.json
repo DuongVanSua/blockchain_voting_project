@@ -1,0 +1,8 @@
+{
+  "schema": "receipt",
+  "fields": [
+    "voter",
+    "cid",
+    "timestamp"
+  ]
+}

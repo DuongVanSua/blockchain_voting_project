@@ -1,0 +1,8 @@
+{
+  "schema": "kyc",
+  "fields": [
+    "name",
+    "id",
+    "documents"
+  ]
+}

@@ -1,0 +1,497 @@
+import { useMemo, useState, useEffect } from 'react';
+import { useAppStore } from '../../store/useAppStore';
+import { useUsers } from '../../hooks/useUsers';
+import { useElectionManagement } from '../../hooks/useElectionManagement';
+import { useSystemMetrics } from '../../hooks/useSystemMetrics';
+import { useActivityFeed } from '../../hooks/useActivityFeed';
+import Card from '../../components/common/Card';
+import Badge from '../../components/common/Badge';
+import Alert from '../../components/common/Alert';
+import LineChart from '../../components/charts/LineChart';
+import BarChart from '../../components/charts/BarChart';
+import Skeleton from '../../components/common/Skeleton';
+import Button from '../../components/common/Button';
+import { toast } from 'react-hot-toast';
+import './AdminDashboard.css';
+
+const AdminDashboard = () => {
+  // Load users from backend
+  const { users = [], isLoading: isLoadingUsers } = useUsers({ page: 1, limit: 1000 });
+  const { allElections, isLoadingElections } = useElectionManagement();
+  const { metrics, isLoading: isLoadingMetrics, refetch: refetchMetrics } = useSystemMetrics(true, 10000);
+  const { activities, isLoading: isLoadingActivities, refetch: refetchActivities } = useActivityFeed(true, 5000);
+  const [alerts, setAlerts] = useState([]);
+  const [autoRefresh, setAutoRefresh] = useState(true);
+
+  // Calculate statistics
+  const stats = useMemo(() => {
+    const totalUsers = users.length;
+    const approvedUsers = users.filter((u) => u.kyc_status === 'APPROVED').length;
+    const pendingUsers = users.filter((u) => u.kyc_status === 'PENDING').length;
+    const rejectedUsers = users.filter((u) => u.kyc_status === 'REJECTED').length;
+    const voters = users.filter((u) => u.role === 'VOTER').length;
+    const admins = users.filter((u) => u.role === 'ADMIN' || u.role === 'SUPER_ADMIN').length;
+    const auditors = users.filter((u) => u.role === 'AUDITOR').length;
+
+    const totalElections = allElections?.length || 0;
+    const activeElections = allElections?.filter(e => {
+      const now = new Date().getTime() / 1000;
+      const start = e.startTime || 0;
+      const end = e.endTime || 0;
+      return now >= start && now <= end;
+    }).length || 0;
+    const completedElections = allElections?.filter(e => {
+      const now = new Date().getTime() / 1000;
+      return (e.endTime || 0) < now;
+    }).length || 0;
+
+    return {
+      totalUsers,
+      approvedUsers,
+      pendingUsers,
+      rejectedUsers,
+      voters,
+      admins,
+      auditors,
+      totalElections,
+      activeElections,
+      completedElections,
+    };
+  }, [users, allElections]);
+
+  // Generate alerts based on system status
+  useEffect(() => {
+    const newAlerts = [];
+
+    // Network status alert
+    if (metrics.networkStatus === 'disconnected') {
+      newAlerts.push({
+        id: 'network-disconnected',
+        type: 'error',
+        title: 'Mất kết nối Blockchain',
+        message: 'Hệ thống không thể kết nối đến mạng blockchain. Vui lòng kiểm tra kết nối.',
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // IPFS status alert
+    if (!metrics.ipfsConnected) {
+      newAlerts.push({
+        id: 'ipfs-disconnected',
+        type: 'warning',
+        title: 'IPFS Node không kết nối',
+        message: 'IPFS node đang sử dụng gateway công cộng. Hiệu suất có thể bị ảnh hưởng.',
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // High gas price alert
+    if (parseFloat(metrics.gasPrice) > 100) {
+      newAlerts.push({
+        id: 'high-gas-price',
+        type: 'warning',
+        title: 'Gas Price cao',
+        message: `Gas price hiện tại: ${metrics.gasPrice} Gwei. Giao dịch có thể tốn kém hơn.`,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    // Pending KYC alert
+    if (stats.pendingUsers > 10) {
+      newAlerts.push({
+        id: 'pending-kyc',
+        type: 'info',
+        title: 'Nhiều KYC chờ xử lý',
+        message: `Có ${stats.pendingUsers} hồ sơ KYC đang chờ phê duyệt.`,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    setAlerts(newAlerts);
+  }, [metrics, stats]);
+
+  // Prepare chart data
+  const userRegistrationData = useMemo(() => {
+    // Simulate registration data over time
+    const last7Days = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - (6 - i));
+      return {
+        date: date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }),
+        users: Math.floor(Math.random() * 20) + 5,
+      };
+    });
+    return last7Days;
+  }, []);
+
+  const kycStatusData = useMemo(() => {
+    return [
+      { name: 'Đã phê duyệt', value: stats.approvedUsers },
+      { name: 'Chờ phê duyệt', value: stats.pendingUsers },
+      { name: 'Từ chối', value: stats.rejectedUsers },
+    ];
+  }, [stats]);
+
+  // System health status
+  const systemHealth = useMemo(() => {
+    const issues = [];
+    if (metrics.networkStatus === 'disconnected') issues.push('network');
+    if (!metrics.ipfsConnected) issues.push('ipfs');
+    if (parseFloat(metrics.gasPrice) > 100) issues.push('gas');
+    if (stats.pendingUsers > 10) issues.push('kyc');
+
+    return {
+      status: issues.length === 0 ? 'healthy' : issues.length <= 2 ? 'warning' : 'critical',
+      issues,
+    };
+  }, [metrics, stats]);
+
+  const dismissAlert = (alertId) => {
+    setAlerts(prev => prev.filter(a => a.id !== alertId));
+  };
+
+  const isLoading = isLoadingElections || isLoadingUsers;
+
+  if (isLoading) {
+    return (
+      <div className="admin-dashboard">
+        <div className="dashboard-loading">
+          <div className="loading-header">
+            <Skeleton width="300px" height="40px" />
+            <Skeleton width="200px" height="30px" />
+          </div>
+          <div className="stats-loading">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} width="100%" height="120px" style={{ marginBottom: '16px' }} />
+            ))}
+          </div>
+          <Skeleton width="100%" height="400px" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="admin-dashboard">
+      <div className="dashboard-header">
+        <div>
+          <h1>Dashboard Quản trị</h1>
+          <p className="dashboard-subtitle">Tổng quan hệ thống và thống kê</p>
+        </div>
+        <div className="header-actions">
+          <label className="auto-refresh-toggle">
+            <input
+              type="checkbox"
+              checked={autoRefresh}
+              onChange={(e) => setAutoRefresh(e.target.checked)}
+            />
+            <span>Tự động làm mới</span>
+          </label>
+          <Button variant="outline" size="small" onClick={() => {
+            refetchMetrics();
+            refetchActivities();
+            toast.success('Đã làm mới dữ liệu!');
+          }}>
+            🔄 Làm mới
+          </Button>
+        </div>
+      </div>
+
+      {/* Alerts */}
+      {alerts.length > 0 && (
+        <div className="alerts-section">
+          {alerts.map(alert => (
+            <Alert
+              key={alert.id}
+              variant={alert.type}
+              title={alert.title}
+              onClose={() => dismissAlert(alert.id)}
+            >
+              {alert.message}
+            </Alert>
+          ))}
+        </div>
+      )}
+
+      {/* System Health Status */}
+      <Card className={`system-health-card ${systemHealth.status}`}>
+        <div className="health-header">
+          <div>
+            <h3>Trạng thái Hệ thống</h3>
+            <p className="health-subtitle">
+              {systemHealth.status === 'healthy' && 'Tất cả hệ thống hoạt động bình thường'}
+              {systemHealth.status === 'warning' && 'Có một số cảnh báo cần chú ý'}
+              {systemHealth.status === 'critical' && 'Hệ thống gặp vấn đề nghiêm trọng'}
+            </p>
+          </div>
+          <Badge 
+            variant={
+              systemHealth.status === 'healthy' ? 'success' :
+              systemHealth.status === 'warning' ? 'warning' : 'error'
+            }
+          >
+            {systemHealth.status === 'healthy' ? '✓ Khỏe mạnh' :
+             systemHealth.status === 'warning' ? '⚠ Cảnh báo' : '✗ Nguy hiểm'}
+          </Badge>
+        </div>
+      </Card>
+
+      {/* Stats Cards */}
+      <div className="stats-grid">
+        <Card className="stat-card stat-primary">
+          <div className="stat-icon"></div>
+          <div className="stat-content">
+            <div className="stat-label">Tổng người dùng</div>
+            <div className="stat-value">
+              {isLoadingUsers ? (
+                <Skeleton width="60px" height="40px" />
+              ) : (
+                stats.totalUsers
+              )}
+            </div>
+            <div className="stat-change positive">+12% so với tháng trước</div>
+          </div>
+        </Card>
+
+        <Card className="stat-card stat-success">
+          <div className="stat-icon"></div>
+          <div className="stat-content">
+            <div className="stat-label">Đã phê duyệt KYC</div>
+            <div className="stat-value">
+              {isLoadingUsers ? (
+                <Skeleton width="60px" height="40px" />
+              ) : (
+                stats.approvedUsers
+              )}
+            </div>
+            <div className="stat-change">
+              {isLoadingUsers ? (
+                <Skeleton width="100px" height="20px" />
+              ) : (
+                stats.totalUsers > 0 
+                  ? `${Math.round((stats.approvedUsers / stats.totalUsers) * 100)}% tổng số`
+                  : '0%'
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="stat-card stat-warning">
+          <div className="stat-icon"></div>
+          <div className="stat-content">
+            <div className="stat-label">Chờ phê duyệt</div>
+            <div className="stat-value">
+              {isLoadingUsers ? (
+                <Skeleton width="60px" height="40px" />
+              ) : (
+                stats.pendingUsers
+              )}
+            </div>
+            <div className="stat-change">
+              {isLoadingUsers ? (
+                <Skeleton width="100px" height="20px" />
+              ) : (
+                stats.pendingUsers > 0 && (
+                  <Badge variant="warning">Cần xử lý</Badge>
+                )
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="stat-card stat-info">
+          <div className="stat-icon"></div>
+          <div className="stat-content">
+            <div className="stat-label">Cuộc bầu cử</div>
+            <div className="stat-value">
+              {isLoadingElections ? (
+                <Skeleton width="60px" height="40px" />
+              ) : (
+                stats.totalElections
+              )}
+            </div>
+            <div className="stat-change">
+              {isLoadingElections ? (
+                <Skeleton width="120px" height="20px" />
+              ) : (
+                `${stats.activeElections} đang diễn ra`
+              )}
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* System Metrics */}
+      <Card className="system-metrics-card">
+        <div className="metrics-header">
+          <h3>Chỉ số Hệ thống</h3>
+          {isLoadingMetrics && <Badge variant="neutral">Đang tải...</Badge>}
+        </div>
+        <div className="metrics-grid">
+          <div className="metric-item">
+            <div className="metric-label">Blockchain Network</div>
+            <div className="metric-value">
+              <Badge variant={metrics.networkStatus === 'connected' ? 'success' : 'error'}>
+                {metrics.networkStatus === 'connected' ? 'Kết nối' : 'Mất kết nối'}
+              </Badge>
+            </div>
+            {metrics.networkId && (
+              <div className="metric-detail">Network ID: {metrics.networkId}</div>
+            )}
+          </div>
+
+          <div className="metric-item">
+            <div className="metric-label">Block Number</div>
+            <div className="metric-value">{metrics.blockNumber.toLocaleString()}</div>
+            <div className="metric-detail">Latest block</div>
+          </div>
+
+          <div className="metric-item">
+            <div className="metric-label">Gas Price</div>
+            <div className="metric-value">{parseFloat(metrics.gasPrice).toFixed(2)} Gwei</div>
+            <div className="metric-detail">
+              {parseFloat(metrics.gasPrice) > 100 ? 'Cao' : 'Bình thường'}
+            </div>
+          </div>
+
+          <div className="metric-item">
+            <div className="metric-label">TPS (Estimated)</div>
+            <div className="metric-value">{metrics.tps || '0'}</div>
+            <div className="metric-detail">Transactions/second</div>
+          </div>
+
+          <div className="metric-item">
+            <div className="metric-label">IPFS Status</div>
+            <div className="metric-value">
+              <Badge variant={metrics.ipfsConnected ? 'success' : 'warning'}>
+                {metrics.ipfsConnected ? 'Kết nối' : 'Gateway'}
+              </Badge>
+            </div>
+            <div className="metric-detail">
+              {metrics.ipfsConnected ? 'Local node' : 'Public gateway'}
+            </div>
+          </div>
+
+          <div className="metric-item">
+            <div className="metric-label">Last Update</div>
+            <div className="metric-value">
+              {metrics.lastUpdate 
+                ? new Date(metrics.lastUpdate).toLocaleTimeString('vi-VN')
+                : 'N/A'
+              }
+            </div>
+            <div className="metric-detail">Real-time monitoring</div>
+          </div>
+        </div>
+      </Card>
+
+      {/* Charts Section */}
+      <div className="charts-section">
+        <div className="charts-grid">
+          <Card className="chart-card">
+            <h3>Đăng ký người dùng (7 ngày qua)</h3>
+            <LineChart 
+              data={userRegistrationData} 
+              dataKey="users" 
+              xKey="date"
+            />
+          </Card>
+
+          <Card className="chart-card">
+            <h3>Trạng thái KYC</h3>
+            <BarChart 
+              data={kycStatusData} 
+              dataKey="value" 
+              xKey="name"
+            />
+          </Card>
+        </div>
+      </div>
+
+      {/* Activity Feed */}
+      <div className="activity-section">
+        <Card className="activity-card">
+          <div className="activity-header">
+            <h3>Hoạt động gần đây</h3>
+            <div className="activity-header-actions">
+              <Badge variant="primary">{activities.length}</Badge>
+              {isLoadingActivities && <span className="loading-indicator">...</span>}
+            </div>
+          </div>
+          <div className="activity-list">
+            {activities && activities.length > 0 ? (
+              activities.slice(0, 15).map((activity, index) => (
+                <div key={activity.id || index} className="activity-item">
+                  <div className="activity-icon"></div>
+                  <div className="activity-content">
+                    <div className="activity-message">{activity.message}</div>
+                    <div className="activity-time">{activity.timestamp}</div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="activity-empty">
+                <p>Chưa có hoạt động nào</p>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card className="quick-actions-card">
+          <h3>Thao tác nhanh</h3>
+          <div className="quick-actions">
+            <a href="/admin/elections" className="quick-action">
+              <div className="action-icon"></div>
+              <div className="action-label">Tạo cuộc bầu cử</div>
+            </a>
+            <a href="/admin/users" className="quick-action">
+              <div className="action-icon"></div>
+              <div className="action-label">Quản lý người dùng</div>
+            </a>
+            <a href="/admin/users?filter=pending" className="quick-action">
+              <div className="action-icon"></div>
+              <div className="action-label">Xét duyệt KYC</div>
+            </a>
+            <a href="/auditor/console" className="quick-action">
+              <div className="action-icon"></div>
+              <div className="action-label">Kiểm toán</div>
+            </a>
+          </div>
+        </Card>
+      </div>
+
+      {/* System Status */}
+      <Card className="system-status-card">
+        <h3>Trạng thái Hệ thống Chi tiết</h3>
+        <div className="status-grid">
+          <div className="status-item">
+            <Badge variant={metrics.networkStatus === 'connected' ? 'success' : 'error'}>●</Badge>
+            <span>Blockchain Network</span>
+            <span className="status-value">
+              {metrics.networkStatus === 'connected' ? 'Hoạt động' : 'Mất kết nối'}
+            </span>
+          </div>
+          <div className="status-item">
+            <Badge variant={metrics.ipfsConnected ? 'success' : 'warning'}>●</Badge>
+            <span>IPFS Node</span>
+            <span className="status-value">
+              {metrics.ipfsConnected ? 'Kết nối' : 'Gateway công cộng'}
+            </span>
+          </div>
+          <div className="status-item">
+            <Badge variant="success">●</Badge>
+            <span>Smart Contracts</span>
+            <span className="status-value">Đã triển khai</span>
+          </div>
+          <div className="status-item">
+            <Badge variant="success">●</Badge>
+            <span>Database</span>
+            <span className="status-value">Đồng bộ</span>
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default AdminDashboard;

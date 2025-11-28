@@ -1,0 +1,163 @@
+.kyc-status {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--spacing-6);
+}
+
+.kyc-status-header {
+  text-align: center;
+  margin-bottom: var(--spacing-8);
+}
+
+.kyc-status-header h1 {
+  font-size: var(--font-size-3xl);
+  color: var(--text-primary);
+}
+
+.kyc-status-card {
+  padding: var(--spacing-8);
+}
+
+.status-display {
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+}
+
+.status-icon {
+  font-size: 64px;
+  margin-bottom: var(--spacing-4);
+}
+
+.status-display h2 {
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-4);
+  color: var(--text-primary);
+}
+
+.status-description {
+  text-align: center;
+  margin-bottom: var(--spacing-6);
+  color: var(--text-secondary);
+}
+
+/* Timeline */
+.kyc-timeline {
+  position: relative;
+  padding: var(--spacing-6) 0;
+  margin-bottom: var(--spacing-6);
+}
+
+.kyc-timeline::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--gray-200);
+}
+
+.timeline-item {
+  position: relative;
+  padding-left: var(--spacing-12);
+  margin-bottom: var(--spacing-6);
+}
+
+.timeline-item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 12px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gray-300);
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--gray-300);
+  transition: all 0.3s ease;
+}
+
+.timeline-item.completed .timeline-dot {
+  background: var(--secondary);
+  box-shadow: 0 0 0 2px var(--secondary);
+}
+
+.timeline-item.active .timeline-dot {
+  background: var(--warning);
+  box-shadow: 0 0 0 2px var(--warning);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.timeline-content h4 {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-1);
+}
+
+.timeline-item.completed .timeline-content h4 {
+  color: var(--secondary);
+}
+
+.timeline-item.active .timeline-content h4 {
+  color: var(--warning);
+}
+
+.timeline-content p {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* Progress */
+.status-progress {
+  margin-bottom: var(--spacing-6);
+}
+
+.progress-text {
+  display: block;
+  text-align: center;
+  margin-top: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* Rejection Alert */
+.rejection-alert {
+  margin-bottom: var(--spacing-6);
+}
+
+.rejection-alert strong {
+  display: block;
+  margin-bottom: var(--spacing-2);
+}
+
+/* Actions */
+.status-actions {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: center;
+  margin-top: var(--spacing-6);
+}
+
+@media (max-width: 768px) {
+  .status-actions {
+    flex-direction: column;
+  }
+  
+  .status-actions button {
+    width: 100%;
+  }
+}
+
