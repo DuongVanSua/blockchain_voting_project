@@ -1,134 +1,129 @@
 import PropTypes from 'prop-types';
 import Card from '../common/Card';
-import Badge from '../common/Badge';
 import Button from '../common/Button';
 import Alert from '../common/Alert';
-import ProgressBar from '../common/ProgressBar';
 import './KycStatus.css';
 
-const KycStatus = ({ status, rejectionReason }) => {
+const KycStatus = ({ status = 'NONE', rejectionReason }) => {
+  
+  // Helper: Cấu hình trạng thái
   const getStatusConfig = () => {
     switch (status) {
       case 'PENDING':
         return {
           variant: 'warning',
           label: 'Đang chờ xét duyệt',
-          icon: '',
-          description: 'Hồ sơ của bạn đang được xem xét. Vui lòng chờ phản hồi từ hệ thống.',
-          progress: 50,
+          icon: '⏳',
+          description: 'Hồ sơ của bạn đang được hệ thống và quản trị viên xem xét. Quá trình này thường mất 24-48 giờ.',
+          progress: 60,
+          step: 2
         };
       case 'APPROVED':
         return {
           variant: 'success',
           label: 'Đã được phê duyệt',
-          icon: '',
-          description: 'Chúc mừng! Hồ sơ KYC của bạn đã được phê duyệt. Bạn có thể tham gia bầu cử.',
+          icon: '✅',
+          description: 'Chúc mừng! Danh tính của bạn đã được xác minh. Bạn đã có thể tham gia bỏ phiếu.',
           progress: 100,
+          step: 3
         };
       case 'REJECTED':
         return {
           variant: 'error',
           label: 'Đã bị từ chối',
-          icon: '',
-          description: 'Hồ sơ của bạn đã bị từ chối. Vui lòng xem lý do và nộp lại.',
-          progress: 0,
+          icon: '❌',
+          description: 'Hồ sơ của bạn không đạt yêu cầu. Vui lòng kiểm tra lý do và cập nhật lại thông tin.',
+          progress: 100,
+          step: 3
         };
-      default:
+      default: // NONE
         return {
-          variant: 'default',
+          variant: 'neutral',
           label: 'Chưa nộp hồ sơ',
-          icon: '',
-          description: 'Bạn chưa nộp hồ sơ KYC.',
+          icon: '📝',
+          description: 'Vui lòng hoàn thành KYC để kích hoạt quyền bỏ phiếu.',
           progress: 0,
+          step: 0
         };
     }
   };
 
   const config = getStatusConfig();
 
+  // Helper: Render Timeline Item
+  const renderTimelineItem = (stepIndex, title, subtext) => {
+    const isCompleted = config.step > stepIndex || (config.step === stepIndex && status === 'APPROVED');
+    const isActive = config.step === stepIndex && status === 'PENDING';
+    const isRejected = status === 'REJECTED' && stepIndex === 3;
+
+    let statusClass = '';
+    if (isCompleted) statusClass = 'completed';
+    if (isActive) statusClass = 'active';
+    if (isRejected) statusClass = 'rejected';
+
+    return (
+      <div className={`timeline-item ${statusClass}`}>
+        <div className="timeline-marker">
+          <div className="timeline-dot" />
+          {stepIndex < 3 && <div className="timeline-line" />}
+        </div>
+        <div className="timeline-content">
+          <h4>{title}</h4>
+          <p>{subtext}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="kyc-status">
-      <div className="kyc-status-header">
-        <h1>Trạng thái KYC</h1>
+    <div className="kyc-status-container">
+      <div className="kyc-header">
+        <h1 className="kyc-title">Trạng thái KYC</h1>
       </div>
 
       <Card className="kyc-status-card">
-        <div className="status-display">
-          <div className="status-icon">{config.icon}</div>
-          <h2>{config.label}</h2>
-          <Badge variant={config.variant} size="large">
-            {config.label}
-          </Badge>
-        </div>
-
-        <div className="status-description">
-          <p>{config.description}</p>
+        {/* Status Header Icon */}
+        <div className="status-hero">
+          <div className={`status-icon-wrapper ${config.variant}`}>
+            {config.icon}
+          </div>
+          <h2 className="status-label">{config.label}</h2>
+          <p className="status-desc">{config.description}</p>
         </div>
 
         {/* Progress Timeline */}
-        <div className="kyc-timeline">
-          <div className="timeline-item completed">
-            <div className="timeline-dot" />
-            <div className="timeline-content">
-              <h4>Đã nộp hồ sơ</h4>
-              <p>Thông tin và tài liệu đã được gửi</p>
-            </div>
-          </div>
-
-          <div className={`timeline-item ${status !== 'NONE' ? 'completed' : ''} ${status === 'PENDING' ? 'active' : ''}`}>
-            <div className="timeline-dot" />
-            <div className="timeline-content">
-              <h4>Đang xác minh</h4>
-              <p>Hệ thống đang kiểm tra thông tin</p>
-            </div>
-          </div>
-
-          <div className={`timeline-item ${status === 'APPROVED' ? 'completed' : ''} ${status === 'PENDING' ? 'active' : ''}`}>
-            <div className="timeline-dot" />
-            <div className="timeline-content">
-              <h4>Chờ phê duyệt</h4>
-              <p>Đang chờ quản trị viên phê duyệt</p>
-            </div>
-          </div>
-
-          <div className={`timeline-item ${status === 'APPROVED' ? 'completed' : ''}`}>
-            <div className="timeline-dot" />
-            <div className="timeline-content">
-              <h4>Hoàn tất</h4>
-              <p>KYC đã được phê duyệt</p>
-            </div>
-          </div>
+        <div className="kyc-timeline-wrapper">
+          {renderTimelineItem(1, 'Nộp hồ sơ', 'Thông tin và tài liệu đã được gửi lên hệ thống.')}
+          {renderTimelineItem(2, 'Đang xác minh', 'Hệ thống AI và Admin đang kiểm tra tính hợp lệ.')}
+          {renderTimelineItem(3, status === 'REJECTED' ? 'Từ chối' : 'Hoàn tất', status === 'REJECTED' ? 'Hồ sơ không đạt yêu cầu.' : 'Quyền bỏ phiếu đã được kích hoạt.')}
         </div>
 
-        {/* Progress Bar */}
-        <div className="status-progress">
-          <ProgressBar value={config.progress} />
-          <span className="progress-text">{config.progress}% hoàn thành</span>
-        </div>
-
-        {/* Rejection Reason */}
-        {status === 'REJECTED' && rejectionReason && (
-          <Alert variant="error" className="rejection-alert">
-            <strong>Lý do từ chối:</strong>
-            <p>{rejectionReason}</p>
+        {/* Rejection Alert */}
+        {status === 'REJECTED' && (
+          <Alert variant="error" title="Lý do từ chối" className="rejection-alert">
+            {rejectionReason || 'Thông tin không khớp hoặc hình ảnh không rõ nét.'}
           </Alert>
         )}
 
-        {/* Actions */}
+        {/* Action Buttons */}
         <div className="status-actions">
-          {status === 'REJECTED' && (
-            <Button variant="primary" onClick={() => window.location.reload()}>
-              Nộp lại hồ sơ
+          {status === 'REJECTED' ? (
+            <Button variant="primary" onClick={() => window.location.reload()} className="w-full">
+              Cập nhật hồ sơ
+            </Button>
+          ) : status === 'APPROVED' ? (
+            <Button variant="primary" onClick={() => window.location.href = '/voter/dashboard'} className="w-full">
+              Bắt đầu bỏ phiếu
+            </Button>
+          ) : status === 'NONE' ? (
+            <Button variant="primary" onClick={() => window.location.reload()} className="w-full">
+              Bắt đầu KYC
+            </Button>
+          ) : (
+            <Button variant="outline" onClick={() => window.location.href = '/voter/dashboard'} className="w-full">
+              Quay về trang chủ
             </Button>
           )}
-          {status === 'APPROVED' && (
-            <Button variant="primary" onClick={() => window.location.href = '/voter/dashboard'}>
-              Về trang chủ
-            </Button>
-          )}
-          <Button variant="outline" onClick={() => window.location.href = '/voter/dashboard'}>
-            Về trang chủ
-          </Button>
         </div>
       </Card>
     </div>
@@ -136,9 +131,8 @@ const KycStatus = ({ status, rejectionReason }) => {
 };
 
 KycStatus.propTypes = {
-  status: PropTypes.string.isRequired,
+  status: PropTypes.oneOf(['NONE', 'PENDING', 'APPROVED', 'REJECTED']),
   rejectionReason: PropTypes.string,
 };
 
 export default KycStatus;
-

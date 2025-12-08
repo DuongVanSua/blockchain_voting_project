@@ -1,74 +1,112 @@
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5;       /* Indigo */
+  --bg-unchecked: #e5e7eb;        /* Gray 200 */
+  --bg-disabled: #f3f4f6;         /* Gray 50 */
+  --text-main: #374151;           /* Gray 700 */
+  --error-color: #ef4444;         /* Red */
+  --focus-ring: rgba(79, 70, 229, 0.3);
+}
+
 .switch-wrapper {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+/* --- Label Container --- */
 .switch-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
   cursor: pointer;
-  font-size: 14px;
-  color: #374151;
+  position: relative;
+  user-select: none;
+  min-height: 24px;
 }
 
-.switch-label.disabled {
-  cursor: not-allowed;
-  color: #9ca3af;
-}
-
+/* --- Input (Hidden) --- */
 .switch-input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
 }
 
+/* --- Slider Track --- */
 .switch-slider {
   position: relative;
   width: 44px;
   height: 24px;
-  background: #d1d5db;
-  border-radius: 12px;
-  transition: background 0.2s;
+  background-color: var(--bg-unchecked);
+  border-radius: 99px; /* Pill shape */
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06); /* Bóng đổ trong nhẹ */
 }
 
-.switch-slider::after {
-  content: '';
+/* --- Slider Thumb (Nút tròn) --- */
+.switch-thumb {
   position: absolute;
   top: 2px;
   left: 2px;
   width: 20px;
   height: 20px;
-  background: white;
+  background-color: #ffffff;
   border-radius: 50%;
-  transition: transform 0.2s;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.switch-input:checked + .switch-slider {
-  background: #2563eb;
+/* --- States --- */
+
+/* Checked State */
+.switch-input:checked ~ .switch-slider {
+  background-color: var(--primary-color);
 }
 
-.switch-input:checked + .switch-slider::after {
+.switch-input:checked ~ .switch-slider .switch-thumb {
   transform: translateX(20px);
 }
 
-.switch-input:disabled + .switch-slider {
-  background: #f3f4f6;
+/* Focus State (Accessibility) */
+.switch-input:focus-visible ~ .switch-slider {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Disabled State */
+.switch-label.disabled {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
+.switch-label.disabled .switch-slider {
+  background-color: var(--bg-disabled);
+}
+
+/* Error State */
+.switch-label.has-error .switch-slider {
+  background-color: #fca5a5; /* Red 300 */
+}
+
+.switch-label.has-error .switch-input:checked ~ .switch-slider {
+  background-color: var(--error-color);
+}
+
+/* --- Text Styles --- */
 .switch-text {
-  flex: 1;
+  font-size: 14px;
+  color: var(--text-main);
+  font-weight: 500;
 }
 
-.required {
-  color: #ef4444;
+.required-mark {
+  color: var(--error-color);
   margin-left: 4px;
 }
 
-.error-message {
+.switch-error-message {
   font-size: 12px;
-  color: #ef4444;
-  margin-left: 56px;
+  color: var(--error-color);
+  margin-left: 56px; /* Canh thẳng hàng với text (44px switch + 12px gap) */
 }
-

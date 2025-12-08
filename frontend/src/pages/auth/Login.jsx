@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import useAuthStore from '../../store/useAuthStore';
 import Button from '../../components/common/Button';
-import Input from '../../components/common/Input';
 import Card from '../../components/common/Card';
 import Checkbox from '../../components/common/Checkbox';
 import Alert from '../../components/common/Alert';
@@ -18,14 +17,12 @@ const Login = () => {
     rememberMe: false,
   });
   const [errors, setErrors] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  // Validation
   const validate = () => {
     const newErrors = {};
     
-    // Email validation
     if (!formData.email.trim()) {
       newErrors.email = 'Vui lòng nhập email';
     } else {
@@ -35,7 +32,6 @@ const Login = () => {
       }
     }
     
-    // Password validation
     if (!formData.password) {
       newErrors.password = 'Vui lòng nhập mật khẩu';
     } else if (formData.password.length < 6) {
@@ -49,7 +45,6 @@ const Login = () => {
   const handleChange = (field) => (e) => {
     const value = field === 'rememberMe' ? e.target.checked : e.target.value;
     setFormData({ ...formData, [field]: value });
-    // Clear error when user types
     if (errors[field]) {
       setErrors({ ...errors, [field]: null });
     }
@@ -70,14 +65,12 @@ const Login = () => {
       if (result.success) {
         toast.success('Đăng nhập thành công!');
         
-        // Store remember me preference
         if (formData.rememberMe) {
           localStorage.setItem('rememberEmail', formData.email);
         } else {
           localStorage.removeItem('rememberEmail');
         }
         
-        // Redirect based on role
         window.setTimeout(() => {
           const role = result.user.role;
           if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
@@ -102,7 +95,6 @@ const Login = () => {
     }
   };
 
-  // Load remembered email on mount
   useEffect(() => {
     const rememberedEmail = localStorage.getItem('rememberEmail');
     if (rememberedEmail) {
@@ -120,38 +112,59 @@ const Login = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="login-form">
-            <Input
-              label="Email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange('email')}
-              placeholder="Nhập email của bạn"
-              error={errors.email}
-              required
-              disabled={isLoading}
-              autoComplete="email"
-            />
-
-            <div className="password-input-wrapper">
-              <Input
-                label="Mật khẩu"
-                type={showPassword ? 'text' : 'password'}
-                value={formData.password}
-                onChange={handleChange('password')}
-                placeholder="Nhập mật khẩu"
-                error={errors.password}
-                required
+            <div className="form-group">
+              <label className="form-label">
+                Email <span className="required">*</span>
+              </label>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={handleChange('email')}
+                placeholder="Nhập email của bạn"
+                className={`form-input ${errors.email ? 'form-input-error' : ''}`}
                 disabled={isLoading}
-                autoComplete="current-password"
+                autoComplete="email"
               />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-              >
-                {showPassword ? 'Ẩn' : 'Hiện'}
-              </button>
+              {errors.email && <span className="form-error">{errors.email}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">
+                Mật khẩu <span className="required">*</span>
+              </label>
+              <div className="password-input-wrapper">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={formData.password}
+                  onChange={handleChange('password')}
+                  placeholder="Nhập mật khẩu"
+                  className={`form-input ${errors.password ? 'form-input-error' : ''}`}
+                  disabled={isLoading}
+                  autoComplete="off"
+                  data-lpignore="true"
+                  data-form-type="other"
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  tabIndex="-1"
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                >
+                  {showPassword ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+              {errors.password && <span className="form-error">{errors.password}</span>}
             </div>
 
             <div className="login-options">
@@ -190,24 +203,6 @@ const Login = () => {
               Chưa có tài khoản? <Link to="/auth/register">Đăng ký ngay</Link>
             </p>
           </div>
-
-          {/* Demo Accounts Info */}
-          <div className="demo-accounts">
-            <details className="demo-details">
-              <summary>Tài khoản demo</summary>
-              <div className="demo-list">
-                <div className="demo-item">
-                  <strong>Admin:</strong> admin@example.com / admin123
-                </div>
-                <div className="demo-item">
-                  <strong>Voter:</strong> voter@example.com / voter123
-                </div>
-                <div className="demo-item">
-                  <strong>Auditor:</strong> auditor@example.com / auditor123
-                </div>
-              </div>
-            </details>
-          </div>
         </Card>
       </div>
     </div>
@@ -215,4 +210,3 @@ const Login = () => {
 };
 
 export default Login;
-

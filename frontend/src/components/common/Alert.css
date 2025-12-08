@@ -43,26 +43,26 @@
 }
 
 .alert-info {
-  background: #dbeafe;
-  border-color: #3b82f6;
-  color: #1e40af;
+  background: rgba(59, 130, 246, 0.1);
+  border-color: var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .alert-success {
-  background: #d1fae5;
-  border-color: #10b981;
-  color: #065f46;
+  background: rgba(5, 150, 105, 0.1);
+  border-color: var(--secondary);
+  color: var(--secondary-dark);
 }
 
 .alert-warning {
-  background: #fef3c7;
-  border-color: #f59e0b;
-  color: #92400e;
+  background: rgba(217, 119, 6, 0.1);
+  border-color: var(--warning);
+  color: var(--warning);
 }
 
 .alert-error {
-  background: #fee2e2;
-  border-color: #ef4444;
-  color: #991b1b;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: var(--error);
+  color: var(--accent-dark);
 }
 

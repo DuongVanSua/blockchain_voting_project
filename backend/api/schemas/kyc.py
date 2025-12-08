@@ -1,4 +1,3 @@
-"""KYC schemas."""
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional
 from datetime import datetime, date
@@ -6,7 +5,6 @@ from api.models.kyc import KYCStatus
 
 
 class KYCCreate(BaseModel):
-    """KYC creation schema."""
     full_name: str = Field(..., min_length=2, max_length=100)
     national_id: str = Field(..., min_length=9, max_length=20)
     date_of_birth: date
@@ -19,25 +17,21 @@ class KYCCreate(BaseModel):
 
 
 class KYCUpdate(BaseModel):
-    """KYC update schema."""
     full_name: Optional[str] = None
     address: Optional[str] = None
     phone: Optional[str] = None
 
 
 class KYCApprove(BaseModel):
-    """KYC approval schema."""
     admin_notes: Optional[str] = None
 
 
 class KYCReject(BaseModel):
-    """KYC rejection schema."""
     reason: str = Field(..., min_length=10, max_length=500)
     admin_notes: Optional[str] = None
 
 
 class KYCResponse(BaseModel):
-    """KYC response schema."""
     id: int
     user_id: int
     national_id: str
@@ -60,4 +54,3 @@ class KYCResponse(BaseModel):
     
     class Config:
         from_attributes = True
-

@@ -10,7 +10,6 @@ import Button from '../../components/common/Button';
 import Badge from '../../components/common/Badge';
 import Skeleton from '../../components/common/Skeleton';
 import EmptyState from '../../components/common/EmptyState';
-import Input from '../../components/common/Input';
 import { toast } from 'react-hot-toast';
 import { jsPDF } from 'jspdf';
 import * as XLSX from 'xlsx';
@@ -713,13 +712,16 @@ const ResultsCenter = () => {
           </p>
 
           <div className="verification-form">
-            <Input
-              label="Transaction Hash"
-              value={verificationHash}
-              onChange={(e) => setVerificationHash(e.target.value)}
-              placeholder="0x..."
-              className="verification-input"
-            />
+            <div className="form-group">
+              <label className="form-label">Transaction Hash</label>
+              <input
+                type="text"
+                value={verificationHash}
+                onChange={(e) => setVerificationHash(e.target.value)}
+                placeholder="0x..."
+                className="form-input verification-input"
+              />
+            </div>
             <Button variant="primary" onClick={handleVerify}>
               Xác minh
             </Button>

@@ -1,6 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { contractService } from '../services/contractService';
-import { toast } from 'react-hot-toast';
 
 export const useElectionManagement = () => {
   const queryClient = useQueryClient();
@@ -10,20 +9,39 @@ export const useElectionManagement = () => {
     queryKey: ['elections'],
     queryFn: async () => {
       try {
+        // Ensure contracts are initialized
+        const initResult = await contractService.init();
+        if (!initResult.success) {
+          console.warn('Contract initialization failed:', initResult.error);
+          return [];
+        }
+        
         const result = await contractService.getAllElections();
         if (result.success) {
           return result.elections || [];
         }
-        console.warn('Failed to fetch elections:', result.error);
+        // Don't show toast for "Wallet not connected" during auto-refetch
+        // Only log to console
+        if (result.error && !result.error.includes('Wallet not connected')) {
+          console.warn('Failed to fetch elections:', result.error);
+        }
         return [];
       } catch (error) {
-        console.error('Error fetching elections:', error);
+        // Don't show toast for wallet errors during auto-refetch
+        if (!error.message?.includes('Wallet not connected')) {
+          console.error('Error fetching elections:', error);
+        }
         return [];
       }
     },
     refetchInterval: 30000, // Refetch every 30 seconds
     retry: 1,
     retryDelay: 1000,
+    enabled: true, // Always enabled
+    // Don't show error toasts for query errors
+    onError: () => {
+      // Silently handle errors - don't show toast
+    },
   });
 
   // Create election mutation
@@ -44,11 +62,9 @@ export const useElectionManagement = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['elections'] });
-      toast.success('Tạo cuộc bầu cử thành công!');
+      // Don't show toast here - component will handle it via onSuccess callback
     },
-    onError: (error) => {
-      toast.error(`Lỗi: ${error.message}`);
-    },
+    // Don't show error toast here - component will handle it via onError callback
   });
 
   // Get election info

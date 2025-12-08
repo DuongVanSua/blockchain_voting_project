@@ -1,72 +1,121 @@
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5; /* Indigo */
+  --border-color: #d1d5db;  /* Gray 300 */
+  --error-color: #ef4444;   /* Red */
+  --focus-ring: rgba(79, 70, 229, 0.3);
+}
+
 .checkbox-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
+/* --- Label Container --- */
 .checkbox-label {
+  display: inline-flex;
+  align-items: flex-start; /* Căn trên để xử lý text dài nhiều dòng */
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  gap: 10px;
+}
+
+/* --- Input (Hidden visually but accessible) --- */
+.checkbox-input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+/* --- Custom Checkbox Box --- */
+.checkbox-custom {
+  height: 20px;
+  width: 20px;
+  background-color: #fff;
+  border: 2px solid var(--border-color);
+  border-radius: 6px; /* Bo góc mềm mại */
   display: flex;
   align-items: center;
-  gap: 8px;
-  cursor: pointer;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0; /* Không bị co lại nếu label dài */
+}
+
+/* Hover Effect */
+.checkbox-label:hover .checkbox-input:not(:disabled) ~ .checkbox-custom {
+  border-color: var(--primary-color);
+  background-color: #eef2ff; /* Indigo rất nhạt */
+}
+
+/* Checked State */
+.checkbox-input:checked ~ .checkbox-custom {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* Focus State (Accessibility - quan trọng) */
+.checkbox-input:focus-visible ~ .checkbox-custom {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* --- Checkmark Icon (SVG Animation) --- */
+/* Class này áp dụng cho thẻ svg bên trong .checkbox-custom */
+.checkbox-icon {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: white;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.5); /* Thu nhỏ khi chưa check */
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Show Icon when Checked */
+.checkbox-input:checked ~ .checkbox-custom .checkbox-icon {
+  opacity: 1;
+  transform: scale(1); /* Phóng to ra khi check */
+}
+
+/* --- Text Styles --- */
+.checkbox-text {
   font-size: 14px;
   color: #374151;
+  line-height: 20px; /* Khớp với chiều cao checkbox */
+  padding-top: 1px;  /* Tinh chỉnh nhỏ để thẳng hàng */
 }
 
-.checkbox-label.disabled {
-  cursor: not-allowed;
-  color: #9ca3af;
-}
-
-.checkbox-input {
-  display: none;
-}
-
-.checkbox-custom {
-  width: 20px;
-  height: 20px;
-  border: 2px solid #d1d5db;
-  border-radius: 4px;
-  background: white;
-  position: relative;
-  transition: all 0.2s;
-  flex-shrink: 0;
-}
-
-.checkbox-input:checked + .checkbox-custom {
-  background: #2563eb;
-  border-color: #2563eb;
-}
-
-.checkbox-input:checked + .checkbox-custom::after {
-  content: '✓';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  color: white;
-  font-size: 14px;
+.required-mark {
+  color: var(--error-color);
+  margin-left: 4px;
   font-weight: bold;
 }
 
-.checkbox-input:disabled + .checkbox-custom {
-  background: #f3f4f6;
-  border-color: #d1d5db;
-  cursor: not-allowed;
-}
-
-.checkbox-text {
-  flex: 1;
-}
-
-.required {
-  color: #ef4444;
-  margin-left: 4px;
+/* --- Error State --- */
+.has-error .checkbox-custom {
+  border-color: var(--error-color);
 }
 
 .error-message {
   font-size: 12px;
-  color: #ef4444;
-  margin-left: 28px;
+  color: var(--error-color);
+  margin-left: 30px; /* Thụt vào thẳng hàng với text */
+  font-weight: 500;
 }
 
+/* --- Disabled State --- */
+.checkbox-label.disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.checkbox-label.disabled .checkbox-custom {
+  background-color: #f3f4f6;
+  border-color: #e5e7eb;
+}

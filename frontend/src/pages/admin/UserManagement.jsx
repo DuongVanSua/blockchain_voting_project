@@ -3,7 +3,6 @@ import { useUsers } from '../../hooks/useUsers';
 import { useKYCAdmin } from '../../hooks/useKYCAdmin';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import Input from '../../components/common/Input';
 import Select from '../../components/common/Select';
 import Checkbox from '../../components/common/Checkbox';
 import Badge from '../../components/common/Badge';
@@ -34,10 +33,8 @@ const UserManagement = () => {
     refetch: refetchUsers,
     blockUser,
     unblockUser,
-    deleteUser,
     isBlocking,
     isUnblocking,
-    isDeleting,
   } = useUsers(filters);
 
   const {
@@ -118,7 +115,6 @@ const UserManagement = () => {
     try {
       const kycToApprove = selectedUsers
         .map(userId => {
-          const user = users.find(u => u.id === userId);
           const kyc = pendingKYC.find(k => k.user_id === userId);
           return kyc ? { kycId: kyc.id, userId } : null;
         })
@@ -140,7 +136,6 @@ const UserManagement = () => {
     try {
       const kycToReject = selectedUsers
         .map(userId => {
-          const user = users.find(u => u.id === userId);
           const kyc = pendingKYC.find(k => k.user_id === userId);
           return kyc ? { kycId: kyc.id, userId } : null;
         })
@@ -338,13 +333,16 @@ const UserManagement = () => {
           </Button>
         </div>
         <div className="filters-grid">
-          <Input
-            label="Tìm kiếm"
-            placeholder="Tên, email, ID, số điện thoại, địa chỉ ví..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="search-input"
-          />
+          <div className="form-group">
+            <label className="form-label">Tìm kiếm</label>
+            <input
+              type="text"
+              placeholder="Tên, email, ID, số điện thoại, địa chỉ ví..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="form-input search-input"
+            />
+          </div>
           <Select
             label="Trạng thái"
             value={statusFilter}
@@ -384,18 +382,24 @@ const UserManagement = () => {
           <div className="advanced-filters">
             <h4>Bộ lọc nâng cao</h4>
             <div className="advanced-filters-grid">
-              <Input
-                label="Ngày đăng ký từ"
-                type="date"
-                value={dateRangeFilter.start}
-                onChange={(e) => setDateRangeFilter({ ...dateRangeFilter, start: e.target.value })}
-              />
-              <Input
-                label="Ngày đăng ký đến"
-                type="date"
-                value={dateRangeFilter.end}
-                onChange={(e) => setDateRangeFilter({ ...dateRangeFilter, end: e.target.value })}
-              />
+              <div className="form-group">
+                <label className="form-label">Ngày đăng ký từ</label>
+                <input
+                  type="date"
+                  value={dateRangeFilter.start}
+                  onChange={(e) => setDateRangeFilter({ ...dateRangeFilter, start: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Ngày đăng ký đến</label>
+                <input
+                  type="date"
+                  value={dateRangeFilter.end}
+                  onChange={(e) => setDateRangeFilter({ ...dateRangeFilter, end: e.target.value })}
+                  className="form-input"
+                />
+              </div>
               <div className="filter-actions">
                 <Button
                   variant="outline"
@@ -506,7 +510,6 @@ const UserManagement = () => {
               </thead>
               <tbody>
                 {filteredUsers.map((user) => {
-                  const kycBadge = getKYCBadge(user.kyc_status);
                   return (
                     <tr key={user.id}>
                       <td>

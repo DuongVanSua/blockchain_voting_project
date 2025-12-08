@@ -1,7 +1,3 @@
-"""
-Utility functions for deployment and interaction scripts
-"""
-
 from .helpers import (
     get_account,
     deploy_contract,

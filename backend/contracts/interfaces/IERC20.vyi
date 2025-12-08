@@ -1,146 +1,69 @@
 # @version ^0.4.3
-"""
-@title ERC20 Token Interface
-@notice Standard ERC20 interface for token interactions
-"""
 
 @external
 @view
 def name() -> String[64]:
-    """
-    @notice Get the token name
-    @return Token name
-    """
     ...
 
 @external
 @view
 def symbol() -> String[32]:
-    """
-    @notice Get the token symbol
-    @return Token symbol
-    """
     ...
 
 @external
 @view
 def decimals() -> uint8:
-    """
-    @notice Get the number of decimals
-    @return Number of decimals
-    """
     ...
 
 @external
 @view
 def totalSupply() -> uint256:
-    """
-    @notice Get the total token supply
-    @return Total supply
-    """
     ...
 
 @external
 @view
 def balanceOf(_owner: address) -> uint256:
-    """
-    @notice Get the token balance of an address
-    @param _owner Address to query
-    @return Token balance
-    """
     ...
 
 @external
 @view
 def allowance(_owner: address, _spender: address) -> uint256:
-    """
-    @notice Get the allowance of spender for owner's tokens
-    @param _owner Token owner address
-    @param _spender Spender address
-    @return Allowance amount
-    """
     ...
 
 @external
 def transfer(_to: address, _value: uint256) -> bool:
-    """
-    @notice Transfer tokens to another address
-    @param _to Recipient address
-    @param _value Amount to transfer
-    @return Success boolean
-    """
     ...
 
 @external
 def transferFrom(_from: address, _to: address, _value: uint256) -> bool:
-    """
-    @notice Transfer tokens from one address to another
-    @param _from Sender address
-    @param _to Recipient address
-    @param _value Amount to transfer
-    @return Success boolean
-    """
     ...
 
 @external
 def approve(_spender: address, _value: uint256) -> bool:
-    """
-    @notice Approve spender to spend tokens
-    @param _spender Spender address
-    @param _value Amount to approve
-    @return Success boolean
-    """
     ...
 
 @external
 def mint(_to: address, _amount: uint256):
-    """
-    @notice Mint new tokens
-    @param _to Recipient address
-    @param _amount Amount to mint
-    """
     ...
 
 @external
 def burn(_from: address, _amount: uint256):
-    """
-    @notice Burn tokens
-    @param _from Address to burn from
-    @param _amount Amount to burn
-    """
     ...
 
 @external
 @view
 def owner() -> address:
-    """
-    @notice Get the contract owner
-    @return Owner address
-    """
     ...
 
 @external
 @view
 def isMinter(_account: address) -> bool:
-    """
-    @notice Check if an address is a minter
-    @param _account Address to check
-    @return True if minter, False otherwise
-    """
     ...
 
 @external
 def addMinter(_minter: address):
-    """
-    @notice Add a new minter
-    @param _minter Address to grant minting rights
-    """
     ...
 
 @external
 def removeMinter(_minter: address):
-    """
-    @notice Remove a minter
-    @param _minter Address to revoke minting rights
-    """
     ...

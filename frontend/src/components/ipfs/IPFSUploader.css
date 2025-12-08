@@ -1,34 +1,100 @@
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5;
+  --bg-subtle: #f9fafb;
+  --border-color: #e5e7eb;
+  --text-code: #d946ef; /* Magenta for hash */
+}
+
 .ipfs-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* Actions */
+.upload-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Progress */
+.upload-progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-text {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+  font-style: italic;
+}
+
+/* Success State - Hash Box */
+.upload-success-state {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.upload-actions {
+.ipfs-hash-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
   display: flex;
-  gap: 12px;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.upload-progress {
-  margin-top: 8px;
+.hash-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
 }
 
-.ipfs-hash {
+.hash-content {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px;
 }
 
-.ipfs-hash code {
-  font-family: monospace;
-  font-size: 12px;
-  background: #f3f4f6;
-  padding: 4px 8px;
-  border-radius: 4px;
-  word-break: break-all;
+.hash-content code {
   flex: 1;
-  min-width: 200px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-code);
+  padding: 6px 8px;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+.copy-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-left: 1px solid var(--border-color);
+  color: #6b7280;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.copy-btn:hover {
+  background-color: #f3f4f6;
+  color: var(--primary-color);
+}
+
+.w-full {
+  width: 100%;
+}

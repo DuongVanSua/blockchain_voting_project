@@ -142,6 +142,30 @@ class Web3Service {
   }
 
   /**
+   * Connect using private key (for system wallet)
+   */
+  async connectWithPrivateKey(privateKey) {
+    try {
+      const { Account } = await import('web3-eth-accounts');
+      const account = Account.fromPrivateKey(privateKey);
+      
+      // Initialize Web3 with RPC provider
+      const networkConfig = getNetworkConfig();
+      this.provider = new Web3.providers.HttpProvider(networkConfig.rpcUrl);
+      this.web3 = new Web3(this.provider);
+      
+      this.account = account.address;
+      this.isConnected = true;
+      this.privateKey = privateKey; // Store for signing transactions
+      
+      return { success: true, account: this.account };
+    } catch (error) {
+      console.error('Private key connection error:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  /**
    * Get current account
    */
   getAccount() {
@@ -225,12 +249,48 @@ class Web3Service {
         throw new Error('Wallet not connected');
       }
 
-      const tx = await this.web3.eth.sendTransaction({
-        from: this.account,
-        ...transaction,
-      });
+      // If using private key, sign and send manually
+      if (this.privateKey) {
+        const { Account } = await import('web3-eth-accounts');
+        const account = Account.fromPrivateKey(this.privateKey);
+        
+        // Get transaction count (nonce)
+        const nonce = await this.web3.eth.getTransactionCount(this.account);
+        
+        // Get gas price
+        const gasPrice = await this.web3.eth.getGasPrice();
+        
+        // Build transaction
+        const tx = {
+          from: this.account,
+          to: transaction.to,
+          value: transaction.value || '0',
+          gas: transaction.gas || await this.web3.eth.estimateGas({
+            from: this.account,
+            to: transaction.to,
+            data: transaction.data,
+          }),
+          gasPrice: transaction.gasPrice || gasPrice,
+          nonce: nonce,
+          data: transaction.data || '0x',
+        };
+        
+        // Sign transaction
+        const signedTx = account.signTransaction(tx);
+        
+        // Send signed transaction
+        const receipt = await this.web3.eth.sendSignedTransaction(signedTx.rawTransaction);
+        
+        return { success: true, transactionHash: receipt.transactionHash, receipt: receipt };
+      } else {
+        // Use MetaMask or injected provider
+        const tx = await this.web3.eth.sendTransaction({
+          from: this.account,
+          ...transaction,
+        });
 
-      return { success: true, transactionHash: tx.transactionHash, receipt: tx };
+        return { success: true, transactionHash: tx.transactionHash, receipt: tx };
+      }
     } catch (error) {
       console.error('Send transaction error:', error);
       return { success: false, error: error.message };

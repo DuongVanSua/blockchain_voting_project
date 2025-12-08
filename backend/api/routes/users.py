@@ -1,4 +1,3 @@
-"""User management routes."""
 from fastapi import APIRouter, Depends, HTTPException, status, Query  # type: ignore
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -23,15 +22,25 @@ router = APIRouter(prefix="/api/users", tags=["Users"])
 def list_users(
     page: int = Query(1, ge=1),
     limit: int = Query(100, ge=1, le=100),
-    role: Optional[UserRole] = None,
-    kyc_status: Optional[KYCStatus] = None,
-    search: Optional[str] = None,
-    is_active: Optional[bool] = None,
-    is_blocked: Optional[bool] = None,
+    role: Optional[UserRole] = Query(None),
+    kyc_status: Optional[KYCStatus] = Query(None),
+    search: Optional[str] = Query(None),
+    is_active: Optional[bool] = Query(None),
+    is_blocked: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Get all users (Admin only)."""
+    # Filter out None values and convert string "null"/"undefined" to None
+    if role is not None and (isinstance(role, str) and role.lower() in ['null', 'undefined', '']):
+        role = None
+    if kyc_status is not None and (isinstance(kyc_status, str) and kyc_status.lower() in ['null', 'undefined', '']):
+        kyc_status = None
+    if search is not None and (search == '' or search.lower() in ['null', 'undefined']):
+        search = None
+    if is_active is not None and (isinstance(is_active, str) and is_active.lower() in ['null', 'undefined', '']):
+        is_active = None
+    if is_blocked is not None and (isinstance(is_blocked, str) and is_blocked.lower() in ['null', 'undefined', '']):
+        is_blocked = None
     skip = (page - 1) * limit
     users = get_users(
         db=db,
@@ -44,7 +53,6 @@ def list_users(
         is_blocked=is_blocked
     )
     
-    # Count total users with same filters (simplified)
     from api.models.user import User
     count_query = db.query(User)
     if role:
@@ -79,8 +87,6 @@ def get_user_details(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Get user details."""
-    # Users can only view their own profile unless admin
     if current_user["id"] != user_id and current_user["role"] not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -102,7 +108,6 @@ def create_new_user(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Create a new user (Admin only)."""
     from api.services.user_service import get_user_by_email
     existing_user = get_user_by_email(db, user_data.email)
     if existing_user:
@@ -122,8 +127,6 @@ def update_user_details(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Update user."""
-    # Users can only update their own profile unless admin
     if current_user["id"] != user_id and current_user["role"] not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -145,7 +148,6 @@ def block_user_account(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Block a user (Admin only)."""
     user = block_user(db, user_id)
     if not user:
         raise HTTPException(
@@ -161,7 +163,6 @@ def unblock_user_account(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Unblock a user (Admin only)."""
     user = unblock_user(db, user_id)
     if not user:
         raise HTTPException(
@@ -177,7 +178,6 @@ def delete_user_account(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Delete a user (Admin only)."""
     if current_user["id"] == user_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -191,4 +191,3 @@ def delete_user_account(
             detail="User not found"
         )
     return {"success": True, "message": "User deleted successfully"}
-

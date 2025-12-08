@@ -1,9 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
-import { useAppStore } from '../../store/useAppStore';
-import { useUsers } from '../../hooks/useUsers';
-import { useElectionManagement } from '../../hooks/useElectionManagement';
 import { useSystemMetrics } from '../../hooks/useSystemMetrics';
 import { useActivityFeed } from '../../hooks/useActivityFeed';
+import { useDashboardStatistics } from '../../hooks/useDashboardStatistics';
 import Card from '../../components/common/Card';
 import Badge from '../../components/common/Badge';
 import Alert from '../../components/common/Alert';
@@ -15,52 +13,36 @@ import { toast } from 'react-hot-toast';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
-  // Load users from backend
-  const { users = [], isLoading: isLoadingUsers } = useUsers({ page: 1, limit: 1000 });
-  const { allElections, isLoadingElections } = useElectionManagement();
+  // Load statistics from backend API
+  const { statistics, isLoading: isLoadingStats, refetch: refetchStats } = useDashboardStatistics(true, 30000);
   const { metrics, isLoading: isLoadingMetrics, refetch: refetchMetrics } = useSystemMetrics(true, 10000);
   const { activities, isLoading: isLoadingActivities, refetch: refetchActivities } = useActivityFeed(true, 5000);
   const [alerts, setAlerts] = useState([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  // Calculate statistics
+  // Use statistics from API
   const stats = useMemo(() => {
-    const totalUsers = users.length;
-    const approvedUsers = users.filter((u) => u.kyc_status === 'APPROVED').length;
-    const pendingUsers = users.filter((u) => u.kyc_status === 'PENDING').length;
-    const rejectedUsers = users.filter((u) => u.kyc_status === 'REJECTED').length;
-    const voters = users.filter((u) => u.role === 'VOTER').length;
-    const admins = users.filter((u) => u.role === 'ADMIN' || u.role === 'SUPER_ADMIN').length;
-    const auditors = users.filter((u) => u.role === 'AUDITOR').length;
-
-    const totalElections = allElections?.length || 0;
-    const activeElections = allElections?.filter(e => {
-      const now = new Date().getTime() / 1000;
-      const start = e.startTime || 0;
-      const end = e.endTime || 0;
-      return now >= start && now <= end;
-    }).length || 0;
-    const completedElections = allElections?.filter(e => {
-      const now = new Date().getTime() / 1000;
-      return (e.endTime || 0) < now;
-    }).length || 0;
-
     return {
-      totalUsers,
-      approvedUsers,
-      pendingUsers,
-      rejectedUsers,
-      voters,
-      admins,
-      auditors,
-      totalElections,
-      activeElections,
-      completedElections,
+      totalUsers: statistics.total_users || 0,
+      approvedUsers: statistics.approved_kyc || 0,
+      pendingUsers: statistics.pending_kyc || 0,
+      rejectedUsers: statistics.rejected_kyc || 0,
+      voters: statistics.voters_count || 0,
+      admins: statistics.admins_count || 0,
+      auditors: statistics.auditors_count || 0,
+      totalElections: statistics.total_elections || 0,
+      activeElections: statistics.active_elections || 0,
+      completedElections: statistics.completed_elections || 0,
+      activeElectionsList: statistics.active_elections_list || [],
     };
-  }, [users, allElections]);
+  }, [statistics]);
 
   // Generate alerts based on system status
   useEffect(() => {
+    // Only run if metrics and stats are available
+    if (!metrics || !stats) return;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     const newAlerts = [];
 
     // Network status alert
@@ -86,7 +68,7 @@ const AdminDashboard = () => {
     }
 
     // High gas price alert
-    if (parseFloat(metrics.gasPrice) > 100) {
+    if (metrics.gasPrice && parseFloat(metrics.gasPrice) > 100) {
       newAlerts.push({
         id: 'high-gas-price',
         type: 'warning',
@@ -108,7 +90,8 @@ const AdminDashboard = () => {
     }
 
     setAlerts(newAlerts);
-  }, [metrics, stats]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metrics?.networkStatus, metrics?.ipfsConnected, metrics?.gasPrice, stats?.pendingUsers]);
 
   // Prepare chart data
   const userRegistrationData = useMemo(() => {
@@ -150,7 +133,7 @@ const AdminDashboard = () => {
     setAlerts(prev => prev.filter(a => a.id !== alertId));
   };
 
-  const isLoading = isLoadingElections || isLoadingUsers;
+  const isLoading = isLoadingStats || isLoadingMetrics || isLoadingActivities;
 
   if (isLoading) {
     return (
@@ -188,6 +171,7 @@ const AdminDashboard = () => {
             <span>Tự động làm mới</span>
           </label>
           <Button variant="outline" size="small" onClick={() => {
+            refetchStats();
             refetchMetrics();
             refetchActivities();
             toast.success('Đã làm mới dữ liệu!');
@@ -243,13 +227,19 @@ const AdminDashboard = () => {
           <div className="stat-content">
             <div className="stat-label">Tổng người dùng</div>
             <div className="stat-value">
-              {isLoadingUsers ? (
+              {isLoadingStats ? (
                 <Skeleton width="60px" height="40px" />
               ) : (
                 stats.totalUsers
               )}
             </div>
-            <div className="stat-change positive">+12% so với tháng trước</div>
+            <div className="stat-change positive">
+              {isLoadingStats ? (
+                <Skeleton width="150px" height="20px" />
+              ) : (
+                `${stats.voters} cử tri`
+              )}
+            </div>
           </div>
         </Card>
 
@@ -258,14 +248,14 @@ const AdminDashboard = () => {
           <div className="stat-content">
             <div className="stat-label">Đã phê duyệt KYC</div>
             <div className="stat-value">
-              {isLoadingUsers ? (
+              {isLoadingStats ? (
                 <Skeleton width="60px" height="40px" />
               ) : (
                 stats.approvedUsers
               )}
             </div>
             <div className="stat-change">
-              {isLoadingUsers ? (
+              {isLoadingStats ? (
                 <Skeleton width="100px" height="20px" />
               ) : (
                 stats.totalUsers > 0 
@@ -281,14 +271,14 @@ const AdminDashboard = () => {
           <div className="stat-content">
             <div className="stat-label">Chờ phê duyệt</div>
             <div className="stat-value">
-              {isLoadingUsers ? (
+              {isLoadingStats ? (
                 <Skeleton width="60px" height="40px" />
               ) : (
                 stats.pendingUsers
               )}
             </div>
             <div className="stat-change">
-              {isLoadingUsers ? (
+              {isLoadingStats ? (
                 <Skeleton width="100px" height="20px" />
               ) : (
                 stats.pendingUsers > 0 && (
@@ -304,14 +294,14 @@ const AdminDashboard = () => {
           <div className="stat-content">
             <div className="stat-label">Cuộc bầu cử</div>
             <div className="stat-value">
-              {isLoadingElections ? (
+              {isLoadingStats ? (
                 <Skeleton width="60px" height="40px" />
               ) : (
                 stats.totalElections
               )}
             </div>
             <div className="stat-change">
-              {isLoadingElections ? (
+              {isLoadingStats ? (
                 <Skeleton width="120px" height="20px" />
               ) : (
                 `${stats.activeElections} đang diễn ra`
@@ -320,6 +310,50 @@ const AdminDashboard = () => {
           </div>
         </Card>
       </div>
+
+      {/* Active Elections List */}
+      {stats.activeElections > 0 && (
+        <Card className="active-elections-card">
+          <div className="card-header">
+            <h3>Cuộc bầu cử đang diễn ra</h3>
+            <Badge variant="success">{stats.activeElections} cuộc bầu cử</Badge>
+          </div>
+          <div className="active-elections-list">
+            {isLoadingStats ? (
+              <Skeleton width="100%" height="60px" count={stats.activeElections} />
+            ) : (
+              stats.activeElectionsList.map((election) => {
+                const startTime = new Date(election.start_time);
+                const endTime = new Date(election.end_time);
+                const now = new Date();
+                const timeRemaining = endTime - now;
+                const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                
+                return (
+                  <div key={election.id} className="active-election-item">
+                    <div className="election-info">
+                      <h4>{election.title}</h4>
+                      <div className="election-meta">
+                        <span>Bắt đầu: {startTime.toLocaleString('vi-VN')}</span>
+                        <span>Kết thúc: {endTime.toLocaleString('vi-VN')}</span>
+                      </div>
+                    </div>
+                    <div className="election-status">
+                      <Badge variant="success">Đang diễn ra</Badge>
+                      {timeRemaining > 0 && (
+                        <div className="time-remaining">
+                          Còn lại: {hoursRemaining > 0 ? `${hoursRemaining}h ` : ''}{minutesRemaining}m
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </Card>
+      )}
 
       {/* System Metrics */}
       <Card className="system-metrics-card">
@@ -335,9 +369,11 @@ const AdminDashboard = () => {
                 {metrics.networkStatus === 'connected' ? 'Kết nối' : 'Mất kết nối'}
               </Badge>
             </div>
-            {metrics.networkId && (
-              <div className="metric-detail">Network ID: {metrics.networkId}</div>
-            )}
+            <div className="metric-detail">
+              Network ID: {metrics.networkId !== null && metrics.networkId !== undefined && metrics.networkId !== 0
+                ? String(metrics.networkId)
+                : isLoadingMetrics ? 'Đang tải...' : 'N/A'}
+            </div>
           </div>
 
           <div className="metric-item">
@@ -441,19 +477,41 @@ const AdminDashboard = () => {
           <h3>Thao tác nhanh</h3>
           <div className="quick-actions">
             <a href="/admin/elections" className="quick-action">
-              <div className="action-icon"></div>
+              <div className="action-icon">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 4C3 2.89543 3.89543 2 5 2H15C16.1046 2 17 2.89543 17 4V16C17 17.1046 16.1046 18 15 18H5C3.89543 18 3 17.1046 3 16V4Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M7 7H13M7 11H13M7 15H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                  <path d="M6 7L6 6C6 5.44772 6.44772 5 7 5H13C13.5523 5 14 5.44772 14 6V7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
               <div className="action-label">Tạo cuộc bầu cử</div>
             </a>
             <a href="/admin/users" className="quick-action">
-              <div className="action-icon"></div>
+              <div className="action-icon">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 10C12.7614 10 15 7.76142 15 5C15 2.23858 12.7614 0 10 0C7.23858 0 5 2.23858 5 5C5 7.76142 7.23858 10 10 10Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M0 18C0 14.134 4.47715 11 10 11C15.5228 11 20 14.134 20 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
               <div className="action-label">Quản lý người dùng</div>
             </a>
             <a href="/admin/users?filter=pending" className="quick-action">
-              <div className="action-icon"></div>
+              <div className="action-icon">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4 3C4 2.44772 4.44772 2 5 2H15C15.5523 2 16 2.44772 16 3V17C16 17.5523 15.5523 18 15 18H5C4.44772 18 4 17.5523 4 17V3Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M6 6H14M6 10H14M6 14H11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                  <path d="M13 14L14.5 15.5L17 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
               <div className="action-label">Xét duyệt KYC</div>
             </a>
             <a href="/auditor/console" className="quick-action">
-              <div className="action-icon"></div>
+              <div className="action-icon">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10 2L3 5V9C3 13.55 6.36 17.74 10 18C13.64 17.74 17 13.55 17 9V5L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M7 9L9 11L13 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </div>
               <div className="action-label">Kiểm toán</div>
             </a>
           </div>

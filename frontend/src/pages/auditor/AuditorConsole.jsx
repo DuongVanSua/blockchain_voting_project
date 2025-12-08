@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { web3Service } from '../../services/web3Service';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import Input from '../../components/common/Input';
 import Badge from '../../components/common/Badge';
 import Alert from '../../components/common/Alert';
 import Skeleton from '../../components/common/Skeleton';
@@ -163,7 +162,8 @@ const AuditorConsole = () => {
             </button>
           </div>
           <div className="search-input-group">
-            <Input
+            <input
+              type="text"
               placeholder={
                 searchType === 'transaction' ? 'Transaction hash (0x...)' :
                 searchType === 'block' ? 'Block number hoặc hash' :
@@ -171,7 +171,7 @@ const AuditorConsole = () => {
               }
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className="search-input"
+              className="search-input form-input"
             />
             <Button
               variant="primary"
@@ -304,13 +304,16 @@ const AuditorConsole = () => {
           Xác minh tính hợp lệ của transaction trên blockchain
         </p>
         <div className="verification-form">
-          <Input
-            label="Transaction Hash"
-            placeholder="0x..."
-            value={verificationHash}
-            onChange={(e) => setVerificationHash(e.target.value)}
-            className="verification-input"
-          />
+          <div className="form-group">
+            <label className="form-label">Transaction Hash</label>
+            <input
+              type="text"
+              placeholder="0x..."
+              value={verificationHash}
+              onChange={(e) => setVerificationHash(e.target.value)}
+              className="form-input verification-input"
+            />
+          </div>
           <Button variant="primary" onClick={handleVerify}>
             Xác minh
           </Button>

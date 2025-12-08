@@ -1,26 +1,18 @@
-"""
-Tests for VoterRegistry contract
-"""
-
 import pytest
 from web3.exceptions import ContractLogicError
 
 def test_registry_deployment(voter_registry_contract, owner):
-    """Test registry is deployed correctly"""
     assert voter_registry_contract.functions.owner().call() == owner
     assert voter_registry_contract.functions.min_voting_age().call() == 18
     assert voter_registry_contract.functions.total_voters().call() == 0
     assert voter_registry_contract.functions.total_approved_voters().call() == 0
 
 def test_owner_is_chairperson(voter_registry_contract, owner):
-    """Test owner is automatically a chairperson"""
     assert voter_registry_contract.functions.isChairperson(owner).call() == True
 
 def test_register_voter(w3, voter_registry_contract, voter1):
-    """Test registering a new voter"""
     kyc_hash = w3.keccak(text="kyc_data_voter1")
     
-    # Register voter
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID12345",
         "Alice Johnson",
@@ -29,34 +21,29 @@ def test_register_voter(w3, voter_registry_contract, voter1):
     ).transact({'from': voter1})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check voter info
     voter_info = voter_registry_contract.functions.getVoterInfo(voter1).call()
-    assert voter_info[0] == voter1  # voter_address
-    assert voter_info[1] == "ID12345"  # voter_id
-    assert voter_info[2] == "Alice Johnson"  # name
-    assert voter_info[3] == 25  # age
+    assert voter_info[0] == voter1
+    assert voter_info[1] == "ID12345"
+    assert voter_info[2] == "Alice Johnson"
+    assert voter_info[3] == 25
     
-    # Check total voters
     total = voter_registry_contract.functions.total_voters().call()
     assert total == 1
 
 def test_register_voter_under_age(w3, voter_registry_contract, voter1):
-    """Test registering underage voter fails"""
     kyc_hash = w3.keccak(text="kyc_data_underage")
     
     with pytest.raises(ContractLogicError, match="Below minimum voting age"):
         voter_registry_contract.functions.registerVoter(
             "ID99999",
             "Young Person",
-            16,  # Under 18
+            16,
             kyc_hash
         ).transact({'from': voter1})
 
 def test_register_duplicate_voter(w3, voter_registry_contract, voter1):
-    """Test registering same voter twice fails"""
     kyc_hash = w3.keccak(text="kyc_data")
     
-    # Register first time
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID111",
         "Test User",
@@ -65,7 +52,6 @@ def test_register_duplicate_voter(w3, voter_registry_contract, voter1):
     ).transact({'from': voter1})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Try to register again
     with pytest.raises(ContractLogicError, match="Voter already registered"):
         voter_registry_contract.functions.registerVoter(
             "ID222",
@@ -75,10 +61,8 @@ def test_register_duplicate_voter(w3, voter_registry_contract, voter1):
         ).transact({'from': voter1})
 
 def test_approve_voter(w3, voter_registry_contract, owner, voter2):
-    """Test approving a registered voter"""
     kyc_hash = w3.keccak(text="kyc_data_voter2")
     
-    # Register voter
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID222",
         "Bob Smith",
@@ -87,25 +71,20 @@ def test_approve_voter(w3, voter_registry_contract, owner, voter2):
     ).transact({'from': voter2})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Approve voter
     tx_hash = voter_registry_contract.functions.approveVoter(
         voter2
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check voter is eligible
     is_eligible = voter_registry_contract.functions.isVoterEligible(voter2).call()
     assert is_eligible == True
     
-    # Check total approved voters
     total_approved = voter_registry_contract.functions.total_approved_voters().call()
     assert total_approved >= 1
 
 def test_approve_unauthorized(w3, voter_registry_contract, voter1, voter2, unauthorized_account):
-    """Test only chairperson can approve voters"""
     kyc_hash = w3.keccak(text="kyc_data")
     
-    # Register voter
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID333",
         "Charlie Brown",
@@ -114,17 +93,14 @@ def test_approve_unauthorized(w3, voter_registry_contract, voter1, voter2, unaut
     ).transact({'from': voter2})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Try to approve from unauthorized account
     with pytest.raises(ContractLogicError, match="Only chairpersons can approve voters"):
         voter_registry_contract.functions.approveVoter(
             voter2
         ).transact({'from': unauthorized_account})
 
 def test_block_voter(w3, voter_registry_contract, owner, voter3):
-    """Test blocking a voter"""
     kyc_hash = w3.keccak(text="kyc_data_voter3")
     
-    # Register and approve voter
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID444",
         "David Lee",
@@ -138,22 +114,18 @@ def test_block_voter(w3, voter_registry_contract, owner, voter3):
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Block voter
     tx_hash = voter_registry_contract.functions.blockVoter(
         voter3,
         "Fraudulent activity detected"
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check voter is not eligible
     is_eligible = voter_registry_contract.functions.isVoterEligible(voter3).call()
     assert is_eligible == False
 
 def test_unblock_voter(w3, voter_registry_contract, owner, voter3):
-    """Test unblocking a voter"""
     kyc_hash = w3.keccak(text="kyc_data")
     
-    # Register, approve, and block voter
     tx_hash = voter_registry_contract.functions.registerVoter(
         "ID555",
         "Eve Wilson",
@@ -173,67 +145,53 @@ def test_unblock_voter(w3, voter_registry_contract, owner, voter3):
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Unblock voter
     tx_hash = voter_registry_contract.functions.unblockVoter(
         voter3
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check voter is eligible again
     is_eligible = voter_registry_contract.functions.isVoterEligible(voter3).call()
     assert is_eligible == True
 
 def test_add_chairperson(w3, voter_registry_contract, owner, chairperson):
-    """Test adding a new chairperson"""
-    # Add chairperson
     tx_hash = voter_registry_contract.functions.addChairperson(
         chairperson
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check is chairperson
     is_chair = voter_registry_contract.functions.isChairperson(chairperson).call()
     assert is_chair == True
 
 def test_remove_chairperson(w3, voter_registry_contract, owner, chairperson):
-    """Test removing a chairperson"""
-    # Add chairperson first
     tx_hash = voter_registry_contract.functions.addChairperson(
         chairperson
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Remove chairperson
     tx_hash = voter_registry_contract.functions.removeChairperson(
         chairperson
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check is not chairperson
     is_chair = voter_registry_contract.functions.isChairperson(chairperson).call()
     assert is_chair == False
 
 def test_update_min_voting_age(w3, voter_registry_contract, owner):
-    """Test updating minimum voting age"""
     new_age = 21
     
-    # Update age
     tx_hash = voter_registry_contract.functions.updateMinVotingAge(
         new_age
     ).transact({'from': owner})
     w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Check new age
     min_age = voter_registry_contract.functions.min_voting_age().call()
     assert min_age == new_age
 
 def test_get_all_voters(w3, voter_registry_contract, voter1, voter2, voter3):
-    """Test getting all registered voters"""
     kyc_hash = w3.keccak(text="kyc_data")
     
     voters = [voter1, voter2, voter3]
     
-    # Register multiple voters
     for i, voter in enumerate(voters):
         tx_hash = voter_registry_contract.functions.registerVoter(
             f"ID{1000 + i}",
@@ -243,9 +201,7 @@ def test_get_all_voters(w3, voter_registry_contract, voter1, voter2, voter3):
         ).transact({'from': voter})
         w3.eth.wait_for_transaction_receipt(tx_hash)
     
-    # Get all voters
     all_voters = voter_registry_contract.functions.getAllVoters().call()
     
-    # Check all voters are in the list
     for voter in voters:
         assert voter in all_voters

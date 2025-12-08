@@ -1,256 +1,279 @@
-.kyc-form {
-  max-width: 900px;
+/* --- Base --- */
+:root {
+  --primary-color: #4f46e5;
+  --success-color: #10b981;
+  --text-main: #111827;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+}
+
+.kyc-container {
+  max-width: 800px;
   margin: 0 auto;
-  padding: var(--spacing-6);
+  padding: 40px 20px;
 }
 
-.kyc-form-header {
+.kyc-header {
   text-align: center;
-  margin-bottom: var(--spacing-8);
+  margin-bottom: 40px;
 }
 
-.kyc-form-header h1 {
-  font-size: var(--font-size-3xl);
-  margin-bottom: var(--spacing-2);
-  color: var(--text-primary);
+.kyc-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 8px;
 }
 
-.kyc-form-subtitle {
+.kyc-subtitle {
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
 }
 
-/* Progress Bar */
-.kyc-progress {
-  margin-bottom: var(--spacing-8);
+/* --- Progress Steps --- */
+.kyc-progress-wrapper {
+  position: relative;
+  margin-bottom: 40px;
+  padding: 0 40px;
 }
 
-.kyc-steps {
+.progress-track-bg {
+  position: absolute;
+  top: 20px;
+  left: 40px;
+  right: 40px;
+  height: 4px;
+  background-color: #e5e7eb;
+  z-index: 0;
+}
+
+.progress-track-fill {
+  height: 100%;
+  background-color: var(--primary-color);
+  transition: width 0.3s ease;
+}
+
+.steps-indicator {
   display: flex;
   justify-content: space-between;
-  margin-top: var(--spacing-4);
-  position: relative;
-}
-
-.kyc-step {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   position: relative;
   z-index: 1;
 }
 
-.step-number {
+.step-bubble {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--gray-200);
+  background-color: #fff;
+  border: 2px solid #e5e7eb;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  margin-bottom: var(--spacing-2);
-  transition: all 0.3s ease;
+  position: relative;
+  transition: all 0.3s;
 }
 
-.kyc-step.active .step-number {
-  background: var(--primary);
-  color: white;
-  transform: scale(1.1);
+.step-bubble.active {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  box-shadow: 0 0 0 4px #eef2ff;
 }
 
-.kyc-step.completed .step-number {
-  background: var(--secondary);
-  color: white;
+.step-bubble.completed {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
 }
 
-.kyc-step.completed .step-number::after {
-  content: '✓';
-}
-
-.step-label {
-  font-size: var(--font-size-sm);
+.step-label-text {
+  position: absolute;
+  top: 48px;
+  font-size: 12px;
+  white-space: nowrap;
   color: var(--text-secondary);
-  text-align: center;
-}
-
-.kyc-step.active .step-label {
-  color: var(--primary);
   font-weight: 500;
 }
 
-.kyc-step.completed .step-label {
-  color: var(--secondary);
+.step-bubble.active .step-label-text {
+  color: var(--primary-color);
+  font-weight: 600;
 }
 
-/* Form Card */
-.kyc-form-card {
-  padding: var(--spacing-8);
+/* --- Form Content --- */
+.kyc-card {
+  padding: 32px;
 }
 
-.kyc-step-content {
-  min-height: 400px;
+.step-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.kyc-step-content h2 {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--spacing-6);
-  color: var(--text-primary);
-}
-
-/* Form Grid */
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-4);
-}
-
-@media (max-width: 768px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Upload Grid */
-.upload-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-6);
-  margin-top: var(--spacing-4);
-}
-
-@media (max-width: 768px) {
-  .upload-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.upload-item {
+/* Form Input Styles */
+.form-group {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
-}
-
-.upload-item label {
-  font-weight: 500;
-  color: var(--text-primary);
-  margin-bottom: var(--spacing-2);
-}
-
-.preview-container {
-  position: relative;
-  border: 2px dashed var(--gray-300);
-  border-radius: var(--border-radius);
-  padding: var(--spacing-4);
-  background: var(--gray-50);
-  margin-top: var(--spacing-2);
-}
-
-.preview-container img {
+  gap: 6px;
   width: 100%;
-  max-height: 300px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 4px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  outline: none;
+  font-family: inherit;
+}
+
+.form-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-input:disabled {
+  background-color: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.form-input-error {
+  border-color: #ef4444;
+}
+
+.form-input-error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-error {
+  font-size: 14px;
+  color: #ef4444;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.col-span-2 {
+  grid-column: span 2;
+}
+
+/* Upload Section */
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.upload-label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.preview-box {
+  margin-top: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px;
+  position: relative;
+  background-color: #f9fafb;
+}
+
+.preview-box img {
+  width: 100%;
+  height: 200px;
   object-fit: contain;
-  border-radius: var(--border-radius);
+  border-radius: 4px;
 }
 
-.photo-preview {
-  max-width: 300px;
-  margin: 0 auto;
-}
-
-.preview-container .badge {
+.upload-badge {
   position: absolute;
-  top: var(--spacing-2);
-  right: var(--spacing-2);
+  top: 8px;
+  right: 8px;
 }
 
-.error-text {
-  color: var(--error);
-  font-size: var(--font-size-sm);
-  margin-top: var(--spacing-1);
+.selfie-preview img {
+  height: 300px;
 }
 
 /* Review Section */
-.review-section {
-  margin-top: var(--spacing-6);
+.review-box {
+  background-color: #f9fafb;
+  border-radius: 12px;
+  padding: 24px;
 }
 
-.review-section h3 {
-  font-size: var(--font-size-xl);
-  margin-bottom: var(--spacing-4);
-  color: var(--text-primary);
-  border-bottom: 2px solid var(--gray-200);
-  padding-bottom: var(--spacing-2);
+.review-group {
+  margin-bottom: 24px;
 }
 
-.review-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-4);
-  margin-bottom: var(--spacing-6);
+.review-group h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--primary-color);
 }
 
-@media (max-width: 768px) {
-  .review-grid {
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-color);
+  font-size: 14px;
+}
+
+.review-row:last-child {
+  border-bottom: none;
+}
+
+/* Actions */
+.form-actions {
+  display: flex;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-color);
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .form-grid, .upload-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.review-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
-}
-
-.review-label {
-  font-weight: 500;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.review-value {
-  color: var(--text-primary);
-  font-size: var(--font-size-base);
-}
-
-.review-documents {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-3);
-}
-
-.review-doc-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-3);
-  background: var(--gray-50);
-  border-radius: var(--border-radius);
-}
-
-/* Form Actions */
-.kyc-form-actions {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--spacing-8);
-  padding-top: var(--spacing-6);
-  border-top: 1px solid var(--gray-200);
-}
-
-.kyc-form-actions button {
-  min-width: 150px;
-}
-
-@media (max-width: 768px) {
-  .kyc-form-actions {
-    flex-direction: column;
-    gap: var(--spacing-3);
+  
+  .col-span-2 {
+    grid-column: span 1;
   }
   
-  .kyc-form-actions button {
-    width: 100%;
+  .kyc-progress-wrapper {
+    padding: 0;
+  }
+  
+  .step-label-text {
+    display: none; /* Hide labels on mobile to save space */
   }
 }
-

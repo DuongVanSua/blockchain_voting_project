@@ -1,0 +1,80 @@
+/* --- Container --- */
+.error-boundary-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px; /* Chiều cao tối thiểu để căn giữa đẹp */
+    padding: 24px;
+    background-color: var(--bg-white, #ffffff);
+    width: 100%;
+  }
+  
+  .error-content {
+    text-align: center;
+    max-width: 400px;
+    padding: 32px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--border-color, #e5e7eb);
+  }
+  
+  /* --- Icon --- */
+  .error-icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #fef2f2; /* Red 50 */
+    margin: 0 auto 20px;
+  }
+  
+  .error-icon {
+    font-size: 32px;
+  }
+  
+  /* --- Typography --- */
+  .error-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 8px;
+  }
+  
+  .error-message {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 24px;
+    line-height: 1.5;
+    background-color: #f9fafb;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: monospace; /* Dễ đọc mã lỗi hơn */
+  }
+  
+  /* --- Button Style (Fallback nếu chưa import Button.css) --- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  
+  .btn-primary {
+    background-color: #4f46e5;
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.25);
+  }
+  
+  .btn-primary:hover {
+    background-color: #4338ca;
+    transform: translateY(-1px);
+  }

@@ -11,6 +11,7 @@ const Button = ({
   className = '',
   ...props
 }) => {
+  // Kết hợp các class style
   const classes = `btn btn-${variant} btn-${size} ${className}`.trim();
 
   return (
@@ -19,6 +20,7 @@ const Button = ({
       className={classes}
       onClick={onClick}
       disabled={disabled}
+      aria-disabled={disabled}
       {...props}
     >
       {children}
@@ -27,14 +29,14 @@ const Button = ({
 };
 
 Button.propTypes = {
-  children: PropTypes.node,
-  variant: PropTypes.string,
-  size: PropTypes.string,
+  children: PropTypes.node.isRequired,
+  // Giới hạn giá trị hợp lệ để tránh lỗi style
+  variant: PropTypes.oneOf(['primary', 'secondary', 'outline', 'ghost', 'danger']),
+  size: PropTypes.oneOf(['small', 'medium', 'large']),
   onClick: PropTypes.func,
   disabled: PropTypes.bool,
-  type: PropTypes.string,
+  type: PropTypes.oneOf(['button', 'submit', 'reset']),
   className: PropTypes.string,
 };
 
 export default Button;
-

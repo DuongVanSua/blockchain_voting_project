@@ -8,24 +8,32 @@ import EmptyState from '../../common/EmptyState';
 import './NotificationCenter.css';
 
 const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
-  const { notifications, unreadCount, markAsRead, markAllAsRead, deleteNotification, clearAll } = useNotificationStore();
+  const { 
+    notifications, 
+    unreadCount, 
+    markAsRead, 
+    markAllAsRead, 
+    deleteNotification, 
+    clearAll 
+  } = useNotificationStore();
 
   const displayNotifications = showAll ? notifications : notifications.slice(0, maxItems);
-  const unreadNotifications = notifications.filter((n) => !n.read);
 
+  // Helper: Icon Map
   const getNotificationIcon = (type) => {
     const icons = {
-      info: '',
-      success: '',
-      warning: '',
-      error: '',
-      vote: '',
-      election: '',
-      kyc: '',
+      info: 'ℹ️',
+      success: '✅',
+      warning: '⚠️',
+      error: '❌',
+      vote: '🗳️',
+      election: '📢',
+      kyc: '🆔',
     };
-    return icons[type] || icons.info;
+    return icons[type] || '🔔';
   };
 
+  // Helper: Color Map
   const getNotificationColor = (type) => {
     const colors = {
       info: '#2563eb',
@@ -36,9 +44,10 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
       election: '#06b6d4',
       kyc: '#ec4899',
     };
-    return colors[type] || colors.info;
+    return colors[type] || '#6b7280';
   };
 
+  // Helper: Time Format
   const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     const now = new Date();
@@ -57,43 +66,38 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
 
   return (
     <Card className="notification-center">
+      {/* Header */}
       <div className="notification-header">
-        <div className="notification-title-section">
-          <h3>Thông báo</h3>
+        <div className="notification-title-group">
+          <h3 className="notification-heading">Thông báo</h3>
           {unreadCount > 0 && (
-            <Badge variant="error" className="unread-badge">
-              {unreadCount}
+            <Badge variant="error" size="small" className="unread-badge">
+              {unreadCount} mới
             </Badge>
           )}
         </div>
+        
         <div className="notification-actions">
           {unreadCount > 0 && (
-            <Button
-              variant="outline"
-              size="small"
-              onClick={markAllAsRead}
-            >
-              Đánh dấu đã đọc tất cả
+            <Button variant="ghost" size="small" onClick={markAllAsRead}>
+              Đã đọc tất cả
             </Button>
           )}
           {notifications.length > 0 && (
-            <Button
-              variant="outline"
-              size="small"
-              onClick={clearAll}
-            >
-              Xóa tất cả
+            <Button variant="ghost" size="small" onClick={clearAll} className="text-error">
+              Xóa hết
             </Button>
           )}
         </div>
       </div>
 
+      {/* List */}
       <div className="notification-list">
         {displayNotifications.length === 0 ? (
           <EmptyState
-            icon=""
-            title="Chưa có thông báo"
-            description="Bạn sẽ nhận được thông báo khi có cập nhật mới."
+            icon="🔕"
+            title="Không có thông báo"
+            description="Bạn sẽ nhận được cập nhật mới tại đây."
           />
         ) : (
           displayNotifications.map((notification) => (
@@ -103,38 +107,42 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
               style={{ borderLeftColor: getNotificationColor(notification.type) }}
               onClick={() => !notification.read && markAsRead(notification.id)}
             >
-              <div className="notification-icon" style={{ color: getNotificationColor(notification.type) }}>
+              <div className="notification-icon-wrapper" style={{ backgroundColor: `${getNotificationColor(notification.type)}15`, color: getNotificationColor(notification.type) }}>
                 {getNotificationIcon(notification.type)}
               </div>
+              
               <div className="notification-content">
-                <div className="notification-title-row">
+                <div className="notification-top-row">
                   <h4 className="notification-title">{notification.title}</h4>
                   {!notification.read && <span className="unread-dot" />}
                 </div>
+                
                 <p className="notification-message">{notification.message}</p>
-                <div className="notification-footer">
+                
+                <div className="notification-meta">
                   <span className="notification-time">{formatTime(notification.timestamp)}</span>
                   {notification.actionUrl && (
                     <Link
                       to={notification.actionUrl}
-                      className="notification-action-link"
+                      className="notification-link"
                       onClick={(e) => {
                         e.stopPropagation();
                         markAsRead(notification.id);
                       }}
                     >
-                      {notification.actionLabel || 'Xem chi tiết'} →
+                      Xem chi tiết →
                     </Link>
                   )}
                 </div>
               </div>
+
               <button
-                className="notification-delete"
+                className="delete-btn"
                 onClick={(e) => {
                   e.stopPropagation();
                   deleteNotification(notification.id);
                 }}
-                aria-label="Xóa thông báo"
+                title="Xóa thông báo"
               >
                 ×
               </button>
@@ -143,10 +151,11 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
         )}
       </div>
 
+      {/* Footer (View All) */}
       {!showAll && notifications.length > maxItems && (
-        <div className="notification-footer-actions">
-          <Link to="/voter/notifications" className="view-all-link">
-            Xem tất cả thông báo ({notifications.length})
+        <div className="notification-footer">
+          <Link to="/voter/notifications" className="view-all-btn">
+            Xem tất cả ({notifications.length})
           </Link>
         </div>
       )}
@@ -160,4 +169,3 @@ NotificationCenter.propTypes = {
 };
 
 export default NotificationCenter;
-

@@ -1,7 +1,14 @@
 .kyc-center {
-  padding: var(--spacing-6);
+  padding: var(--spacing-4);
   max-width: 600px;
   margin: 0 auto;
+}
+
+/* Tablet (iPad) */
+@media (min-width: 768px) {
+  .kyc-center {
+    padding: var(--spacing-6);
+  }
 }
 
 .kyc-center form {

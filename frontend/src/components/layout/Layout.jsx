@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import Header from './Header';
-import Sidebar from './Sidebar';
 import './Layout.css';
 
 const Layout = ({ children }) => {
@@ -8,7 +7,6 @@ const Layout = ({ children }) => {
     <div className="layout">
       <Header />
       <div className="layout-body">
-        <Sidebar />
         <main className="layout-main">
           {children}
         </main>

@@ -1,46 +1,96 @@
-.textarea-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5;       /* Indigo */
+  --text-main: #111827;           /* Gray 900 */
+  --text-placeholder: #9ca3af;    /* Gray 400 */
+  --border-color: #e5e7eb;        /* Gray 200 */
+  --error-color: #ef4444;         /* Red */
+  --bg-disabled: #f9fafb;         /* Gray 50 */
+  --focus-ring: rgba(79, 70, 229, 0.25);
 }
 
+/* --- Container --- */
+.textarea-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+/* --- Label --- */
 .textarea-label {
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
 }
 
-.textarea-input {
+.required-mark {
+  color: var(--error-color);
+  margin-left: 4px;
+}
+
+/* --- Wrapper (Border & Layout) --- */
+.textarea-wrapper {
+  position: relative;
+  display: flex;
+  border: 1px solid var(--border-color);
+  border-radius: 10px; /* Bo góc đồng bộ với Input */
+  background-color: #ffffff;
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+/* Focus State */
+.textarea-wrapper:focus-within {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+/* Error State */
+.textarea-wrapper.has-error {
+  border-color: var(--error-color);
+}
+
+.textarea-wrapper.has-error:focus-within {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+}
+
+/* Disabled State */
+.textarea-wrapper.disabled {
+  background-color: var(--bg-disabled);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* --- Textarea Field --- */
+.textarea-field {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
+  padding: 12px 14px;
   font-size: 14px;
-  font-family: inherit;
-  background: white;
-  color: #111827;
-  resize: vertical;
-  transition: all 0.2s;
-}
-
-.textarea-input:focus {
+  color: var(--text-main);
+  border: none;
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  background: transparent;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical; /* Chỉ cho phép kéo giãn chiều dọc */
+  min-height: 80px;
 }
 
-.textarea-input:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
+.textarea-field::placeholder {
+  color: var(--text-placeholder);
+}
+
+.textarea-field:disabled {
   cursor: not-allowed;
 }
 
-.textarea-input.error {
-  border-color: #ef4444;
+/* --- Error Message --- */
+.textarea-error-message {
+  font-size: 13px;
+  color: var(--error-color);
+  margin-top: 2px;
+  font-weight: 500;
 }
-
-.error-message {
-  font-size: 12px;
-  color: #ef4444;
-}
-

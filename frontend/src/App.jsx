@@ -11,6 +11,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute';
 import Landing from './pages/auth/Landing';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
 import WalletOnboarding from './pages/auth/WalletOnboarding';
 
 // Voter Pages
@@ -23,6 +24,7 @@ import KycCenter from './pages/voter/KycCenter';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import UserManagement from './pages/admin/UserManagement';
 import AdminElectionManagement from './pages/admin/AdminElectionManagement';
+import SystemWalletManagement from './pages/admin/SystemWalletManagement';
 
 // Auditor Pages
 import AuditorConsole from './pages/auditor/AuditorConsole';
@@ -52,6 +54,7 @@ function App() {
       try {
         syncUserFromAuth(user);
       } catch (error) {
+        // eslint-disable-next-line no-console
         console.error('Error syncing user:', error);
       }
     }
@@ -64,6 +67,7 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/auth/login" element={<Login />} />
         <Route path="/auth/register" element={<Register />} />
+        <Route path="/auth/forgot-password" element={<ForgotPassword />} />
         <Route
           path="/auth/wallet-onboarding"
           element={
@@ -142,6 +146,16 @@ function App() {
             <ProtectedRoute requiredRole="ADMIN">
               <Layout>
                 <AdminElectionManagement />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/wallet"
+          element={
+            <ProtectedRoute requiredRole="SUPER_ADMIN">
+              <Layout>
+                <SystemWalletManagement />
               </Layout>
             </ProtectedRoute>
           }

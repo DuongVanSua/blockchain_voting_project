@@ -1,7 +1,7 @@
-"""KYC management routes."""
 from fastapi import APIRouter, Depends, HTTPException, status, Query  # type: ignore
 from sqlalchemy.orm import Session
 from typing import Optional, List
+from datetime import datetime
 from api.database import get_db
 from api.schemas.kyc import KYCCreate, KYCResponse, KYCApprove, KYCReject
 from api.models.kyc import KYCStatus
@@ -13,7 +13,12 @@ from api.services.kyc_service import (
     approve_kyc_submission,
     reject_kyc_submission
 )
+from api.services.ipfs_service import ipfs_service
+from api.services.activity_service import create_activity_log
 from api.middleware.auth import get_current_user, require_admin
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/kyc", tags=["KYC"])
 
@@ -24,8 +29,6 @@ def submit_kyc(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Submit KYC application."""
-    # Check if user already has pending or approved KYC
     existing_kycs = get_user_kyc_submissions(db, current_user["id"])
     for kyc in existing_kycs:
         if kyc.status == KYCStatus.PENDING:
@@ -39,12 +42,51 @@ def submit_kyc(
                 detail="You already have an approved KYC"
             )
     
-    # Create KYC submission
+    # Upload KYC metadata to IPFS
+    ipfs_hash = None
+    try:
+        kyc_metadata = {
+            "user_id": current_user["id"],
+            "full_name": kyc_data.full_name,
+            "national_id": kyc_data.national_id,
+            "date_of_birth": kyc_data.date_of_birth.isoformat() if kyc_data.date_of_birth else None,
+            "address": kyc_data.address,
+            "email": kyc_data.email,
+            "phone": kyc_data.phone,
+            "documents": {
+                "id_front_hash": kyc_data.id_front_hash,
+                "id_back_hash": kyc_data.id_back_hash,
+                "photo_hash": kyc_data.photo_hash,
+            },
+            "timestamp": datetime.utcnow().isoformat()
+        }
+        ipfs_result = ipfs_service.upload_json(kyc_metadata, pin=True)
+        if ipfs_result.get("success"):
+            ipfs_hash = ipfs_result["hash"]
+            logger.info(f"KYC metadata uploaded to IPFS: {ipfs_hash}")
+        else:
+            logger.warning(f"Failed to upload KYC metadata to IPFS: {ipfs_result.get('error')}")
+    except Exception as e:
+        logger.error(f"Error uploading KYC metadata to IPFS: {e}", exc_info=True)
+        # Continue without IPFS hash - KYC submission should still work
+    
     kyc = create_kyc_submission(
         db=db,
         user_id=current_user["id"],
-        kyc_data=kyc_data
+        kyc_data=kyc_data,
+        ipfs_hash=ipfs_hash
     )
+    
+    # Log activity
+    try:
+        create_activity_log(
+            db=db,
+            action="KYC_SUBMITTED",
+            user_id=current_user["id"],
+            details={"kyc_id": kyc.id, "national_id": kyc_data.national_id}
+        )
+    except Exception as e:
+        logger.warning(f"Failed to log activity: {e}")
     
     return {
         "success": True,
@@ -58,7 +100,6 @@ def get_kyc_status(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Get current user's KYC status."""
     kyc_submissions = get_user_kyc_submissions(db, current_user["id"])
     
     latest_kyc = kyc_submissions[0] if kyc_submissions else None
@@ -75,7 +116,6 @@ def get_my_kyc_submissions(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Get all KYC submissions for current user."""
     kyc_submissions = get_user_kyc_submissions(db, current_user["id"])
     
     return {
@@ -90,7 +130,6 @@ def get_pending_kyc_applications(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Get pending KYC applications (Admin only)."""
     pending_kycs = get_pending_kyc_submissions(db, limit=limit)
     
     return {
@@ -106,7 +145,6 @@ def get_kyc_details(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Get KYC submission details."""
     kyc = get_kyc_submission(db, kyc_id)
     if not kyc:
         raise HTTPException(
@@ -114,7 +152,6 @@ def get_kyc_details(
             detail="KYC submission not found"
         )
     
-    # Users can only view their own KYC unless admin
     if kyc.user_id != current_user["id"] and current_user["role"] not in ["ADMIN", "SUPER_ADMIN"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -131,7 +168,6 @@ def approve_kyc(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Approve KYC submission (Admin only)."""
     kyc = approve_kyc_submission(
         db=db,
         kyc_id=kyc_id,
@@ -144,6 +180,17 @@ def approve_kyc(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="KYC submission not found or already processed"
         )
+    
+    # Log activity
+    try:
+        create_activity_log(
+            db=db,
+            action="KYC_APPROVED",
+            user_id=kyc.user_id,
+            details={"kyc_id": kyc_id, "reviewer_id": current_user["id"]}
+        )
+    except Exception as e:
+        logger.warning(f"Failed to log activity: {e}")
     
     return {
         "success": True,
@@ -159,7 +206,6 @@ def reject_kyc(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Reject KYC submission (Admin only)."""
     kyc = reject_kyc_submission(
         db=db,
         kyc_id=kyc_id,
@@ -173,9 +219,19 @@ def reject_kyc(
             detail="KYC submission not found or already processed"
         )
     
+    # Log activity
+    try:
+        create_activity_log(
+            db=db,
+            action="KYC_REJECTED",
+            user_id=kyc.user_id,
+            details={"kyc_id": kyc_id, "reviewer_id": current_user["id"]}
+        )
+    except Exception as e:
+        logger.warning(f"Failed to log activity: {e}")
+    
     return {
         "success": True,
         "kyc": KYCResponse.model_validate(kyc).model_dump(),
         "message": "KYC rejected successfully"
     }
-

@@ -1,15 +1,26 @@
 import PropTypes from 'prop-types';
 import './Alert.css';
 
-const Alert = ({ variant = 'info', title, children, onClose, className = '' }) => {
+const Alert = ({ 
+  variant = 'info', 
+  title, 
+  children, 
+  onClose, 
+  className = '' 
+}) => {
   return (
-    <div className={`alert alert-${variant} ${className}`}>
+    <div className={`alert alert-${variant} ${className}`} role="alert">
       <div className="alert-content">
-        {title && <div className="alert-title">{title}</div>}
+        {title && <h4 className="alert-title">{title}</h4>}
         <div className="alert-message">{children}</div>
       </div>
+      
       {onClose && (
-        <button className="alert-close" onClick={onClose}>
+        <button 
+          className="alert-close" 
+          onClick={onClose}
+          aria-label="Close alert"
+        >
           ×
         </button>
       )}
@@ -18,7 +29,7 @@ const Alert = ({ variant = 'info', title, children, onClose, className = '' }) =
 };
 
 Alert.propTypes = {
-  variant: PropTypes.string,
+  variant: PropTypes.oneOf(['info', 'success', 'warning', 'error']),
   title: PropTypes.string,
   children: PropTypes.node,
   onClose: PropTypes.func,
@@ -26,4 +37,3 @@ Alert.propTypes = {
 };
 
 export default Alert;
-

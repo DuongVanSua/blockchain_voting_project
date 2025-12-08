@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from scripts.deploy_local import deploy_all_contracts_local
-from scripts.update_frontend_config import update_frontend_config
+# Note: update_frontend_config removed - frontend config should be updated manually
 
 def save_deployment_info(deployments, network="localhost"):
     """Save deployment information to JSON file"""
@@ -99,7 +99,9 @@ def main():
         # Step 4: Update frontend config
         print("\n🎨 Step 4: Updating Frontend Configuration...")
         print("-" * 60)
-        update_frontend_config()
+        print("⚠️  Frontend config update skipped - please update manually")
+        # Note: update_frontend_config function removed
+        # Frontend config should be updated manually after deployment
         
         # Final summary
         print("\n" + "=" * 60)

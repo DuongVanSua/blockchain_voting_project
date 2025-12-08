@@ -7,17 +7,39 @@ import ProgressBar from '../common/ProgressBar';
 import Alert from '../common/Alert';
 import './IPFSUploader.css';
 
-const IPFSUploader = ({ onUploadComplete, accept, label = 'Upload to IPFS' }) => {
+const IPFSUploader = ({ 
+  onUploadComplete, 
+  accept, 
+  label = 'Tải lên IPFS',
+  className = ''
+}) => {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [hash, setHash] = useState(null);
   const [error, setError] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const handleFileChange = (selectedFile) => {
     setFile(selectedFile);
     setError(null);
     setHash(null);
+    setProgress(0);
+  };
+
+  const handleReset = () => {
+    setFile(null);
+    setHash(null);
+    setError(null);
+    setProgress(0);
+  };
+
+  const handleCopy = () => {
+    if (hash && window.navigator.clipboard) {
+      window.navigator.clipboard.writeText(hash);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleUpload = async () => {
@@ -31,7 +53,7 @@ const IPFSUploader = ({ onUploadComplete, accept, label = 'Upload to IPFS' }) =>
     setError(null);
 
     try {
-      // Simulate progress
+      // Giả lập progress bar (vì IPFS upload thường không trả về % realtime chính xác)
       const progressInterval = window.setInterval(() => {
         setProgress((prev) => {
           if (prev >= 90) {
@@ -40,7 +62,7 @@ const IPFSUploader = ({ onUploadComplete, accept, label = 'Upload to IPFS' }) =>
           }
           return prev + 10;
         });
-      }, 200);
+      }, 300);
 
       const result = await ipfsService.uploadFile(file);
       
@@ -52,61 +74,72 @@ const IPFSUploader = ({ onUploadComplete, accept, label = 'Upload to IPFS' }) =>
         onUploadComplete(result);
       }
     } catch (err) {
-      setError(err.message || 'Upload failed');
+      setError(err.message || 'Upload thất bại. Vui lòng thử lại.');
+      setProgress(0);
     } finally {
       setUploading(false);
     }
   };
 
   return (
-    <div className="ipfs-uploader">
-      <FileUpload
-        label={label}
-        accept={accept}
-        onFileChange={handleFileChange}
-        disabled={uploading}
-      />
-
-      {file && !hash && (
-        <div className="upload-actions">
-          <Button
-            variant="primary"
-            onClick={handleUpload}
+    <div className={`ipfs-uploader ${className}`}>
+      {!hash ? (
+        <>
+          <FileUpload
+            label={label}
+            accept={accept}
+            onFileChange={handleFileChange}
             disabled={uploading}
-          >
-            {uploading ? 'Đang upload...' : 'Upload lên IPFS'}
+          />
+
+          {file && (
+            <div className="upload-actions">
+              <Button
+                variant="primary"
+                onClick={handleUpload}
+                disabled={uploading}
+                className="w-full"
+              >
+                {uploading ? 'Đang tải lên...' : 'Upload lên IPFS'}
+              </Button>
+            </div>
+          )}
+
+          {uploading && (
+            <div className="upload-progress-container">
+              <ProgressBar value={progress} showPercentage={true} variant="primary" />
+              <span className="progress-text">Đang mã hóa và đẩy lên mạng lưới IPFS...</span>
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="upload-success-state">
+          <Alert variant="success" title="Upload thành công!">
+            File của bạn đã được lưu trữ phi tập trung.
+          </Alert>
+          
+          <div className="ipfs-hash-box">
+            <span className="hash-label">IPFS Hash (CID):</span>
+            <div className="hash-content">
+              <code>{hash}</code>
+              <button 
+                className="copy-btn" 
+                onClick={handleCopy}
+                title="Sao chép Hash"
+              >
+                {copied ? '✓' : '❐'}
+              </button>
+            </div>
+          </div>
+
+          <Button variant="outline" size="small" onClick={handleReset} className="w-full">
+            Upload file khác
           </Button>
         </div>
       )}
 
-      {uploading && (
-        <div className="upload-progress">
-          <ProgressBar value={progress} label="Uploading..." />
-        </div>
-      )}
-
-      {hash && (
-        <Alert variant="success" title="Upload thành công!">
-          <div className="ipfs-hash">
-            <strong>IPFS Hash:</strong>
-            <code>{hash}</code>
-            <Button
-              variant="outline"
-              size="small"
-              onClick={() => {
-                if (window.navigator && window.navigator.clipboard) {
-                  window.navigator.clipboard.writeText(hash);
-                }
-              }}
-            >
-              Copy
-            </Button>
-          </div>
-        </Alert>
-      )}
-
       {error && (
-        <Alert variant="error" title="Lỗi">
+        <Alert variant="error" title="Lỗi Upload">
           {error}
         </Alert>
       )}
@@ -118,7 +151,7 @@ IPFSUploader.propTypes = {
   onUploadComplete: PropTypes.func,
   accept: PropTypes.string,
   label: PropTypes.string,
+  className: PropTypes.string,
 };
 
 export default IPFSUploader;
-

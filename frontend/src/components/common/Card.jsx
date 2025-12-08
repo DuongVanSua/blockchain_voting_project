@@ -1,8 +1,20 @@
 import PropTypes from 'prop-types';
 import './Card.css';
 
-const Card = ({ children, className = '', variant = 'default', ...props }) => {
-  const classes = `card card-${variant} ${className}`.trim();
+const Card = ({ 
+  children, 
+  className = '', 
+  variant = 'default', 
+  hoverable = false, // Thêm prop để bật/tắt hiệu ứng hover
+  ...props 
+}) => {
+  // Tạo chuỗi class gọn gàng
+  const classes = `
+    card 
+    card-${variant} 
+    ${hoverable ? 'card-hoverable' : ''} 
+    ${className}
+  `.trim();
 
   return (
     <div className={classes} {...props}>
@@ -14,8 +26,9 @@ const Card = ({ children, className = '', variant = 'default', ...props }) => {
 Card.propTypes = {
   children: PropTypes.node,
   className: PropTypes.string,
-  variant: PropTypes.string,
+  // Giới hạn các kiểu thẻ
+  variant: PropTypes.oneOf(['default', 'outlined', 'elevated', 'flat']),
+  hoverable: PropTypes.bool,
 };
 
 export default Card;
-

@@ -57,10 +57,37 @@
   gap: var(--spacing-2);
 }
 
+.wallet-btn-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-btn-content svg {
+  flex-shrink: 0;
+}
+
 .btn-subtitle {
   font-size: var(--font-size-sm);
   opacity: 0.7;
   font-weight: normal;
+}
+
+.wallet-skip-section {
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--gray-200);
+  text-align: center;
+}
+
+.skip-button {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+}
+
+.skip-button:hover:not(:disabled) {
+  color: var(--primary);
+  background-color: transparent;
 }
 
 /* Create Wallet */
@@ -301,10 +328,159 @@
   margin: 0;
 }
 
+/* Form Input Styles */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.required {
+  color: #ef4444;
+  margin-left: 4px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  outline: none;
+  font-family: inherit;
+}
+
+.form-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-input:disabled {
+  background-color: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.form-input-error {
+  border-color: #ef4444;
+}
+
+.form-input-error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-error {
+  font-size: 14px;
+  color: #ef4444;
+}
+
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.password-input-wrapper .form-input {
+  padding-right: 48px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  padding: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.password-toggle-btn:hover {
+  color: #374151;
+  background-color: #f3f4f6;
+}
+
+.password-toggle-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+/* Ẩn browser autofill icons */
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-strong-password-auto-fill-button,
+input[type="password"]::-webkit-textfield-decoration-container {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  right: -9999px !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  content: none !important;
+}
+
+input[type="password"]::-moz-credentials-auto-fill-button {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  content: none !important;
+}
+
 /* Responsive */
-@media (max-width: 768px) {
+/* Mobile */
+@media (max-width: 767px) {
+  .wallet-onboarding {
+    padding: 12px;
+  }
+
+  .wallet-card {
+    padding: 16px;
+  }
+
+  .wallet-card h1 {
+    font-size: 20px;
+  }
+
+  .wallet-buttons {
+    flex-direction: column;
+  }
+
+  .wallet-option-btn {
+    width: 100%;
+  }
+
   .seed-phrase-words {
     grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
 
   .backup-actions {
@@ -313,6 +489,35 @@
 
   .backup-actions button {
     width: 100%;
+  }
+
+  .wallet-address-display {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .address-qr {
+    margin-top: 16px;
+  }
+
+  .form-input {
+    padding: 10px 14px;
+    font-size: 16px;
+  }
+
+  .form-label {
+    font-size: 13px;
+  }
+}
+
+/* Tablet (iPad) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wallet-onboarding {
+    padding: 20px;
+  }
+
+  .wallet-card {
+    padding: 24px;
   }
 }
 

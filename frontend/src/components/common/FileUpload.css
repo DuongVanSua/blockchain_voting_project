@@ -1,80 +1,129 @@
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5;       /* Indigo */
+  --primary-light: #eef2ff;       /* Indigo Light Background */
+  --text-main: #111827;           /* Gray 900 */
+  --text-secondary: #6b7280;      /* Gray 500 */
+  --border-color: #e5e7eb;        /* Gray 200 */
+  --error-color: #ef4444;         /* Red */
+  --success-color: #10b981;       /* Green */
+}
+
+/* --- Container --- */
 .file-upload-wrapper {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
 }
 
+/* --- Label --- */
 .file-upload-label {
   font-size: 14px;
-  font-weight: 500;
-  color: #374151;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
 }
 
-.required {
-  color: #ef4444;
+.required-mark {
+  color: var(--error-color);
   margin-left: 4px;
 }
 
+/* --- Dropzone Area --- */
 .file-upload-area {
-  border: 2px dashed #d1d5db;
-  border-radius: 8px;
-  padding: 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
   text-align: center;
+  
+  background-color: #f9fafb;
+  border: 2px dashed var(--border-color);
+  border-radius: 12px; /* Bo góc hiện đại */
+  
   cursor: pointer;
-  transition: all 0.2s;
-  background: #f9fafb;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
 }
 
-.file-upload-area:hover:not(.disabled) {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
+/* States: Hover & Drag Active */
+.file-upload-area:hover:not(.disabled),
 .file-upload-area.drag-active {
-  border-color: #2563eb;
-  background: #eff6ff;
+  border-color: var(--primary-color);
+  background-color: var(--primary-light);
+  transform: translateY(-1px); /* Hiệu ứng nổi nhẹ */
 }
 
-.file-upload-area.error {
-  border-color: #ef4444;
+/* State: Error */
+.file-upload-area.has-error {
+  border-color: var(--error-color);
+  background-color: #fef2f2;
 }
 
+/* State: Disabled */
 .file-upload-area.disabled {
-  background: #f3f4f6;
-  cursor: not-allowed;
   opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f3f4f6;
+  border-color: #d1d5db;
 }
 
+/* Input (Hidden) */
 .file-upload-input {
   display: none;
 }
 
+/* --- Content Content --- */
 .file-upload-content {
-  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none; /* Click xuyên qua để trigger input */
 }
 
+/* Icon Wrapper */
 .file-upload-icon {
-  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 12px;
+  
+  background-color: #e0e7ff; /* Indigo 100 */
+  color: var(--primary-color);
+  border-radius: 50%; /* Hình tròn */
 }
 
+.file-upload-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Text Styling */
 .file-upload-text {
   font-size: 14px;
-  color: #6b7280;
-  margin: 0 0 4px 0;
+  color: var(--text-main);
+  margin-bottom: 4px;
 }
 
-.file-upload-link {
-  color: #2563eb;
-  font-weight: 500;
+.file-upload-text .highlight {
+  color: var(--primary-color);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .file-upload-hint {
   font-size: 12px;
-  color: #9ca3af;
-  margin: 0;
+  color: var(--text-secondary);
 }
 
+/* --- File List (Uploaded Files) --- */
 .file-list {
   display: flex;
   flex-direction: column;
@@ -85,47 +134,85 @@
 .file-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background: #f9fafb;
+  justify-content: space-between;
+  padding: 10px 12px;
+  
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  transition: all 0.2s;
+}
+
+/* File Info Section */
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0; /* Fix flex overflow text ellipsis */
+}
+
+.file-icon {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background-color: #f3f4f6;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.file-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .file-name {
-  flex: 1;
-  font-size: 14px;
-  color: #111827;
-  word-break: break-all;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .file-size {
-  font-size: 12px;
-  color: #6b7280;
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
-.file-remove {
-  background: none;
-  border: none;
-  color: #ef4444;
-  font-size: 20px;
-  cursor: pointer;
-  padding: 0;
-  width: 24px;
-  height: 24px;
+/* Remove Button */
+.file-remove-btn {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  
+  background: transparent;
+  border: none;
   border-radius: 4px;
-  transition: background 0.2s;
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.file-remove:hover {
-  background: #fee2e2;
+.file-remove-btn:hover {
+  background-color: #fee2e2;
+  color: var(--error-color);
 }
 
+/* --- Error Message --- */
 .error-message {
   font-size: 12px;
-  color: #ef4444;
+  font-weight: 500;
+  color: var(--error-color);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-

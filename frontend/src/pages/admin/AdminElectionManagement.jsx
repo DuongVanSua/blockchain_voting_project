@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useElectionManagement } from '../../hooks/useElectionManagement';
 import { ipfsService } from '../../services/ipfsService';
+import { web3Service } from '../../services/web3Service';
+import { contractService } from '../../services/contractService';
+import apiService from '../../services/apiService';
+import useWallet from '../../hooks/useWallet';
+import { useAppStore } from '../../store/useAppStore';
 import Card from '../../components/common/Card';
 import Button from '../../components/common/Button';
-import Input from '../../components/common/Input';
 import Textarea from '../../components/common/Textarea';
 import Select from '../../components/common/Select';
 import FileUpload from '../../components/common/FileUpload';
@@ -19,7 +23,72 @@ import './AdminElectionManagement.css';
 const AdminElectionManagement = () => {
   const navigate = useNavigate();
   const { createElection, isCreatingElection } = useElectionManagement();
+  const wallet = useWallet();
+  const { user } = useAppStore();
   const [currentStep, setCurrentStep] = useState(1);
+  const [walletConnected, setWalletConnected] = useState(false);
+  const [isConnectingWallet, setIsConnectingWallet] = useState(false);
+  
+  // Check wallet connection status
+  useEffect(() => {
+    const checkWallet = async () => {
+      // For SUPER_ADMIN, check system wallet
+      if (user?.role === 'SUPER_ADMIN') {
+        try {
+          const systemWallet = await apiService.getSystemWallet();
+          if (systemWallet?.wallet_address) {
+            // Connect with system wallet if not already connected
+            const account = web3Service.getAccount();
+            if (account !== systemWallet.wallet_address) {
+              // Get private key and connect
+              try {
+                const privateKeyResponse = await apiService.getSystemWalletPrivateKey();
+                if (privateKeyResponse?.private_key) {
+                  await web3Service.connectWithPrivateKey(privateKeyResponse.private_key);
+                  setWalletConnected(!!web3Service.getAccount());
+                  return;
+                }
+              } catch (error) {
+                // If decrypt fails (encryption key changed), delete old wallet and prompt to create new one
+                if (error.message?.includes('decrypt') || error.message?.includes('encryption key')) {
+                  console.warn('Cannot decrypt wallet. Encryption key may have changed. Deleting old wallet...');
+                  try {
+                    await apiService.deleteSystemWallet();
+                    toast.error('Ví hệ thống không thể giải mã. Đã xóa ví cũ. Vui lòng tạo ví mới trong Quản lý Ví.');
+                    setWalletConnected(false);
+                    return;
+                  } catch (deleteError) {
+                    console.error('Failed to delete old wallet:', deleteError);
+                    toast.error('Không thể xóa ví cũ. Vui lòng vào Quản lý Ví để xóa và tạo lại.');
+                  }
+                } else {
+                  console.warn('Could not connect with system wallet:', error);
+                }
+              }
+            } else {
+              setWalletConnected(true);
+              return;
+            }
+          }
+        } catch (error) {
+          console.warn('System wallet not found:', error);
+        }
+      }
+      
+      // For other users, check MetaMask or store wallet
+      const account = web3Service.getAccount();
+      const storeWallet = user?.wallet;
+      const isConnected = account || 
+                         (wallet?.isConnected) || 
+                         (storeWallet?.address && storeWallet?.status === 'connected');
+      setWalletConnected(!!isConnected);
+    };
+    
+    checkWallet();
+    // Check periodically
+    const interval = window.setInterval(checkWallet, 2000);
+    return () => window.clearInterval(interval);
+  }, [wallet?.isConnected, user?.wallet?.address, user?.wallet?.status, user?.role, user?.wallet]);
   const [showCandidateModal, setShowCandidateModal] = useState(false);
   const [editingCandidate, setEditingCandidate] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
@@ -194,6 +263,51 @@ const AdminElectionManagement = () => {
 
   const handleSubmit = async () => {
     try {
+      // Check wallet connection first
+      let account = web3Service.getAccount();
+      const storeWallet = user?.wallet;
+      
+      // Check both MetaMask and store wallet
+      if (!account && !(storeWallet?.address && storeWallet?.status === 'connected')) {
+        // Try to connect wallet automatically
+        if (!window.ethereum) {
+          toast.error('MetaMask chưa được cài đặt. Vui lòng cài đặt MetaMask và kết nối ví.');
+          return;
+        }
+        
+        toast.loading('Đang kết nối ví...', { id: 'wallet-connect' });
+        const connectResult = await web3Service.connectWallet();
+        toast.dismiss('wallet-connect');
+        
+        if (!connectResult.success) {
+          toast.error('Vui lòng kết nối ví để tạo cuộc bầu cử. Nhấn nút "Kết nối ví" bên dưới.');
+          setWalletConnected(false);
+          return;
+        }
+        account = connectResult.account;
+        setWalletConnected(true);
+      } else {
+        // Use existing connection
+        account = account || storeWallet?.address;
+      }
+
+      // Ensure contracts are initialized
+      toast.loading('Đang khởi tạo smart contracts...', { id: 'contract-init' });
+      const initResult = await contractService.init();
+      toast.dismiss('contract-init');
+      
+      if (!initResult.success) {
+        toast.error(`Không thể khởi tạo smart contracts: ${initResult.error || 'Unknown error'}`);
+        return;
+      }
+
+      // Verify ElectionFactory contract is available
+      const factoryContract = contractService.getContract('ElectionFactory');
+      if (!factoryContract) {
+        toast.error('ElectionFactory contract chưa được triển khai. Vui lòng kiểm tra cấu hình.');
+        return;
+      }
+
       setDeploymentProgress({
         isDeploying: true,
         step: 'Đang tải lên banner...',
@@ -237,34 +351,85 @@ const AdminElectionManagement = () => {
         })
       );
 
-      // Convert times to Unix timestamp
-      const startTime = Math.floor(new Date(formData.startTime).getTime() / 1000);
-      const endTime = Math.floor(new Date(formData.endTime).getTime() / 1000);
+      // Convert times to datetime objects for backend
+      const startTime = new Date(formData.startTime);
+      const endTime = new Date(formData.endTime);
+      const startTimeUnix = Math.floor(startTime.getTime() / 1000);
+      const endTimeUnix = Math.floor(endTime.getTime() / 1000);
 
-      // Create election
-      setDeploymentProgress(prev => ({ ...prev, step: 'Đang compile smart contract...', progress: 60 }));
+      // Step 1: Create election in database first
+      setDeploymentProgress(prev => ({ ...prev, step: 'Đang lưu vào database...', progress: 50 }));
       
-      await new Promise(resolve => window.setTimeout(resolve, 1000)); // Simulate compilation
+      const apiService = (await import('../../services/apiService')).default;
+      const electionPayload = {
+        title: formData.title,
+        description: formData.description,
+        electionType: formData.electionType,
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString(),
+        candidates: candidatesWithImages.map(c => ({
+          name: c.name,
+          party: c.party || 'Độc lập',
+          age: parseInt(c.age) || 0,
+          bio: c.bio || '',
+          imageHash: c.imageHash,
+          policies: c.policies || []
+        })),
+        bannerHash,
+        settings: formData.settings || {}
+      };
 
+      let dbElection;
+      try {
+        const dbResult = await apiService.createElection(electionPayload);
+        // Backend returns {success: true, id: ..., ...} or just the election object
+        if (dbResult.success === false || (!dbResult.id && !dbResult.success)) {
+          throw new Error(dbResult.error || dbResult.detail || 'Failed to create election in database');
+        }
+        dbElection = dbResult;
+      } catch (dbError) {
+        setDeploymentProgress({
+          isDeploying: false,
+          step: 'Lỗi',
+          progress: 0,
+          contractAddress: null,
+        });
+        toast.error(`Lỗi khi lưu vào database: ${dbError.message}`);
+        return;
+      }
+
+      // Step 2: Deploy to blockchain
       setDeploymentProgress(prev => ({ ...prev, step: 'Đang deploy lên blockchain...', progress: 70 }));
 
       createElection({
         title: formData.title,
         description: formData.description,
         electionType: formData.electionType,
-        startTime,
-        endTime,
+        startTime: startTimeUnix,
+        endTime: endTimeUnix,
         candidates: candidatesWithImages,
         bannerHash,
         settings: formData.settings,
       }, {
-        onSuccess: (result) => {
+        onSuccess: async (result) => {
+          const contractAddress = result?.electionAddress || result?.contractAddress;
+          
           setDeploymentProgress(prev => ({
             ...prev,
-            step: 'Đang chờ xác nhận...',
+            step: 'Đang cập nhật contract address...',
             progress: 90,
-            contractAddress: result?.contractAddress || '0x...',
+            contractAddress: contractAddress || '0x...',
           }));
+
+          // Step 3: Update contract address in database
+          if (contractAddress && dbElection?.id) {
+            try {
+              await apiService.updateElectionContract(dbElection.id, contractAddress);
+            } catch (updateError) {
+              console.warn('Failed to update contract address:', updateError);
+              // Don't fail the whole process if this fails
+            }
+          }
 
           window.setTimeout(() => {
             setDeploymentProgress(prev => ({
@@ -286,7 +451,8 @@ const AdminElectionManagement = () => {
             progress: 0,
             contractAddress: null,
           });
-          toast.error(`Lỗi: ${error.message}`);
+          toast.error(`Lỗi khi deploy lên blockchain: ${error.message}`);
+          // Election đã được tạo trong database, có thể xóa hoặc để admin xử lý sau
         },
       });
     } catch (error) {
@@ -347,13 +513,18 @@ const AdminElectionManagement = () => {
         {currentStep === 1 && (
           <div className="form-step">
             <h2>Thông tin cơ bản</h2>
-            <Input
-              label="Tên cuộc bầu cử"
-              value={formData.title}
-              onChange={handleInputChange('title')}
-              placeholder="Ví dụ: Bầu cử Tổng thống 2024"
-              required
-            />
+            <div className="form-group">
+              <label className="form-label">
+                Tên cuộc bầu cử <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                value={formData.title}
+                onChange={handleInputChange('title')}
+                placeholder="Ví dụ: Bầu cử Tổng thống 2024"
+                className="form-input"
+              />
+            </div>
             <Textarea
               label="Mô tả"
               value={formData.description}
@@ -386,20 +557,28 @@ const AdminElectionManagement = () => {
             <h2>Cài đặt thời gian</h2>
             <div className="time-settings-grid">
               <div className="time-inputs">
-                <Input
-                  label="Thời gian bắt đầu"
-                  type="datetime-local"
-                  value={formData.startTime}
-                  onChange={handleInputChange('startTime')}
-                  required
-                />
-                <Input
-                  label="Thời gian kết thúc"
-                  type="datetime-local"
-                  value={formData.endTime}
-                  onChange={handleInputChange('endTime')}
-                  required
-                />
+                <div className="form-group">
+                  <label className="form-label">
+                    Thời gian bắt đầu <span className="required">*</span>
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={formData.startTime}
+                    onChange={handleInputChange('startTime')}
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">
+                    Thời gian kết thúc <span className="required">*</span>
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={formData.endTime}
+                    onChange={handleInputChange('endTime')}
+                    className="form-input"
+                  />
+                </div>
                 <Alert variant="info">
                   <strong>Lưu ý:</strong> Sau khi triển khai, thời gian không thể thay đổi.
                 </Alert>
@@ -568,13 +747,45 @@ const AdminElectionManagement = () => {
                 Tiếp tục →
               </Button>
             ) : (
-              <Button
-                variant="primary"
-                onClick={handleSubmit}
-                disabled={isCreatingElection}
-              >
-                {isCreatingElection ? 'Đang tạo...' : 'Tạo cuộc bầu cử'}
-              </Button>
+              <>
+                {!walletConnected && (
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      setIsConnectingWallet(true);
+                      try {
+                        if (!window.ethereum) {
+                          toast.error('MetaMask chưa được cài đặt. Vui lòng cài đặt MetaMask trước.');
+                          setIsConnectingWallet(false);
+                          return;
+                        }
+                        const result = await web3Service.connectWallet();
+                        if (result.success) {
+                          toast.success('Đã kết nối ví thành công!');
+                          setWalletConnected(true);
+                        } else {
+                          toast.error(`Không thể kết nối ví: ${result.error}`);
+                        }
+                      } catch (error) {
+                        toast.error(`Lỗi kết nối ví: ${error.message}`);
+                      } finally {
+                        setIsConnectingWallet(false);
+                      }
+                    }}
+                    disabled={isConnectingWallet}
+                    style={{ marginRight: '12px' }}
+                  >
+                    {isConnectingWallet ? 'Đang kết nối...' : '🔗 Kết nối ví'}
+                  </Button>
+                )}
+                <Button
+                  variant="primary"
+                  onClick={handleSubmit}
+                  disabled={isCreatingElection || (!walletConnected && !isConnectingWallet)}
+                >
+                  {isCreatingElection ? 'Đang tạo...' : 'Tạo cuộc bầu cử'}
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -661,24 +872,36 @@ const AdminElectionManagement = () => {
         size="medium"
       >
         <div className="candidate-form">
-          <Input
-            label="Tên ứng viên"
-            value={candidateForm.name}
-            onChange={(e) => setCandidateForm({ ...candidateForm, name: e.target.value })}
-            required
-          />
-          <Input
-            label="Đảng phái"
-            value={candidateForm.party}
-            onChange={(e) => setCandidateForm({ ...candidateForm, party: e.target.value })}
-            placeholder="Để trống nếu độc lập"
-          />
-          <Input
-            label="Tuổi"
-            type="number"
-            value={candidateForm.age}
-            onChange={(e) => setCandidateForm({ ...candidateForm, age: e.target.value })}
-          />
+          <div className="form-group">
+            <label className="form-label">
+              Tên ứng viên <span className="required">*</span>
+            </label>
+            <input
+              type="text"
+              value={candidateForm.name}
+              onChange={(e) => setCandidateForm({ ...candidateForm, name: e.target.value })}
+              className="form-input"
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Đảng phái</label>
+            <input
+              type="text"
+              value={candidateForm.party}
+              onChange={(e) => setCandidateForm({ ...candidateForm, party: e.target.value })}
+              placeholder="Để trống nếu độc lập"
+              className="form-input"
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Tuổi</label>
+            <input
+              type="number"
+              value={candidateForm.age}
+              onChange={(e) => setCandidateForm({ ...candidateForm, age: e.target.value })}
+              className="form-input"
+            />
+          </div>
           <Textarea
             label="Tiểu sử"
             value={candidateForm.bio}

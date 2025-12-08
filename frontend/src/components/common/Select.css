@@ -1,50 +1,121 @@
-.select-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5;
+  --text-main: #111827;
+  --text-placeholder: #9ca3af;
+  --border-color: #e5e7eb;
+  --error-color: #ef4444;
+  --bg-disabled: #f9fafb;
+  --focus-ring: rgba(79, 70, 229, 0.25);
 }
 
+/* --- Container --- */
+.select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+/* --- Label --- */
 .select-label {
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
 }
 
-.required {
-  color: #ef4444;
+.required-mark {
+  color: var(--error-color);
   margin-left: 4px;
 }
 
-.select-input {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
-  background: white;
-  color: #111827;
-  cursor: pointer;
-  transition: all 0.2s;
+/* --- Select Wrapper (Custom Border & Arrow) --- */
+.select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 10px; /* Bo góc 10px đồng bộ với Input */
+  background-color: #ffffff;
+  transition: all 0.2s ease;
 }
 
-.select-input:focus {
+/* Focus State */
+.select-wrapper:focus-within {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 4px var(--focus-ring);
+}
+
+/* Error State */
+.select-wrapper.has-error {
+  border-color: var(--error-color);
+}
+
+.select-wrapper.has-error:focus-within {
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+}
+
+/* Disabled State */
+.select-wrapper.disabled {
+  background-color: var(--bg-disabled);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* --- Native Select Styling --- */
+.select-input {
+  width: 100%;
+  padding: 10px 40px 10px 14px; /* Padding phải chừa chỗ cho icon mũi tên */
+  font-size: 14px;
+  color: var(--text-main);
+  background-color: transparent;
+  border: none;
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  cursor: pointer;
+  appearance: none; /* Ẩn mũi tên mặc định của trình duyệt */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  line-height: 1.5;
+  z-index: 1; /* Nổi lên trên icon để click được */
 }
 
 .select-input:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
   cursor: not-allowed;
+  color: var(--text-placeholder);
 }
 
-.select-input.error {
-  border-color: #ef4444;
+/* Placeholder color trick (chỉ hoạt động tốt nếu option đầu tiên disabled) */
+.select-input:invalid {
+  color: var(--text-placeholder);
 }
 
-.error-message {
-  font-size: 12px;
-  color: #ef4444;
+/* --- Custom Arrow Icon --- */
+.select-arrow {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  pointer-events: none; /* Để click xuyên qua wrapper vào select */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  z-index: 0;
 }
 
+.select-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- Error Message --- */
+.select-error-message {
+  font-size: 13px;
+  color: var(--error-color);
+  margin-top: 2px;
+  font-weight: 500;
+}

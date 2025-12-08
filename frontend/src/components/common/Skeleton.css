@@ -1,21 +1,54 @@
+/* --- Base Variables --- */
+:root {
+  --skeleton-base: #f3f4f6;       /* Gray 100 */
+  --skeleton-highlight: #e5e7eb;  /* Gray 200 */
+}
+
+/* --- Skeleton Animation --- */
 .skeleton {
-  background: linear-gradient(
+  background-color: var(--skeleton-base);
+  /* Gradient tạo hiệu ứng ánh sáng quét qua */
+  background-image: linear-gradient(
     90deg,
-    #f0f0f0 25%,
-    #e0e0e0 50%,
-    #f0f0f0 75%
+    var(--skeleton-base) 0%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 100%
   );
   background-size: 200% 100%;
-  animation: loading 1.5s ease-in-out infinite;
-  border-radius: 4px;
+  animation: shimmer 1.5s infinite linear;
+  display: inline-block;
+  line-height: 1;
 }
 
-@keyframes loading {
+@keyframes shimmer {
   0% {
-    background-position: 200% 0;
-  }
-  100% {
     background-position: -200% 0;
   }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
+/* --- Variants --- */
+
+/* Text (Mặc định): Bo góc nhẹ, chiều cao dòng văn bản */
+.skeleton-text {
+  border-radius: 4px;
+  width: 100%;
+  height: 1em; /* Chiều cao mặc định theo font-size */
+  margin-bottom: 0.5em;
+}
+
+/* Rectangular: Hình khối (Card, Image) */
+.skeleton-rectangular {
+  border-radius: 8px; /* Bo góc hiện đại */
+  width: 100%;
+  height: 100%;
+}
+
+/* Circular: Hình tròn (Avatar) */
+.skeleton-circular {
+  border-radius: 50%;
+  width: 40px; /* Size mặc định */
+  height: 40px;
+}

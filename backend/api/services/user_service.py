@@ -1,4 +1,3 @@
-"""User service."""
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from typing import List, Optional
@@ -8,7 +7,6 @@ from api.services.auth_service import get_password_hash
 
 
 def create_user(db: Session, user_data: UserCreate) -> User:
-    """Create a new user."""
     user = User(
         email=user_data.email,
         password_hash=get_password_hash(user_data.password),
@@ -24,12 +22,10 @@ def create_user(db: Session, user_data: UserCreate) -> User:
 
 
 def get_user(db: Session, user_id: int) -> Optional[User]:
-    """Get user by ID."""
     return db.query(User).filter(User.id == user_id).first()
 
 
 def get_user_by_email(db: Session, email: str) -> Optional[User]:
-    """Get user by email."""
     return db.query(User).filter(User.email == email).first()
 
 
@@ -43,7 +39,6 @@ def get_users(
     is_active: Optional[bool] = None,
     is_blocked: Optional[bool] = None
 ) -> List[User]:
-    """Get users with filters."""
     query = db.query(User)
     
     if role:
@@ -51,9 +46,10 @@ def get_users(
     if kyc_status:
         query = query.filter(User.kyc_status == kyc_status)
     if search:
+        # Use LIKE for MySQL compatibility (ilike is PostgreSQL only)
         search_filter = or_(
-            User.name.ilike(f"%{search}%"),
-            User.email.ilike(f"%{search}%")
+            User.name.like(f"%{search}%"),
+            User.email.like(f"%{search}%")
         )
         query = query.filter(search_filter)
     if is_active is not None:
@@ -65,7 +61,6 @@ def get_users(
 
 
 def update_user(db: Session, user_id: int, user_data: UserUpdate) -> Optional[User]:
-    """Update user."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return None
@@ -87,7 +82,6 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> Optional[Us
 
 
 def block_user(db: Session, user_id: int) -> Optional[User]:
-    """Block a user."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return None
@@ -98,7 +92,6 @@ def block_user(db: Session, user_id: int) -> Optional[User]:
 
 
 def unblock_user(db: Session, user_id: int) -> Optional[User]:
-    """Unblock a user."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return None
@@ -109,11 +102,9 @@ def unblock_user(db: Session, user_id: int) -> Optional[User]:
 
 
 def delete_user(db: Session, user_id: int) -> bool:
-    """Delete a user."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return False
     db.delete(user)
     db.commit()
     return True
-

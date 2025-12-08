@@ -1,14 +1,8 @@
-#!/usr/bin/env python3
-"""
-Deployment Script for Local Ganache Network
-Uses the first account from Ganache automatically
-"""
-
 import sys
-from pathlib import Path
 import time
+from pathlib import Path
+from eth_account import Account
 
-# Add parent directory to path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from scripts.utils.helpers import (
@@ -21,18 +15,12 @@ from scripts.utils.helpers import (
     print_error,
     Colors
 )
-from eth_account import Account
 
 def deploy_all_contracts_local():
-    """
-    Deploy all contracts using the first Ganache account
-    """
     print_header("Blockchain Voting System - Local Deployment")
     
-    # Get Web3
     w3 = get_web3()
     
-    # Get the first account from Ganache
     accounts = w3.eth.accounts
     if not accounts:
         raise ValueError("No accounts available in Ganache. Make sure Ganache is running.")
@@ -40,7 +28,6 @@ def deploy_all_contracts_local():
     deployer_address = accounts[0]
     print_info(f"Using Ganache account: {deployer_address}")
     
-    # Get balance
     balance = w3.eth.get_balance(deployer_address)
     balance_eth = w3.from_wei(balance, 'ether')
     print_info(f"Account balance: {balance_eth} ETH")
@@ -48,27 +35,18 @@ def deploy_all_contracts_local():
     if balance == 0:
         print_warning("Account has 0 ETH. This might cause deployment issues.")
     
-    # Use the private key from Ganache account 0
-    # From current Ganache instance:
-    # Account 0: 0x2cE84aF41aaAFd7D1B2A2de3D6aF86782d83F831
-    # Private Key: 0xbfe471a937a9adaecaf860bdca9ff4d88ba5ea66dc130cfd3e0c81540514c717
+    # Ganache Account 0 Private Key (Development Only)
     ganache_private_key = '0xbfe471a937a9adaecaf860bdca9ff4d88ba5ea66dc130cfd3e0c81540514c717'
     account = Account.from_key(ganache_private_key)
     
     deployments = {}
     
-    # ============================================================
-    # STEP 1: Deploy VotingToken
-    # ============================================================
+    # 1. Deploy VotingToken
     print_header("Step 1: Deploying VotingToken")
-    
     try:
         voting_token = deploy_contract(
             contract_name="VotingToken",
-            constructor_args=[
-                "Voting Token",  # name
-                "VOTE"          # symbol
-            ],
+            constructor_args=["Voting Token", "VOTE"],
             account=account,
             w3=w3
         )
@@ -79,15 +57,12 @@ def deploy_all_contracts_local():
         print_error(f"Failed to deploy VotingToken: {e}")
         raise
     
-    # ============================================================
-    # STEP 2: Deploy VoterRegistry
-    # ============================================================
+    # 2. Deploy VoterRegistry
     print_header("Step 2: Deploying VoterRegistry")
-    
     try:
         voter_registry = deploy_contract(
             contract_name="VoterRegistry",
-            constructor_args=[18],  # min_voting_age
+            constructor_args=[18],
             account=account,
             w3=w3,
             from_address=deployer_address
@@ -99,11 +74,8 @@ def deploy_all_contracts_local():
         print_error(f"Failed to deploy VoterRegistry: {e}")
         raise
     
-    # ============================================================
-    # STEP 3: Deploy ElectionFactory
-    # ============================================================
+    # 3. Deploy ElectionFactory
     print_header("Step 3: Deploying ElectionFactory")
-    
     try:
         election_factory = deploy_contract(
             contract_name="ElectionFactory",
@@ -122,9 +94,6 @@ def deploy_all_contracts_local():
         print_error(f"Failed to deploy ElectionFactory: {e}")
         raise
     
-    # ============================================================
-    # Print Summary
-    # ============================================================
     print_header("Deployment Summary")
     print_success("All contracts deployed successfully!")
     print("\nContract Addresses:")
@@ -144,4 +113,3 @@ if __name__ == "__main__":
         print_error("\nDeployment Failed!")
         print_error(f"Error: {e}")
         sys.exit(1)
-

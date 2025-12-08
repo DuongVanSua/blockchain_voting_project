@@ -1,72 +1,119 @@
+/* --- Base Variables --- */
+:root {
+  --primary-color: #4f46e5; /* Indigo */
+  --border-color: #d1d5db;
+  --error-color: #ef4444;
+  --focus-ring: rgba(79, 70, 229, 0.3);
+  --bg-disabled: #f3f4f6;
+}
+
 .radio-wrapper {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
+/* --- Label Container --- */
 .radio-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: inline-flex;
+  align-items: flex-start; /* Căn trên để xử lý text dài */
   cursor: pointer;
-  font-size: 14px;
-  color: #374151;
+  position: relative;
+  gap: 10px;
+  user-select: none;
 }
 
-.radio-label.disabled {
-  cursor: not-allowed;
-  color: #9ca3af;
-}
-
+/* --- Input (Hidden) --- */
 .radio-input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
 }
 
+/* --- Custom Radio Outer Circle --- */
 .radio-custom {
   width: 20px;
   height: 20px;
-  border: 2px solid #d1d5db;
-  border-radius: 50%;
-  background: white;
+  border: 2px solid var(--border-color);
+  border-radius: 50%; /* Tròn hoàn toàn */
+  background: #fff;
   position: relative;
-  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
 
-.radio-input:checked + .radio-custom {
-  border-color: #2563eb;
-}
-
-.radio-input:checked + .radio-custom::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* --- Inner Dot (Animated) --- */
+.radio-dot {
   width: 10px;
   height: 10px;
+  background-color: var(--primary-color);
   border-radius: 50%;
-  background: #2563eb;
+  transform: scale(0); /* Ẩn đi bằng cách thu nhỏ */
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.radio-input:disabled + .radio-custom {
-  background: #f3f4f6;
-  border-color: #d1d5db;
+/* --- States --- */
+
+/* Hover */
+.radio-label:hover .radio-input:not(:disabled) ~ .radio-custom {
+  border-color: var(--primary-color);
+  background-color: #eef2ff; /* Indigo nhạt */
+}
+
+/* Checked */
+.radio-input:checked ~ .radio-custom {
+  border-color: var(--primary-color);
+}
+
+.radio-input:checked ~ .radio-custom .radio-dot {
+  transform: scale(1); /* Phóng to lên khi chọn */
+}
+
+/* Focus (Accessibility) */
+.radio-input:focus-visible ~ .radio-custom {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Error */
+.has-error .radio-custom {
+  border-color: var(--error-color);
+}
+
+.has-error .radio-dot {
+  background-color: var(--error-color);
+}
+
+/* Disabled */
+.radio-label.disabled {
   cursor: not-allowed;
+  opacity: 0.6;
 }
 
+.radio-label.disabled .radio-custom {
+  background-color: var(--bg-disabled);
+  border-color: var(--border-color);
+}
+
+/* --- Text Styles --- */
 .radio-text {
-  flex: 1;
+  font-size: 14px;
+  color: #374151;
+  line-height: 20px;
+  padding-top: 1px;
 }
 
-.required {
-  color: #ef4444;
+.required-mark {
+  color: var(--error-color);
   margin-left: 4px;
 }
 
 .error-message {
   font-size: 12px;
-  color: #ef4444;
-  margin-left: 28px;
+  color: var(--error-color);
+  margin-left: 30px; /* Thụt đầu dòng thẳng hàng với text */
 }
-

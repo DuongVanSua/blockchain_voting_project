@@ -5,15 +5,30 @@ import Modal from '../common/Modal';
 import './WalletConnect.css';
 
 const WalletConnect = () => {
-  const { connect, disconnect, account: address, isConnected, isConnecting } = useWallet();
+  const { 
+    connect, 
+    disconnect, 
+    account: address, 
+    isConnected, 
+    isConnecting 
+  } = useWallet();
+  
   const [showModal, setShowModal] = useState(false);
 
-  const handleConnect = async () => {
+  // Helper: Định dạng địa chỉ ví (0x123...abcd)
+  const formatAddress = (addr) => {
+    if (!addr) return '';
+    return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  };
+
+  const handleConnect = async (providerType = 'injected') => {
     try {
-      await connect();
+      // Có thể mở rộng để truyền loại ví (MetaMask/WalletConnect) vào hàm connect
+      await connect(providerType); 
       setShowModal(false);
     } catch (error) {
       console.error('Failed to connect wallet:', error);
+      // Có thể thêm toast notification ở đây
     }
   };
 
@@ -22,19 +37,28 @@ const WalletConnect = () => {
     setShowModal(false);
   };
 
+  // Render: Trạng thái đã kết nối
   if (isConnected && address) {
     return (
       <div className="wallet-connected">
+        {/* Thêm chấm xanh trạng thái online */}
+        <span className="status-dot"></span> 
         <div className="wallet-address">
-          {address.slice(0, 6)}...{address.slice(-4)}
+          {formatAddress(address)}
         </div>
-        <Button variant="outline" size="small" onClick={handleDisconnect}>
+        <Button 
+          variant="outline" 
+          size="small" 
+          onClick={handleDisconnect}
+          className="ml-2"
+        >
           Ngắt kết nối
         </Button>
       </div>
     );
   }
 
+  // Render: Trạng thái chưa kết nối
   return (
     <>
       <Button
@@ -50,21 +74,32 @@ const WalletConnect = () => {
         isOpen={showModal}
         onClose={() => setShowModal(false)}
         title="Kết nối ví"
-        size="small"
       >
         <div className="wallet-connect-modal">
-          <p>Chọn phương thức kết nối ví:</p>
+          <p className="mb-4 text-gray-600 text-sm">
+            Chọn phương thức kết nối ví blockchain của bạn:
+          </p>
+          
           <div className="wallet-options">
-            <button className="wallet-option" onClick={handleConnect}>
-              <span className="wallet-icon">🦊</span>
-              <div>
+            {/* MetaMask Option */}
+            <button 
+              className="wallet-option" 
+              onClick={() => handleConnect('injected')}
+            >
+              <div className="wallet-icon">🦊</div>
+              <div className="wallet-info">
                 <div className="wallet-name">MetaMask</div>
-                <div className="wallet-desc">Kết nối với MetaMask</div>
+                <div className="wallet-desc">Kết nối với ví trình duyệt</div>
               </div>
             </button>
-            <button className="wallet-option" onClick={handleConnect}>
-              <span className="wallet-icon">🔷</span>
-              <div>
+
+            {/* WalletConnect Option */}
+            <button 
+              className="wallet-option" 
+              onClick={() => handleConnect('walletconnect')}
+            >
+              <div className="wallet-icon">🔷</div>
+              <div className="wallet-info">
                 <div className="wallet-name">WalletConnect</div>
                 <div className="wallet-desc">Quét mã QR để kết nối</div>
               </div>
@@ -77,4 +112,3 @@ const WalletConnect = () => {
 };
 
 export default WalletConnect;
-

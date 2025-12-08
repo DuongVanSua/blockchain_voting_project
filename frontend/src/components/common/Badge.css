@@ -1,54 +1,73 @@
+/* Base Styles */
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 500;
-  border-radius: 6px;
+  font-weight: 600;
+  border-radius: 9999px; /* Pill shape */
+  line-height: 1;
   white-space: nowrap;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
 }
 
+/* Sizes */
 .badge-small {
   font-size: 11px;
-  padding: 2px 6px;
+  padding: 4px 8px;
 }
 
 .badge-medium {
   font-size: 12px;
-  padding: 4px 8px;
+  padding: 6px 12px;
 }
 
 .badge-large {
   font-size: 14px;
-  padding: 6px 12px;
+  padding: 8px 16px;
 }
 
-.badge-default {
-  background: #f3f4f6;
-  color: #4b5563;
-}
+/* Variants - Modern Web3 Palette */
 
-.badge-primary {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.badge-success {
-  background: #d1fae5;
-  color: #065f46;
-}
-
-.badge-warning {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.badge-error {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
+/* Default / Neutral - Gray */
+.badge-default,
 .badge-neutral {
-  background: #f3f4f6;
-  color: #6b7280;
+  background-color: var(--background-hover);
+  color: var(--text-secondary);
+  border-color: var(--border);
 }
 
+/* Primary - Professional Blue */
+.badge-primary {
+  background-color: rgba(30, 64, 175, 0.1);
+  color: var(--primary-dark);
+  border-color: rgba(30, 64, 175, 0.2);
+}
+
+/* Success - Green */
+.badge-success {
+  background-color: rgba(5, 150, 105, 0.1);
+  color: var(--secondary-dark);
+  border-color: rgba(5, 150, 105, 0.2);
+}
+
+/* Warning - Amber */
+.badge-warning {
+  background-color: rgba(217, 119, 6, 0.1);
+  color: var(--warning);
+  border-color: rgba(217, 119, 6, 0.2);
+}
+
+/* Error - Red */
+.badge-error {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: var(--accent-dark);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+/* Info - Blue */
+.badge-info {
+  background-color: rgba(59, 130, 246, 0.1);
+  color: var(--primary);
+  border-color: rgba(59, 130, 246, 0.2);
+}

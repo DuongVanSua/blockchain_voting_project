@@ -5,7 +5,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
   if (!startTime || !endTime) {
     return (
       <div className="election-timeline-empty">
-        <p>Vui lòng chọn thời gian bắt đầu và kết thúc</p>
+        <p>Chưa thiết lập thời gian cho cuộc bầu cử này.</p>
       </div>
     );
   }
@@ -15,74 +15,89 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
   const end = new Date(endTime);
   const registration = registrationDeadline ? new Date(registrationDeadline) : null;
 
-  const totalDuration = end.getTime() - start.getTime();
-  const registrationDuration = registration ? (start.getTime() - registration.getTime()) : 0;
-  const votingDuration = totalDuration;
-  const registrationPercent = registration ? (registrationDuration / (totalDuration + registrationDuration)) * 100 : 0;
-  const votingPercent = 100 - registrationPercent;
-
+  // Helper: Format ngày giờ Việt Nam
   const formatDate = (date) => {
+    if (!date) return '';
     return date.toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
     });
   };
 
+  // Xác định trạng thái
   const getStatus = () => {
-    if (now < start) return 'upcoming';
-    if (now >= start && now <= end) return 'active';
-    return 'ended';
+    if (now < start) return { label: 'Sắp diễn ra', className: 'status-upcoming' };
+    if (now >= start && now <= end) return { label: 'Đang diễn ra', className: 'status-active' };
+    return { label: 'Đã kết thúc', className: 'status-ended' };
   };
 
   const status = getStatus();
 
+  // Tính toán phần trăm tiến độ (cho thanh Progress Bar tổng)
+  const totalDuration = end.getTime() - start.getTime();
+  const elapsed = now.getTime() - start.getTime();
+  const progressPercent = Math.min(Math.max((elapsed / totalDuration) * 100, 0), 100);
+
   return (
-    <div className="election-timeline">
+    <div className="election-timeline-card">
       <div className="timeline-header">
-        <h3>Timeline Cuộc Bầu cử</h3>
-        <span className={`timeline-status ${status}`}>
-          {status === 'upcoming' && '⏳ Sắp diễn ra'}
-          {status === 'active' && '🟢 Đang diễn ra'}
-          {status === 'ended' && '🔴 Đã kết thúc'}
+        <h3 className="timeline-title">Tiến độ Bầu cử</h3>
+        <span className={`timeline-badge ${status.className}`}>
+          {status.label}
         </span>
       </div>
 
-      <div className="timeline-container">
-        {registration && (
-          <div className="timeline-phase registration-phase" style={{ width: `${registrationPercent}%` }}>
-            <div className="phase-label">Đăng ký ứng viên</div>
-            <div className="phase-date">{formatDate(registration)}</div>
-            <div className="phase-bar" />
+      {/* Visual Timeline Bar */}
+      <div className="timeline-visual">
+        {/* Thanh nền */}
+        <div className="timeline-track">
+          <div 
+            className="timeline-progress" 
+            style={{ width: `${progressPercent}%` }} 
+          />
+        </div>
+        
+        {/* Các mốc thời gian (Nodes) */}
+        <div className="timeline-nodes">
+          {registration && (
+            <div className={`timeline-node ${now > registration ? 'passed' : ''}`}>
+              <div className="node-dot" />
+              <div className="node-label">Đóng đăng ký</div>
+              <div className="node-date">{formatDate(registration)}</div>
+            </div>
+          )}
+          
+          <div className={`timeline-node ${now > start ? 'passed' : ''}`}>
+            <div className="node-dot" />
+            <div className="node-label">Bắt đầu</div>
+            <div className="node-date">{formatDate(start)}</div>
           </div>
-        )}
 
-        <div className="timeline-phase voting-phase" style={{ width: `${votingPercent}%` }}>
-          <div className="phase-label">Bỏ phiếu</div>
-          <div className="phase-dates">
-            <div className="phase-date">{formatDate(start)}</div>
-            <div className="phase-separator">→</div>
-            <div className="phase-date">{formatDate(end)}</div>
+          <div className={`timeline-node ${now > end ? 'passed' : ''}`}>
+            <div className="node-dot" />
+            <div className="node-label">Kết thúc</div>
+            <div className="node-date">{formatDate(end)}</div>
           </div>
-          <div className="phase-bar" />
         </div>
       </div>
 
+      {/* Chi tiết thời gian (Grid Info) */}
       <div className="timeline-details">
-        <div className="timeline-detail-item">
-          <span className="detail-label">Bắt đầu:</span>
-          <span className="detail-value">{formatDate(start)}</span>
-        </div>
-        <div className="timeline-detail-item">
-          <span className="detail-label">Kết thúc:</span>
-          <span className="detail-value">{formatDate(end)}</span>
-        </div>
-        <div className="timeline-detail-item">
-          <span className="detail-label">Thời lượng:</span>
+        <div className="detail-item">
+          <span className="detail-label">Tổng thời gian</span>
           <span className="detail-value">
-            {Math.floor(totalDuration / (1000 * 60 * 60 * 24))} ngày
+            {((end - start) / (1000 * 60 * 60)).toFixed(1)} giờ
+          </span>
+        </div>
+        <div className="detail-item">
+          <span className="detail-label">Còn lại</span>
+          <span className="detail-value">
+            {now < end 
+              ? `${Math.ceil((end - now) / (1000 * 60 * 60 * 24))} ngày` 
+              : '0 ngày'}
           </span>
         </div>
       </div>
@@ -91,10 +106,9 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
 };
 
 ElectionTimeline.propTypes = {
-  startTime: PropTypes.string,
-  endTime: PropTypes.string,
+  startTime: PropTypes.string.isRequired,
+  endTime: PropTypes.string.isRequired,
   registrationDeadline: PropTypes.string,
 };
 
 export default ElectionTimeline;
-

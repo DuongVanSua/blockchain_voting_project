@@ -1,66 +1,107 @@
+/* --- Footer Variables (Dark Theme) --- */
+:root {
+  --footer-bg: #0f172a;       /* Slate 900 */
+  --footer-text: #94a3b8;     /* Slate 400 */
+  --footer-heading: #f8fafc;  /* Slate 50 */
+  --footer-hover: #ffffff;    /* White */
+  --footer-border: #1e293b;   /* Slate 800 */
+  --primary-color: #6366f1;   /* Indigo 500 */
+}
+
 .footer {
-  background: #111827;
-  color: #9ca3af;
-  margin-top: auto;
-  padding: 48px 0 24px;
+  background-color: var(--footer-bg);
+  color: var(--footer-text);
+  margin-top: auto; /* Đẩy footer xuống đáy nếu nội dung ngắn */
+  padding: 64px 0 32px;
+  border-top: 1px solid var(--footer-border);
 }
 
 .footer-container {
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
+/* --- Grid Layout --- */
 .footer-content {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 32px;
-  margin-bottom: 32px;
+  grid-template-columns: 2fr 1fr 1fr 1fr; /* Cột đầu rộng gấp đôi */
+  gap: 48px;
+  margin-bottom: 48px;
 }
 
-.footer-section h4 {
-  color: white;
+/* --- Sections --- */
+.footer-section h4.footer-title {
+  color: var(--footer-heading);
   font-size: 16px;
-  font-weight: 600;
-  margin: 0 0 16px 0;
+  font-weight: 700;
+  margin: 0 0 20px 0;
+  letter-spacing: 0.5px;
 }
 
-.footer-section p {
-  color: #9ca3af;
+.footer-desc {
   font-size: 14px;
-  margin: 0;
+  line-height: 1.6;
+  max-width: 300px;
 }
 
-.footer-section ul {
+/* --- Links --- */
+.footer-links {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.footer-section ul li {
-  margin-bottom: 8px;
+.footer-links li {
+  margin-bottom: 12px;
 }
 
-.footer-section ul li a {
-  color: #9ca3af;
+.footer-links a {
+  color: var(--footer-text);
   text-decoration: none;
   font-size: 14px;
-  transition: color 0.2s;
+  transition: all 0.2s ease;
+  display: inline-block;
 }
 
-.footer-section ul li a:hover {
-  color: white;
+.footer-links a:hover {
+  color: var(--primary-color);
+  transform: translateX(4px); /* Hiệu ứng trượt nhẹ khi hover */
 }
 
+/* --- Bottom --- */
 .footer-bottom {
-  border-top: 1px solid #374151;
-  padding-top: 24px;
+  border-top: 1px solid var(--footer-border);
+  padding-top: 32px;
   text-align: center;
 }
 
 .footer-bottom p {
   margin: 0;
-  font-size: 14px;
-  color: #6b7280;
+  font-size: 13px;
+  color: #64748b; /* Slate 500 */
 }
 
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+  .footer-content {
+    grid-template-columns: 1fr 1fr; /* Tablet: 2 cột */
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer {
+    padding: 48px 0 24px;
+  }
+
+  .footer-content {
+    grid-template-columns: 1fr; /* Mobile: 1 cột */
+    gap: 32px;
+    text-align: center;
+  }
+
+  .footer-desc {
+    max-width: 100%;
+  }
+}

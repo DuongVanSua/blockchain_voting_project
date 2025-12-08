@@ -10,15 +10,14 @@ const ProtectedRoute = ({ children, requiredRole = null }) => {
   }
 
   if (requiredRole) {
-    // Check if user has required role
     const userRole = user?.role;
+    
     const hasAccess = 
       userRole === requiredRole ||
-      (requiredRole === 'ADMIN' && (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN'));
+      (requiredRole === 'ADMIN' && ['ADMIN', 'SUPER_ADMIN'].includes(userRole));
     
     if (!hasAccess) {
-      // Redirect based on user role
-      if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') {
+      if (['ADMIN', 'SUPER_ADMIN'].includes(userRole)) {
         return <Navigate to="/admin/dashboard" replace />;
       }
       if (userRole === 'VOTER') {
@@ -40,4 +39,3 @@ ProtectedRoute.propTypes = {
 };
 
 export default ProtectedRoute;
-

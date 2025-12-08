@@ -1,3 +1,13 @@
+/* --- Base Variables --- */
+:root {
+  --text-main: #111827;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+  --bg-subtle: #f9fafb;
+  --primary-color: #4f46e5;
+}
+
+/* --- Container --- */
 .vote-history {
   display: flex;
   flex-direction: column;
@@ -6,14 +16,16 @@
 
 .vote-history-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
 
-.vote-history-header h2 {
-  margin: 0;
+.vote-history-title {
   font-size: 24px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
 }
 
 .vote-history-list {
@@ -22,121 +34,174 @@
   gap: 16px;
 }
 
-.vote-history-item {
-  padding: 24px;
-  transition: all 0.2s;
+/* --- Ticket Card Style --- */
+.vote-ticket {
+  display: flex;
+  flex-direction: row; /* Layout ngang: Info trái, QR phải */
+  padding: 0; /* Reset padding để custom */
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.vote-history-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+.vote-ticket:hover {
   transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  border-color: #d1d5db;
 }
 
-.vote-item-header {
+/* Left Side: Content */
+.vote-ticket-content {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vote-ticket-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 20px;
 }
 
-.vote-item-info h3 {
-  margin: 0 0 8px 0;
+.vote-election-title {
   font-size: 18px;
-  font-weight: 600;
-  color: #111827;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
 }
 
-.vote-candidate {
-  margin: 4px 0;
-  color: #6b7280;
-  font-size: 14px;
+.vote-timestamp {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0;
 }
 
-.vote-candidate strong {
-  color: #111827;
-  font-weight: 600;
-}
-
-.vote-time {
-  margin: 4px 0 0 0;
-  color: #9ca3af;
-  font-size: 12px;
-}
-
-.vote-item-details {
+/* Info Rows */
+.vote-ticket-body {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 12px;
-  background: #f9fafb;
-  border-radius: 8px;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: var(--bg-subtle);
+  border-radius: 12px;
 }
 
-.detail-row {
+.vote-info-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
-.detail-label {
-  font-size: 12px;
-  color: #6b7280;
+.info-label {
+  font-size: 13px;
+  color: var(--text-secondary);
   font-weight: 500;
-  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.detail-value {
-  font-size: 12px;
-  color: #111827;
-  font-family: monospace;
-  word-break: break-all;
+.info-value {
+  font-size: 13px;
+  color: var(--text-main);
+  font-weight: 600;
   text-align: right;
 }
 
-.vote-item-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
+.candidate-name {
+  color: var(--primary-color);
+  font-size: 14px;
 }
 
-.vote-item-qr {
+.hash {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background-color: #ffffff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Actions */
+.vote-ticket-actions {
   display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Right Side: QR Code (Ticket Stub style) */
+.vote-ticket-qr {
+  width: 160px;
+  background-color: #f9fafb;
+  border-left: 2px dashed var(--border-color); /* Ticket perforation effect */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 24px;
+  position: relative;
+}
+
+/* Tạo hiệu ứng răng cưa vé (Optional - CSS nâng cao) */
+.vote-ticket-qr::before,
+.vote-ticket-qr::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  background-color: #f3f4f6; /* Trùng màu nền body */
+  border-radius: 50%;
+  box-shadow: inset -1px 0 0 rgba(0,0,0,0.05);
+}
+
+.vote-ticket-qr::before { top: -10px; }
+.vote-ticket-qr::after { bottom: -10px; }
+
+.qr-wrapper {
   background: white;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  margin-bottom: 12px;
 }
 
-/* Responsive */
+.qr-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --- Responsive --- */
 @media (max-width: 768px) {
-  .vote-item-header {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .vote-item-actions {
+  .vote-ticket {
     flex-direction: column;
   }
 
-  .vote-item-actions button,
-  .vote-item-actions a {
+  .vote-ticket-qr {
     width: 100%;
+    border-left: none;
+    border-top: 2px dashed var(--border-color);
+    flex-direction: row;
+    gap: 16px;
+    padding: 16px;
   }
 
-  .detail-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+  .vote-ticket-qr::before, 
+  .vote-ticket-qr::after {
+    display: none;
   }
 
-  .detail-value {
-    text-align: left;
+  .hash {
+    max-width: 150px;
   }
 }
-

@@ -1,20 +1,30 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import useAuthStore from '../../store/useAuthStore';
 import { useWallet } from '../../hooks/useWallet';
 import Button from '../common/Button';
+import Logo from '../common/Logo';
 import './Header.css';
 
 const Header = () => {
   const { isAuthenticated, user, logout } = useAuthStore();
   const wallet = useWallet();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showMenu, setShowMenu] = useState(false);
   
   // Safely get wallet info
   const address = wallet?.account || null;
   const isConnected = wallet?.isConnected || false;
   const disconnect = wallet?.disconnect || (() => {});
+
+  // Check if a path is active
+  const isActive = (path) => {
+    if (path === '/voter/dashboard' || path === '/admin/dashboard') {
+      return location.pathname === path;
+    }
+    return location.pathname.startsWith(path);
+  };
 
   const handleLogout = () => {
     logout();
@@ -31,9 +41,32 @@ const Header = () => {
     if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       return (
         <>
-          <Link to="/admin/dashboard" className="nav-link">Dashboard</Link>
-          <Link to="/admin/users" className="nav-link">Quản lý Cử tri</Link>
-          <Link to="/admin/elections" className="nav-link">Quản lý Bầu cử</Link>
+          <Link 
+            to="/admin/dashboard" 
+            className={`nav-link ${isActive('/admin/dashboard') ? 'active' : ''}`}
+          >
+            Dashboard
+          </Link>
+          <Link 
+            to="/admin/users" 
+            className={`nav-link ${isActive('/admin/users') ? 'active' : ''}`}
+          >
+            Quản lý Cử tri
+          </Link>
+          <Link 
+            to="/admin/elections" 
+            className={`nav-link ${isActive('/admin/elections') ? 'active' : ''}`}
+          >
+            Quản lý Bầu cử
+          </Link>
+          {role === 'SUPER_ADMIN' && (
+            <Link 
+              to="/admin/wallet" 
+              className={`nav-link ${isActive('/admin/wallet') ? 'active' : ''}`}
+            >
+              Quản lý Ví
+            </Link>
+          )}
         </>
       );
     }
@@ -41,16 +74,36 @@ const Header = () => {
     if (role === 'VOTER') {
       return (
         <>
-          <Link to="/voter/dashboard" className="nav-link">Trang chủ</Link>
-          <Link to="/voter/results" className="nav-link">Kết quả</Link>
-          <Link to="/voter/kyc" className="nav-link">KYC</Link>
+          <Link 
+            to="/voter/dashboard" 
+            className={`nav-link ${isActive('/voter/dashboard') ? 'active' : ''}`}
+          >
+            TRANG CHỦ
+          </Link>
+          <Link 
+            to="/voter/results" 
+            className={`nav-link ${isActive('/voter/results') ? 'active' : ''}`}
+          >
+            KẾT QUẢ
+          </Link>
+          <Link 
+            to="/voter/kyc" 
+            className={`nav-link ${isActive('/voter/kyc') ? 'active' : ''}`}
+          >
+            KYC
+          </Link>
         </>
       );
     }
     
     if (role === 'AUDITOR') {
       return (
-        <Link to="/auditor/console" className="nav-link">Kiểm toán</Link>
+        <Link 
+          to="/auditor/console" 
+          className={`nav-link ${isActive('/auditor/console') ? 'active' : ''}`}
+        >
+          Kiểm toán
+        </Link>
       );
     }
     
@@ -61,7 +114,7 @@ const Header = () => {
     <header className="header">
       <div className="header-container">
         <Link to="/" className="header-logo">
-          <span className="logo-icon"></span>
+          <Logo size={32} className="header-logo-icon" />
           <span className="logo-text">Blockchain Voting</span>
         </Link>
 

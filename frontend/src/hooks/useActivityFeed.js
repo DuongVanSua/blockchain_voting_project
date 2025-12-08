@@ -1,51 +1,41 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAppStore } from '../store/useAppStore';
+import apiService from '../services/apiService';
 
 export const useActivityFeed = (autoRefresh = true, interval = 5000) => {
-  const { realtimeFeed, pushRealtimeFeed } = useAppStore();
   const [activities, setActivities] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Generate mock activities for demo (in production, fetch from backend/blockchain)
-  const generateMockActivity = useCallback(() => {
-    const activityTypes = [
-      { icon: '', message: 'Cử tri mới đã bỏ phiếu', type: 'vote' },
-      { icon: '', message: 'KYC đã được phê duyệt', type: 'kyc' },
-      { icon: '', message: 'Người dùng mới đã đăng ký', type: 'registration' },
-      { icon: '', message: 'Cuộc bầu cử mới đã được tạo', type: 'election' },
-      { icon: '', message: 'Giao dịch đã được xác minh', type: 'verification' },
-    ];
-
-    const randomType = activityTypes[Math.floor(Math.random() * activityTypes.length)];
-    return {
-      ...randomType,
-      timestamp: new Date().toLocaleString('vi-VN'),
-      id: Date.now().toString(),
-    };
-  }, []);
-
-  const fetchActivities = useCallback(() => {
+  const fetchActivities = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     
-    // In production, fetch from backend/blockchain events
-    // For now, use realtimeFeed from store and add mock activities
-    const feedActivities = (realtimeFeed || []).map((item, index) => ({
-      ...item,
-      id: item.id || `feed-${index}`,
-      timestamp: item.timestamp || new Date().toLocaleString('vi-VN'),
-    }));
-
-    // Add mock activities if feed is empty (for demo)
-    if (feedActivities.length === 0 && Math.random() > 0.7) {
-      const mockActivity = generateMockActivity();
-      pushRealtimeFeed(mockActivity);
-      setActivities([mockActivity, ...feedActivities]);
-    } else {
-      setActivities(feedActivities);
+    try {
+      const response = await apiService.getActivities({ page: 1, limit: 50 });
+      
+      if (response.success && response.activities) {
+        // Format activities for display
+        const formattedActivities = response.activities.map((activity) => ({
+          id: activity.id,
+          message: activity.message,
+          type: activity.type,
+          timestamp: activity.timestamp,
+          user_name: activity.user_name,
+          details: activity.details || {}
+        }));
+        
+        setActivities(formattedActivities);
+      } else {
+        setActivities([]);
+      }
+    } catch (err) {
+      console.error('Error fetching activities:', err);
+      setError(err.message);
+      setActivities([]);
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
-  }, [realtimeFeed, generateMockActivity, pushRealtimeFeed]);
+  }, []);
 
   useEffect(() => {
     // Initial fetch
@@ -53,21 +43,15 @@ export const useActivityFeed = (autoRefresh = true, interval = 5000) => {
 
     // Set up polling if autoRefresh is enabled
     if (autoRefresh) {
-      const intervalId = window.setInterval(() => {
-        // Occasionally add new activity
-        if (Math.random() > 0.8) {
-          const newActivity = generateMockActivity();
-          pushRealtimeFeed(newActivity);
-        }
-        fetchActivities();
-      }, interval);
+      const intervalId = window.setInterval(fetchActivities, interval);
       return () => window.clearInterval(intervalId);
     }
-  }, [autoRefresh, interval, fetchActivities, generateMockActivity, pushRealtimeFeed]);
+  }, [autoRefresh, interval, fetchActivities]);
 
   return {
     activities,
     isLoading,
+    error,
     refetch: fetchActivities,
   };
 };

@@ -1,113 +1,159 @@
+/* --- Base Variables --- */
+:root {
+  --modal-overlay: rgba(17, 24, 39, 0.6); /* Gray 900 với độ trong suốt */
+  --modal-bg: #ffffff;
+  --text-main: #111827;
+  --text-secondary: #6b7280;
+  --border-color: #e5e7eb;
+}
+
+/* --- Overlay (Backdrop) --- */
 .modal-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background-color: var(--modal-overlay);
+  backdrop-filter: blur(4px); /* Hiệu ứng mờ nền hiện đại */
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: 16px;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.2s ease-out;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
+/* --- Content Container --- */
 .modal-content {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  max-height: 90vh;
-  overflow: hidden;
+  background-color: var(--modal-bg);
+  border-radius: 16px; /* Bo góc lớn hơn (16px) cho mềm mại */
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 
+              0 10px 10px -5px rgba(0, 0, 0, 0.04);
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.3s ease;
-}
-
-@keyframes slideUp {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.modal-small {
+  max-height: 90vh; /* Giới hạn chiều cao để không tràn màn hình */
   width: 100%;
-  max-width: 400px;
+  position: relative;
+  overflow: hidden;
+  /* Animation nảy nhẹ kiểu iOS */
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.modal-medium {
-  width: 100%;
-  max-width: 600px;
-}
-
-.modal-large {
-  width: 100%;
-  max-width: 900px;
-}
-
+/* --- Header --- */
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .modal-header h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #111827;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.4;
 }
 
+/* Close Button */
 .modal-close {
-  background: none;
+  background: transparent;
   border: none;
-  font-size: 32px;
-  color: #6b7280;
+  font-size: 24px;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 0;
-  width: 32px;
-  height: 32px;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  transition: all 0.2s;
+  border-radius: 50%; /* Nút tròn */
+  transition: all 0.2s ease;
 }
 
 .modal-close:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background-color: #f3f4f6;
+  color: var(--text-main);
+  transform: rotate(90deg); /* Hiệu ứng xoay nhẹ khi hover */
 }
 
+/* --- Body --- */
 .modal-body {
   padding: 24px;
-  overflow-y: auto;
+  overflow-y: auto; /* Cho phép cuộn nội dung bên trong modal */
   flex: 1;
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
+/* --- Sizes --- */
+.modal-small {
+  max-width: 400px;
+}
+
+.modal-medium {
+  max-width: 600px;
+}
+
+.modal-large {
+  max-width: 800px;
+}
+
+.modal-full {
+  max-width: 95vw;
+  height: 90vh;
+}
+
+/* --- Animations --- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { 
+    transform: translateY(20px) scale(0.95); 
+    opacity: 0; 
+  }
+  to { 
+    transform: translateY(0) scale(1); 
+    opacity: 1; 
+  }
+}
+
+/* --- Mobile Responsive --- */
 @media (max-width: 640px) {
-  .modal-content {
-    max-height: 95vh;
+  .modal-overlay {
+    padding: 0;
+    align-items: flex-end; /* Đẩy modal xuống đáy trên mobile */
   }
-  
+
+  .modal-content {
+    max-width: 100%;
+    margin: 0;
+    border-radius: 16px 16px 0 0; /* Bottom sheet style */
+    max-height: 85vh;
+    animation: slideUpMobile 0.3s ease-out;
+  }
+
+  .modal-header {
+    padding: 16px 20px;
+  }
+
   .modal-body {
-    padding: 16px;
+    padding: 16px 20px;
   }
 }
 
+@keyframes slideUpMobile {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}

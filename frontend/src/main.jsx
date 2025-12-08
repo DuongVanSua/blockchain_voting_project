@@ -34,10 +34,12 @@ if (import.meta.env.DEV) {
 
 // Add error handler for unhandled errors
 window.addEventListener('error', (event) => {
+  // eslint-disable-next-line no-console
   console.error('Unhandled error:', event.error);
 });
 
 window.addEventListener('unhandledrejection', (event) => {
+  // eslint-disable-next-line no-console
   console.error('Unhandled promise rejection:', event.reason);
 });
 
@@ -76,7 +78,9 @@ try {
     </React.StrictMode>
   );
 } catch (error) {
+  // eslint-disable-next-line no-console
   console.error('Failed to render React app:', error);
+  // eslint-disable-next-line no-console
   console.error('Error stack:', error.stack);
   rootElement.innerHTML = `
     <div style="padding: 20px; text-align: center; font-family: Arial, sans-serif;">

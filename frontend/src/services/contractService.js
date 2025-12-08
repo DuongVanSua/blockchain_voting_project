@@ -203,19 +203,42 @@ class ContractService {
         throw new Error('Wallet not connected');
       }
 
+      // Validate inputs
+      if (!title || !description) {
+        throw new Error('Title and description are required');
+      }
+      if (!candidates || candidates.length < 2) {
+        throw new Error('At least 2 candidates are required');
+      }
+      if (endTime <= startTime) {
+        throw new Error('End time must be after start time');
+      }
+
       // Convert candidates to the format expected by the contract
       const candidateData = candidates.map((c) => ({
-        name: c.name,
+        name: c.name || '',
         party: c.party || '',
-        age: c.age || 0,
-        manifesto: c.manifesto || '',
+        age: parseInt(c.age) || 0,
+        manifesto: c.bio || c.manifesto || '',
         image_hash: c.imageHash || '0x0000000000000000000000000000000000000000000000000000000000000000',
       }));
+
+      // eslint-disable-next-line no-console
+      if (import.meta.env.DEV) console.log('Creating election with data:', {
+        title,
+        description,
+        electionType,
+        startTime,
+        endTime,
+        candidateCount: candidateData.length,
+        account
+      });
 
       const tx = await contract.methods
         .createElection(title, description, electionType, startTime, endTime, candidateData)
         .send({
           from: account,
+          gas: 5000000, // Set gas limit
         });
 
       // Get the election address from events
@@ -239,6 +262,10 @@ class ContractService {
   async getAllElections() {
     try {
       const contract = this.contracts.ElectionFactory;
+      if (!contract || !contract.methods) {
+        console.warn('ElectionFactory contract not initialized');
+        return { success: true, elections: [] };
+      }
       const totalElections = await contract.methods.total_elections().call();
       const elections = [];
 

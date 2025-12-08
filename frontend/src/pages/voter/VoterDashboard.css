@@ -17,13 +17,13 @@
 .dashboard-header h1 {
   font-size: 32px;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
   margin-bottom: 8px;
 }
 
 .dashboard-subtitle {
   font-size: 16px;
-  color: #6b7280;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -65,8 +65,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
   flex-shrink: 0;
+}
+
+.stats-icon svg {
+  width: 24px;
+  height: 24px;
 }
 
 .stats-info {
@@ -82,7 +86,7 @@
 
 .stats-title {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -104,8 +108,8 @@
 
 .quick-action-card:hover:not(.disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-color: #2563eb;
+  box-shadow: 0 4px 12px var(--shadow-md);
+  border-color: var(--primary);
 }
 
 .quick-action-card.disabled {
@@ -124,7 +128,7 @@
   width: 56px;
   height: 56px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +143,7 @@
 .quick-action-info h3 {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
   margin: 0 0 4px 0;
 }
 
@@ -310,7 +314,8 @@
   gap: 24px;
 }
 
-@media (max-width: 768px) {
+/* Mobile */
+@media (max-width: 767px) {
   .voter-dashboard {
     padding: 0 12px;
   }
@@ -319,8 +324,14 @@
     font-size: 24px;
   }
 
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
   .dashboard-stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
     gap: 12px;
   }
 
@@ -342,6 +353,10 @@
     grid-template-columns: 1fr;
   }
 
+  .recommendations-grid {
+    grid-template-columns: 1fr;
+  }
+
   .banner-content {
     flex-direction: column;
     text-align: center;
@@ -354,10 +369,33 @@
   .banner-action button {
     width: 100%;
   }
+
+  .section-header-with-toggle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
 }
 
-@media (max-width: 480px) {
+/* Tablet (iPad) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .voter-dashboard {
+    padding: 0 16px;
+  }
+
   .dashboard-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .elections-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

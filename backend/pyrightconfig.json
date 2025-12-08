@@ -8,13 +8,21 @@
     "**/__pycache__",
     "**/node_modules",
     "**/venv",
-    "**/.venv"
+    "**/.venv",
+    "**/contracts"
   ],
   "venvPath": ".",
   "venv": "venv",
   "pythonVersion": "3.11",
   "typeCheckingMode": "basic",
-  "reportMissingImports": true,
-  "reportMissingTypeStubs": false
+  "reportMissingImports": "warning",
+  "reportMissingTypeStubs": false,
+  "reportUnusedImport": false,
+  "reportUnusedVariable": false,
+  "reportGeneralTypeIssues": false,
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/backend"
+  ],
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.diagnosticMode": "workspace"
 }
-

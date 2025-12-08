@@ -1,10 +1,18 @@
 import PropTypes from 'prop-types';
 import './Checkbox.css';
 
-const Checkbox = ({ label, checked, onChange, disabled, required, error }) => {
+const Checkbox = ({ 
+  label, 
+  checked = false, 
+  onChange, 
+  disabled = false, 
+  required = false, 
+  error,
+  className = ''
+}) => {
   return (
-    <div className="checkbox-wrapper">
-      <label className={`checkbox-label ${disabled ? 'disabled' : ''}`}>
+    <div className={`checkbox-wrapper ${className}`}>
+      <label className={`checkbox-label ${disabled ? 'disabled' : ''} ${error ? 'has-error' : ''}`}>
         <input
           type="checkbox"
           className="checkbox-input"
@@ -13,27 +21,36 @@ const Checkbox = ({ label, checked, onChange, disabled, required, error }) => {
           disabled={disabled}
           required={required}
         />
-        <span className="checkbox-custom" />
+        
+        {/* Custom Box */}
+        <span className="checkbox-custom">
+          {/* SVG Checkmark icon */}
+          <svg viewBox="0 0 24 24" className="checkbox-icon">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+
         {label && (
           <span className="checkbox-text">
-            {typeof label === 'string' ? label : label}
-            {required && <span className="required">*</span>}
+            {label}
+            {required && <span className="required-mark">*</span>}
           </span>
         )}
       </label>
+      
       {error && <span className="error-message">{error}</span>}
     </div>
   );
 };
 
 Checkbox.propTypes = {
-  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+  label: PropTypes.node,
   checked: PropTypes.bool,
-  onChange: PropTypes.func,
+  onChange: PropTypes.func.isRequired,
   disabled: PropTypes.bool,
   required: PropTypes.bool,
   error: PropTypes.string,
+  className: PropTypes.string,
 };
 
 export default Checkbox;
-

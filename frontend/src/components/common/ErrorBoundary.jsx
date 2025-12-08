@@ -1,5 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import './ErrorBoundary.css';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -12,20 +13,34 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
-    // Log to console for debugging
-    if (error.stack) {
-      console.error('Error stack:', error.stack);
-    }
+    // Log lỗi chi tiết để debug
+    // eslint-disable-next-line no-console
+    console.error('ErrorBoundary caught error:', error, errorInfo);
   }
+
+  handleReload = () => {
+    window.location.reload();
+  };
 
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '20px', textAlign: 'center' }}>
-          <h1>Đã xảy ra lỗi</h1>
-          <p>{this.state.error?.message || 'Lỗi không xác định'}</p>
-          <button onClick={() => window.location.reload()}>Tải lại trang</button>
+        <div className="error-boundary-container">
+          <div className="error-content">
+            <div className="error-icon-wrapper">
+              <span className="error-icon">⚠️</span>
+            </div>
+            
+            <h2 className="error-title">Đã xảy ra sự cố</h2>
+            
+            <p className="error-message">
+              {this.state.error?.message || 'Hệ thống gặp lỗi không xác định. Vui lòng thử lại.'}
+            </p>
+            
+            <button className="btn btn-primary" onClick={this.handleReload}>
+              Tải lại trang
+            </button>
+          </div>
         </div>
       );
     }
@@ -39,4 +54,3 @@ ErrorBoundary.propTypes = {
 };
 
 export default ErrorBoundary;
-

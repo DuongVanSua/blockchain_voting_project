@@ -1,4 +1,3 @@
-"""Database models."""
 from api.models.user import User
 from api.models.kyc import KYCSubmission
 from api.models.election import Election
@@ -12,4 +11,3 @@ __all__ = [
     "Vote",
     "ActivityLog",
 ]
-

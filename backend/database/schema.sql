@@ -1,22 +1,9 @@
--- =====================================================
--- Blockchain Voting System - MySQL Database Schema
--- =====================================================
--- Tạo database và các bảng cho hệ thống bầu cử blockchain
--- Chạy script này trong MySQL Workbench để tạo database
--- =====================================================
-
--- Tạo database (nếu chưa tồn tại)
 CREATE DATABASE IF NOT EXISTS voting_system 
     CHARACTER SET utf8mb4 
     COLLATE utf8mb4_unicode_ci;
 
--- Sử dụng database
 USE voting_system;
 
--- =====================================================
--- Bảng: users
--- Lưu thông tin người dùng
--- =====================================================
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
@@ -39,10 +26,6 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_is_blocked (is_blocked)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Bảng: kyc_submissions
--- Lưu thông tin đăng ký KYC
--- =====================================================
 CREATE TABLE IF NOT EXISTS kyc_submissions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -72,10 +55,6 @@ CREATE TABLE IF NOT EXISTS kyc_submissions (
     INDEX idx_national_id (national_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Bảng: elections
--- Lưu thông tin các cuộc bầu cử
--- =====================================================
 CREATE TABLE IF NOT EXISTS elections (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(255) NOT NULL,
@@ -98,10 +77,6 @@ CREATE TABLE IF NOT EXISTS elections (
     INDEX idx_created_by (created_by)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Bảng: votes
--- Lưu thông tin các phiếu bầu
--- =====================================================
 CREATE TABLE IF NOT EXISTS votes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     election_id INT NOT NULL,
@@ -120,14 +95,9 @@ CREATE TABLE IF NOT EXISTS votes (
     INDEX idx_voter_address (voter_address),
     INDEX idx_transaction_hash (transaction_hash),
     INDEX idx_timestamp (timestamp),
-    -- Unique constraint: một user chỉ có thể vote một lần cho mỗi election
     UNIQUE KEY uk_votes_user_election (user_id, election_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Bảng: activity_logs
--- Lưu log các hoạt động của hệ thống
--- =====================================================
 CREATE TABLE IF NOT EXISTS activity_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
@@ -143,21 +113,17 @@ CREATE TABLE IF NOT EXISTS activity_logs (
     INDEX idx_timestamp (timestamp)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Tạo user mặc định (Admin)
--- Password: admin123 (hash với bcrypt)
--- =====================================================
--- INSERT INTO users (email, password_hash, name, role, kyc_status) 
--- VALUES (
---     'admin@votingsystem.com',
---     '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5GyYqJqZ5Z5Z5', -- admin123
---     'System Administrator',
---     'SUPER_ADMIN',
---     'APPROVED'
--- );
+CREATE TABLE IF NOT EXISTS system_wallets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL UNIQUE,
+    wallet_address VARCHAR(255) NOT NULL UNIQUE,
+    encrypted_private_key TEXT NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    INDEX idx_user_id (user_id),
+    INDEX idx_wallet_address (wallet_address)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- =====================================================
--- Hoàn thành
--- =====================================================
 SELECT 'Database schema created successfully!' AS message;
-

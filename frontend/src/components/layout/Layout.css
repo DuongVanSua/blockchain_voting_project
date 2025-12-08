@@ -11,12 +11,20 @@
 
 .layout-main {
   flex: 1;
-  padding: 24px;
+  padding: 16px;
   max-width: 1280px;
   margin: 0 auto;
   width: 100%;
 }
 
+/* Tablet (iPad) */
+@media (min-width: 768px) {
+  .layout-main {
+    padding: 24px;
+  }
+}
+
+/* Desktop (Laptop) */
 @media (min-width: 1024px) {
   .layout-main {
     padding: 32px;

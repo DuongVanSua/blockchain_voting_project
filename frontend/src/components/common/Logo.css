@@ -1,0 +1,16 @@
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-svg {
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.logo-container:hover .logo-svg {
+  transform: scale(1.05);
+}
+

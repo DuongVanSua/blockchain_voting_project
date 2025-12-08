@@ -1,29 +1,90 @@
+/* --- Base Styles --- */
 .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   padding: 48px 24px;
+  background-color: var(--bg-white, #ffffff);
+  border-radius: 16px;
+  /* Viền nét đứt (dashed) gợi ý khu vực chờ nội dung */
+  border: 2px dashed var(--border-color, #e5e7eb); 
+  height: 100%;
+  min-height: 320px; /* Đảm bảo chiều cao tối thiểu */
+  box-sizing: border-box;
+  transition: all 0.2s ease;
 }
 
+/* Hiệu ứng khi hover vào vùng trống (tùy chọn) */
+.empty-state:hover {
+  border-color: var(--primary-color, #4f46e5);
+  background-color: #fcfcff; /* Nền chuyển xanh rất nhạt */
+}
+
+/* --- Icon Styles --- */
+/* Wrapper tạo nền tròn cho icon */
+.empty-state-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #eef2ff; /* Indigo 50 - Nền nhạt */
+  color: #4f46e5;            /* Indigo 600 - Icon đậm */
+  font-size: 32px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.1);
+}
+
+/* Fallback nếu dùng class cũ */
 .empty-state-icon {
   font-size: 64px;
   margin-bottom: 16px;
   opacity: 0.5;
+  color: #9ca3af;
+}
+
+/* --- Typography --- */
+.empty-state-content {
+  max-width: 420px;
+  margin-bottom: 24px;
 }
 
 .empty-state-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: #111827;
-  margin-bottom: 8px;
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827; /* Gray 900 */
 }
 
 .empty-state-description {
+  margin: 0;
   font-size: 14px;
-  color: #6b7280;
-  max-width: 400px;
-  margin: 0 auto 24px;
+  color: #6b7280; /* Gray 500 */
+  line-height: 1.6;
 }
 
-.empty-state-action {
-  margin-top: 16px;
+/* --- Actions Area --- */
+.empty-state-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
 }
 
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .empty-state {
+    padding: 32px 16px;
+    min-height: 250px;
+  }
+  
+  .empty-state-icon-wrapper {
+    width: 56px;
+    height: 56px;
+    font-size: 24px;
+  }
+}

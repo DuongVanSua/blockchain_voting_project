@@ -1,37 +1,20 @@
--- =====================================================
--- Sample Data for Testing
--- =====================================================
--- Script này tạo dữ liệu mẫu để test hệ thống
--- Chạy sau khi đã tạo schema
--- =====================================================
-
 USE voting_system;
 
--- =====================================================
--- Insert Sample Users
--- =====================================================
-
 -- Admin user (password: admin123)
--- Password hash generated with bcrypt
 INSERT INTO users (email, password_hash, name, role, kyc_status, is_active) VALUES
 ('admin@votingsystem.com', '$2b$12$BHvroZSGK305tuXkVWsm4u1PkpkJM2vlMxH9H7xeSyEWimJhceNYW', 'System Administrator', 'SUPER_ADMIN', 'APPROVED', TRUE);
 
 -- Regular voters (password: voter123)
--- Password hash generated with bcrypt
 INSERT INTO users (email, password_hash, name, phone, role, kyc_status, is_active) VALUES
 ('voter1@example.com', '$2b$12$/bHyMBsJaHHwUVrUe8eUzOJqmNATaY/0cyfy1neqpVSpb4ZrwZJpG', 'Nguyễn Văn A', '0123456789', 'VOTER', 'APPROVED', TRUE),
 ('voter2@example.com', '$2b$12$/bHyMBsJaHHwUVrUe8eUzOJqmNATaY/0cyfy1neqpVSpb4ZrwZJpG', 'Trần Thị B', '0987654321', 'VOTER', 'PENDING', TRUE),
 ('voter3@example.com', '$2b$12$/bHyMBsJaHHwUVrUe8eUzOJqmNATaY/0cyfy1neqpVSpb4ZrwZJpG', 'Lê Văn C', '0111222333', 'VOTER', 'NONE', TRUE);
 
 -- Auditor user (password: auditor123)
--- Password hash generated with bcrypt
 INSERT INTO users (email, password_hash, name, role, kyc_status, is_active) VALUES
 ('auditor@votingsystem.com', '$2b$12$M5Tdf0rx6X3foNcrHhQI9uUd9fOmtLbXCZI2qKCfqN6Da0zz1aAze', 'Auditor User', 'AUDITOR', 'APPROVED', TRUE);
 
--- =====================================================
--- Insert Sample KYC Submissions
--- =====================================================
-
+-- Sample KYC Submissions
 INSERT INTO kyc_submissions (
     user_id, national_id, full_name, date_of_birth, address, email, phone,
     id_front_hash, id_back_hash, photo_hash, ipfs_hash, status, submitted_at
@@ -41,10 +24,7 @@ INSERT INTO kyc_submissions (
 (3, '002345678901', 'Trần Thị B', '1992-05-20', '456 Đường XYZ, Quận 2, TP.HCM', 'voter2@example.com', '0987654321',
  'QmHash4', 'QmHash5', 'QmHash6', 'QmKYC2', 'PENDING', NOW() - INTERVAL 2 DAY);
 
--- =====================================================
--- Insert Sample Elections
--- =====================================================
-
+-- Sample Elections
 INSERT INTO elections (
     title, description, election_type, contract_address, start_time, end_time, status, created_by
 ) VALUES
@@ -79,27 +59,17 @@ INSERT INTO elections (
     1
 );
 
--- =====================================================
--- Insert Sample Votes
--- =====================================================
-
+-- Sample Votes
 INSERT INTO votes (
     election_id, user_id, voter_address, candidate_id, transaction_hash, receipt_ipfs_hash, timestamp
 ) VALUES
 (3, 2, '0x1111111111111111111111111111111111111111', 1, '0xTxHash1', 'QmReceipt1', NOW() - INTERVAL 25 DAY),
 (3, 2, '0x1111111111111111111111111111111111111111', 2, '0xTxHash2', 'QmReceipt2', NOW() - INTERVAL 24 DAY);
 
--- =====================================================
--- Insert Sample Activity Logs
--- =====================================================
-
+-- Sample Activity Logs
 INSERT INTO activity_logs (user_id, action, details, ip_address, user_agent, timestamp) VALUES
 (1, 'LOGIN', '{"method": "email"}', '127.0.0.1', 'Mozilla/5.0', NOW() - INTERVAL 1 HOUR),
 (2, 'KYC_SUBMITTED', '{"kyc_id": 1}', '192.168.1.100', 'Mozilla/5.0', NOW() - INTERVAL 7 DAY),
 (2, 'VOTE_CAST', '{"election_id": 3, "candidate_id": 1}', '192.168.1.100', 'Mozilla/5.0', NOW() - INTERVAL 25 DAY);
 
--- =====================================================
--- Hoàn thành
--- =====================================================
 SELECT 'Sample data inserted successfully!' AS message;
-

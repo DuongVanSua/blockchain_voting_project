@@ -45,6 +45,7 @@ class APIService {
       if (token) {
         headers.Authorization = `Bearer ${token}`;
         if (import.meta.env.DEV) {
+          // eslint-disable-next-line no-console
           console.debug('[API] Token found, adding to headers');
         }
       } else {
@@ -74,8 +75,51 @@ class APIService {
     }
 
     if (!response.ok) {
-      const error = data?.detail || data?.error || data || `HTTP error! status: ${response.status}`;
-      throw new Error(error);
+      // Handle FastAPI validation errors (422)
+      let errorMessage = `HTTP error! status: ${response.status}`;
+      
+      if (data) {
+        // FastAPI validation errors return detail as array
+        if (data.detail) {
+          if (Array.isArray(data.detail)) {
+            // Join all validation error messages
+            errorMessage = data.detail
+              .map(err => {
+                if (typeof err === 'string') {
+                  return err;
+                }
+                if (err && typeof err === 'object') {
+                  const field = err.loc && Array.isArray(err.loc) && err.loc.length > 1 
+                    ? err.loc[err.loc.length - 1] 
+                    : 'field';
+                  const msg = err.msg || err.message || JSON.stringify(err);
+                  return `${field}: ${msg}`;
+                }
+                return String(err);
+              })
+              .join('; ');
+          } else if (typeof data.detail === 'string') {
+            errorMessage = data.detail;
+          } else if (data.detail && typeof data.detail === 'object') {
+            errorMessage = JSON.stringify(data.detail);
+          }
+        } else if (data.error) {
+          errorMessage = typeof data.error === 'string' ? data.error : JSON.stringify(data.error);
+        } else if (data.message) {
+          errorMessage = typeof data.message === 'string' ? data.message : JSON.stringify(data.message);
+        } else if (typeof data === 'string') {
+          errorMessage = data;
+        } else if (typeof data === 'object') {
+          // Try to extract meaningful error message from object
+          errorMessage = JSON.stringify(data);
+        } else {
+          errorMessage = String(data);
+        }
+      }
+      
+      // Ensure errorMessage is always a string
+      const finalErrorMessage = typeof errorMessage === 'string' ? errorMessage : JSON.stringify(errorMessage);
+      throw new Error(finalErrorMessage);
     }
 
     return data;
@@ -114,14 +158,16 @@ class APIService {
           console.warn(`[API] Request to ${url} has no token`);
           console.warn(`[API] Headers:`, requestHeaders);
         } else {
+          // eslint-disable-next-line no-console
           console.debug(`[API] Request to ${url} with token: ${token.substring(0, 20)}...`);
+          // eslint-disable-next-line no-console
           console.debug(`[API] Authorization header:`, requestHeaders.Authorization ? `${requestHeaders.Authorization.substring(0, 30)}...` : 'MISSING');
         }
       }
     }
 
     try {
-      const response = await fetch(url, config);
+      const response = await window.fetch(url, config);
       
       // Log response status in dev mode
       if (import.meta.env.DEV && !response.ok) {
@@ -136,7 +182,13 @@ class APIService {
       return await this.handleResponse(response);
     } catch (error) {
       console.error('API request error:', error);
-      throw error;
+      // Ensure error message is always a string
+      if (error instanceof Error) {
+        throw error;
+      } else {
+        const errorMsg = typeof error === 'string' ? error : JSON.stringify(error);
+        throw new Error(errorMsg);
+      }
     }
   }
 
@@ -216,7 +268,16 @@ class APIService {
    * Get users list
    */
   async getUsers(params = {}) {
-    const queryParams = new URLSearchParams(params).toString();
+    // Filter out null, undefined, and empty string values
+    const cleanParams = {};
+    Object.keys(params).forEach(key => {
+      const value = params[key];
+      if (value !== null && value !== undefined && value !== '' && value !== 'null' && value !== 'undefined') {
+        cleanParams[key] = value;
+      }
+    });
+    
+    const queryParams = new window.URLSearchParams(cleanParams).toString();
     const url = queryParams
       ? `${API_ENDPOINTS.USERS.LIST}?${queryParams}`
       : API_ENDPOINTS.USERS.LIST;
@@ -339,6 +400,150 @@ class APIService {
         admin_notes: adminNotes,
       },
     });
+  }
+
+  // ========== Activities Methods ==========
+
+  /**
+   * Get activities feed
+   */
+  async getActivities(params = {}) {
+    const { page = 1, limit = 50, user_id } = params;
+    const queryParams = new window.URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+    });
+    
+    if (user_id) {
+      queryParams.append('user_id', user_id.toString());
+    }
+    
+    const url = `${API_ENDPOINTS.ACTIVITIES.LIST}?${queryParams.toString()}`;
+    return this.request(url);
+  }
+
+  // ========== Elections Methods ==========
+
+  /**
+   * Create election
+   */
+  async createElection(electionData) {
+    return this.request(API_ENDPOINTS.ELECTIONS.CREATE, {
+      method: 'POST',
+      body: JSON.stringify(electionData),
+    });
+  }
+
+  /**
+   * Get elections list
+   */
+  async getElections(params = {}) {
+    const { page = 1, limit = 100, status, created_by } = params;
+    const queryParams = new window.URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+    });
+    
+    if (status) {
+      queryParams.append('status', status);
+    }
+    
+    if (created_by) {
+      queryParams.append('created_by', created_by.toString());
+    }
+    
+    const url = `${API_ENDPOINTS.ELECTIONS.LIST}?${queryParams.toString()}`;
+    return this.request(url);
+  }
+
+  /**
+   * Get election by ID
+   */
+  async getElection(electionId) {
+    return this.request(API_ENDPOINTS.ELECTIONS.DETAIL(electionId));
+  }
+
+  /**
+   * Update election contract address
+   */
+  async updateElectionContract(electionId, contractAddress) {
+    return this.request(API_ENDPOINTS.ELECTIONS.UPDATE_CONTRACT(electionId), {
+      method: 'PATCH',
+      body: JSON.stringify({ contract_address: contractAddress }),
+    });
+  }
+
+  // ========== IPFS Methods ==========
+
+  /**
+   * Get IPFS status
+   */
+  async getIPFSStatus() {
+    try {
+      const response = await this.request(API_ENDPOINTS.IPFS.STATUS, {
+        includeAuth: false, // IPFS status doesn't require auth
+      });
+      // Backend returns {connected: true/false, ...} directly
+      // Ensure we return a consistent format
+      return {
+        success: true,
+        connected: response?.connected === true,
+        ...response,
+      };
+    } catch (error) {
+      // Return default disconnected status if API fails
+      return {
+        success: false,
+        connected: false,
+        error: error.message || 'Failed to check IPFS status',
+      };
+    }
+  }
+
+  // ========== System Wallet Methods (SUPER_ADMIN only) ==========
+
+  /**
+   * Get system wallet info
+   */
+  async getSystemWallet() {
+    return this.request(API_ENDPOINTS.WALLET.SYSTEM);
+  }
+
+  /**
+   * Create system wallet (generate new or import)
+   */
+  async createSystemWallet(data = {}) {
+    // Ensure we always send a valid object, even if empty
+    const payload = data && typeof data === 'object' ? data : {};
+    return this.request(API_ENDPOINTS.WALLET.SYSTEM_CREATE, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  /**
+   * Get system wallet private key (for recovery)
+   */
+  async getSystemWalletPrivateKey() {
+    return this.request(API_ENDPOINTS.WALLET.SYSTEM_PRIVATE_KEY);
+  }
+
+  /**
+   * Delete system wallet (useful when encryption key changed)
+   */
+  async deleteSystemWallet() {
+    return this.request(API_ENDPOINTS.WALLET.SYSTEM, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========== Dashboard Methods ==========
+
+  /**
+   * Get dashboard statistics
+   */
+  async getDashboardStatistics() {
+    return this.request(API_ENDPOINTS.DASHBOARD.STATISTICS);
   }
 }
 

@@ -24,7 +24,8 @@ const VoterDashboard = () => {
   const { user, getVoteHistory } = useAppStore();
   const { addNotification, unreadCount } = useNotificationStore();
   const wallet = useWallet();
-  const isConnected = wallet?.isConnected || false;
+  // Check both MetaMask connection and wallet from store
+  const isConnected = wallet?.isConnected || (user?.wallet?.address && user?.wallet?.status === 'connected') || false;
   const [stats, setStats] = useState({
     totalElections: 0,
     votedCount: 0,
@@ -301,25 +302,25 @@ const VoterDashboard = () => {
         <StatsCard
           title="Tổng cuộc bầu cử"
           value={stats.totalElections}
-          icon=""
+          icon="total"
           color="#2563eb"
         />
         <StatsCard
           title="Đã bỏ phiếu"
           value={stats.votedCount}
-          icon=""
+          icon="voted"
           color="#10b981"
         />
         <StatsCard
           title="Đang diễn ra"
           value={stats.liveElections}
-          icon=""
+          icon="live"
           color="#f59e0b"
         />
         <StatsCard
           title="Sắp diễn ra"
           value={stats.upcomingElections}
-          icon=""
+          icon="upcoming"
           color="#8b5cf6"
         />
       </div>
@@ -499,11 +500,52 @@ const VoterDashboard = () => {
 
 // Stats Card Component
 const StatsCard = ({ title, value, icon, color }) => {
+  const getIcon = () => {
+    switch (icon) {
+      case 'total':
+        return (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>
+          </svg>
+        );
+      case 'voted':
+        return (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        );
+      case 'live':
+        return (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+        );
+      case 'upcoming':
+        return (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="M14 14h.01M10 14h.01M16 18h.01M10 18h.01"/>
+          </svg>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <Card className="stats-card">
       <div className="stats-card-content">
         <div className="stats-icon" style={{ backgroundColor: `${color}15`, color }}>
-          {icon}
+          {getIcon()}
         </div>
         <div className="stats-info">
           <div className="stats-value" style={{ color }}>

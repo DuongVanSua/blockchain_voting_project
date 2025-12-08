@@ -1,4 +1,3 @@
-"""KYC submission model."""
 from sqlalchemy import Column, Integer, String, Date, DateTime, ForeignKey, Text, Enum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -7,14 +6,12 @@ from api.database import Base
 
 
 class KYCStatus(str, enum.Enum):
-    """KYC status."""
     PENDING = "PENDING"
     APPROVED = "APPROVED"
     REJECTED = "REJECTED"
 
 
 class KYCSubmission(Base):
-    """KYC submission model."""
     __tablename__ = "kyc_submissions"
     
     id = Column(Integer, primary_key=True, index=True)
@@ -37,7 +34,5 @@ class KYCSubmission(Base):
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     
-    # Relationships
     user = relationship("User", back_populates="kyc_submissions", foreign_keys=[user_id])
     reviewer = relationship("User", foreign_keys=[reviewed_by])
-

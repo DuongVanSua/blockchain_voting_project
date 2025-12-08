@@ -555,9 +555,19 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+/* Mobile */
+@media (max-width: 767px) {
+  .vote-flow {
+    padding: 0 12px;
+  }
+
+  .vote-flow-header h1 {
+    font-size: 24px;
+  }
+
   .vote-flow-progress {
     padding: 0 8px;
+    margin-bottom: 32px;
   }
 
   .step-label {
@@ -578,6 +588,10 @@
     flex-direction: column;
   }
 
+  .confirmation-actions button {
+    width: 100%;
+  }
+
   .confirm-vote-button {
     width: 100%;
   }
@@ -588,5 +602,36 @@
 
   .success-actions button {
     width: 100%;
+  }
+
+  .download-buttons {
+    flex-direction: column;
+  }
+
+  .download-buttons button {
+    width: 100%;
+  }
+
+  .already-voted-card {
+    padding: 24px;
+  }
+
+  .already-voted-actions {
+    flex-direction: column;
+  }
+
+  .already-voted-actions button {
+    width: 100%;
+  }
+}
+
+/* Tablet (iPad) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .vote-flow-progress {
+    padding: 0 16px;
+  }
+
+  .candidates-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
