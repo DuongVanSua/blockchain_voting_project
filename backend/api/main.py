@@ -1,9 +1,9 @@
 import logging
-from fastapi import FastAPI  # type: ignore
-from fastapi.middleware.cors import CORSMiddleware  # type: ignore
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from api.config import settings
 from api.database import init_db
-from api.routes import auth, users, kyc, ipfs, activities, elections, wallet, dashboard
+from api.routes import auth, users, kyc, ipfs, activities, elections, dashboard
 
 logging.basicConfig(
     level=logging.INFO,
@@ -16,21 +16,18 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Parse CORS origins
 cors_origins = settings.CORS_ORIGINS
 if isinstance(cors_origins, str):
     cors_origins = [origin.strip() for origin in cors_origins.split(",") if origin.strip()]
 else:
     cors_origins = cors_origins if isinstance(cors_origins, list) else ["*"]
 
-# Log CORS origins in development
 logger = logging.getLogger(__name__)
 logger.info(f"CORS origins configured: {cors_origins}")
 
-# Add CORS middleware - MUST be added before routes
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=cors_origins,  # List of allowed origins
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allow_headers=["*"],
@@ -49,7 +46,6 @@ app.include_router(kyc.router)
 app.include_router(ipfs.router)
 app.include_router(activities.router)
 app.include_router(elections.router)
-app.include_router(wallet.router)
 app.include_router(dashboard.router)
 
 

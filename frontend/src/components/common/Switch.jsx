@@ -1,14 +1,14 @@
 import PropTypes from 'prop-types';
 import './Switch.css';
 
-const Switch = ({ 
-  label, 
-  checked = false, 
-  onChange, 
-  disabled = false, 
-  required = false, 
+const Switch = ({
+  label,
+  checked = false,
+  onChange,
+  disabled = false,
+  required = false,
   error,
-  className = '' 
+  className = ''
 }) => {
   return (
     <div className={`switch-wrapper ${className}`}>
@@ -23,8 +23,8 @@ const Switch = ({
           role="switch"
           aria-checked={checked}
         />
-        
-        {/* Slider Track & Thumb */}
+
+        {}
         <span className="switch-slider">
           <span className="switch-thumb" />
         </span>
@@ -36,7 +36,7 @@ const Switch = ({
           </span>
         )}
       </label>
-      
+
       {error && <span className="switch-error-message">{error}</span>}
     </div>
   );

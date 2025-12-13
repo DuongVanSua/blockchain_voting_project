@@ -16,23 +16,23 @@ const KycForm = () => {
   const totalSteps = 4;
 
   const [formData, setFormData] = useState({
-    // Step 1: Personal Info
+
     fullName: '',
     nationalId: '',
     dateOfBirth: '',
     address: '',
     email: '',
     phone: '',
-    
-    // Step 2: Documents
+
+
     idFrontImage: null,
     idBackImage: null,
     idFrontPreview: null,
     idBackPreview: null,
     idFrontHash: null,
     idBackHash: null,
-    
-    // Step 3: Photo
+
+
     photo: null,
     photoPreview: null,
     photoHash: null,
@@ -41,10 +41,10 @@ const KycForm = () => {
   const [errors, setErrors] = useState({});
   const [uploading, setUploading] = useState(false);
 
-  // Helper: Validation từng bước
+
   const validateStep = (step) => {
     const newErrors = {};
-    
+
     if (step === 1) {
       if (!formData.fullName.trim()) newErrors.fullName = 'Vui lòng nhập họ tên';
       if (!formData.nationalId.trim()) newErrors.nationalId = 'Vui lòng nhập số CMND/CCCD';
@@ -55,16 +55,16 @@ const KycForm = () => {
       if (!formData.phone.trim()) newErrors.phone = 'Vui lòng nhập SĐT';
       else if (!/^[0-9]{10,11}$/.test(formData.phone.replace(/\s/g, ''))) newErrors.phone = 'SĐT không hợp lệ';
     }
-    
+
     if (step === 2) {
       if (!formData.idFrontImage) newErrors.idFrontImage = 'Thiếu ảnh mặt trước';
       if (!formData.idBackImage) newErrors.idBackImage = 'Thiếu ảnh mặt sau';
     }
-    
+
     if (step === 3) {
       if (!formData.photo) newErrors.photo = 'Thiếu ảnh chân dung';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -76,16 +76,16 @@ const KycForm = () => {
 
   const handleFileUpload = async (field, file) => {
     if (!file) return;
-    
+
     if (!['image/jpeg', 'image/jpg', 'image/png'].includes(file.type)) {
       return toast.error('Chỉ chấp nhận file ảnh JPG/PNG');
     }
-    
+
     if (file.size > 5 * 1024 * 1024) {
       return toast.error('Kích thước file tối đa 5MB');
     }
-    
-    // Preview
+
+
     const reader = new window.FileReader();
     reader.onload = (e) => {
       setFormData(prev => ({
@@ -95,8 +95,8 @@ const KycForm = () => {
       }));
     };
     reader.readAsDataURL(file);
-    
-    // Upload IPFS
+
+
     setUploading(true);
     try {
       const result = await ipfsService.uploadFile(file);
@@ -115,21 +115,21 @@ const KycForm = () => {
 
   const handleNext = () => {
     if (!validateStep(currentStep)) return;
-    
-    // Check IPFS hashes before proceeding
+
+
     if (currentStep === 2 && (!formData.idFrontHash || !formData.idBackHash)) {
       return toast.error('Vui lòng đợi upload ảnh hoàn tất');
     }
     if (currentStep === 3 && !formData.photoHash) {
       return toast.error('Vui lòng đợi upload ảnh hoàn tất');
     }
-    
+
     if (currentStep < totalSteps) setCurrentStep(prev => prev + 1);
   };
 
   const handleSubmit = async () => {
     if (!validateStep(currentStep)) return;
-    
+
     try {
       const result = await submitKYC({
         fullName: formData.fullName,
@@ -142,10 +142,10 @@ const KycForm = () => {
         idBackHash: formData.idBackHash,
         photoHash: formData.photoHash,
       });
-      
+
       if (result.success) {
         toast.success('Gửi hồ sơ KYC thành công!');
-        // Redirect logic here
+
       } else {
         throw new Error(result.error);
       }
@@ -163,15 +163,15 @@ const KycForm = () => {
         <p className="kyc-subtitle">Hoàn thành các bước để kích hoạt quyền bỏ phiếu</p>
       </div>
 
-      {/* Steps Indicator */}
+      {}
       <div className="kyc-progress-wrapper">
         <div className="progress-track-bg">
           <div className="progress-track-fill" style={{ width: `${progressPercent}%` }} />
         </div>
         <div className="steps-indicator">
           {[1, 2, 3, 4].map((step) => (
-            <div 
-              key={step} 
+            <div
+              key={step}
               className={`step-bubble ${currentStep >= step ? 'active' : ''} ${currentStep > step ? 'completed' : ''}`}
             >
               {currentStep > step ? '✓' : step}
@@ -184,7 +184,7 @@ const KycForm = () => {
       </div>
 
       <Card className="kyc-card">
-        {/* Step 1: Info */}
+        {}
         {currentStep === 1 && (
           <div className="step-content">
             <h2 className="step-title">Thông tin cá nhân</h2>
@@ -261,14 +261,14 @@ const KycForm = () => {
           </div>
         )}
 
-        {/* Step 2: Documents */}
+        {}
         {currentStep === 2 && (
           <div className="step-content">
             <h2 className="step-title">Tải lên giấy tờ tùy thân</h2>
             <Alert variant="info" className="mb-6">
               Ảnh cần rõ nét, không bị lóa sáng và đầy đủ 4 góc.
             </Alert>
-            
+
             <div className="upload-grid">
               <div className="upload-section">
                 <label className="upload-label">Mặt trước *</label>
@@ -305,7 +305,7 @@ const KycForm = () => {
           </div>
         )}
 
-        {/* Step 3: Selfie */}
+        {}
         {currentStep === 3 && (
           <div className="step-content">
             <h2 className="step-title">Xác thực khuôn mặt</h2>
@@ -329,7 +329,7 @@ const KycForm = () => {
           </div>
         )}
 
-        {/* Step 4: Review */}
+        {}
         {currentStep === 4 && (
           <div className="step-content">
             <h2 className="step-title">Kiểm tra thông tin</h2>
@@ -348,7 +348,7 @@ const KycForm = () => {
               <div className="review-group">
                 <h3>Trạng thái tài liệu</h3>
                 <div className="review-row">
-                  <span>Mặt trước:</span> 
+                  <span>Mặt trước:</span>
                   <Badge variant={formData.idFrontHash ? 'success' : 'error'}>
                     {formData.idFrontHash ? 'Sẵn sàng' : 'Thiếu'}
                   </Badge>
@@ -370,16 +370,16 @@ const KycForm = () => {
           </div>
         )}
 
-        {/* Actions */}
+        {}
         <div className="form-actions">
           {currentStep > 1 && (
             <Button variant="outline" onClick={() => setCurrentStep(p => p - 1)} disabled={isSubmitting}>
               Quay lại
             </Button>
           )}
-          
+
           <div className="spacer" />
-          
+
           {currentStep < totalSteps ? (
             <Button variant="primary" onClick={handleNext} disabled={uploading}>
               Tiếp tục

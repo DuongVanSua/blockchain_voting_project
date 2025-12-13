@@ -8,18 +8,18 @@ import EmptyState from '../../common/EmptyState';
 import './NotificationCenter.css';
 
 const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
-  const { 
-    notifications, 
-    unreadCount, 
-    markAsRead, 
-    markAllAsRead, 
-    deleteNotification, 
-    clearAll 
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    clearAll
   } = useNotificationStore();
 
   const displayNotifications = showAll ? notifications : notifications.slice(0, maxItems);
 
-  // Helper: Icon Map
+
   const getNotificationIcon = (type) => {
     const icons = {
       info: 'ℹ️',
@@ -33,7 +33,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
     return icons[type] || '🔔';
   };
 
-  // Helper: Color Map
+
   const getNotificationColor = (type) => {
     const colors = {
       info: '#2563eb',
@@ -47,7 +47,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
     return colors[type] || '#6b7280';
   };
 
-  // Helper: Time Format
+
   const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     const now = new Date();
@@ -66,7 +66,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
 
   return (
     <Card className="notification-center">
-      {/* Header */}
+      {}
       <div className="notification-header">
         <div className="notification-title-group">
           <h3 className="notification-heading">Thông báo</h3>
@@ -76,7 +76,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
             </Badge>
           )}
         </div>
-        
+
         <div className="notification-actions">
           {unreadCount > 0 && (
             <Button variant="ghost" size="small" onClick={markAllAsRead}>
@@ -91,7 +91,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
         </div>
       </div>
 
-      {/* List */}
+      {}
       <div className="notification-list">
         {displayNotifications.length === 0 ? (
           <EmptyState
@@ -110,15 +110,15 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
               <div className="notification-icon-wrapper" style={{ backgroundColor: `${getNotificationColor(notification.type)}15`, color: getNotificationColor(notification.type) }}>
                 {getNotificationIcon(notification.type)}
               </div>
-              
+
               <div className="notification-content">
                 <div className="notification-top-row">
                   <h4 className="notification-title">{notification.title}</h4>
                   {!notification.read && <span className="unread-dot" />}
                 </div>
-                
+
                 <p className="notification-message">{notification.message}</p>
-                
+
                 <div className="notification-meta">
                   <span className="notification-time">{formatTime(notification.timestamp)}</span>
                   {notification.actionUrl && (
@@ -151,7 +151,7 @@ const NotificationCenter = ({ maxItems = 10, showAll = false }) => {
         )}
       </div>
 
-      {/* Footer (View All) */}
+      {}
       {!showAll && notifications.length > maxItems && (
         <div className="notification-footer">
           <Link to="/voter/notifications" className="view-all-btn">

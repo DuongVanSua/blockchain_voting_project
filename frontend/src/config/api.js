@@ -1,7 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
 
 export const API_ENDPOINTS = {
-  // Authentication
+
   AUTH: {
     REGISTER: `${API_BASE_URL}/api/auth/register`,
     LOGIN: `${API_BASE_URL}/api/auth/login`,
@@ -9,7 +9,7 @@ export const API_ENDPOINTS = {
     REFRESH: `${API_BASE_URL}/api/auth/refresh`,
     ME: `${API_BASE_URL}/api/auth/me`,
   },
-  // Users
+
   USERS: {
     LIST: `${API_BASE_URL}/api/users`,
     DETAIL: (id) => `${API_BASE_URL}/api/users/${id}`,
@@ -19,7 +19,7 @@ export const API_ENDPOINTS = {
     UNBLOCK: (id) => `${API_BASE_URL}/api/users/${id}/unblock`,
     DELETE: (id) => `${API_BASE_URL}/api/users/${id}`,
   },
-  // KYC
+
   KYC: {
     SUBMIT: `${API_BASE_URL}/api/kyc/submit`,
     STATUS: `${API_BASE_URL}/api/kyc/status`,
@@ -29,14 +29,19 @@ export const API_ENDPOINTS = {
     APPROVE: (id) => `${API_BASE_URL}/api/kyc/${id}/approve`,
     REJECT: (id) => `${API_BASE_URL}/api/kyc/${id}/reject`,
   },
-  // Elections
+
   ELECTIONS: {
     LIST: `${API_BASE_URL}/api/elections`,
     CREATE: `${API_BASE_URL}/api/elections`,
     DETAIL: (id) => `${API_BASE_URL}/api/elections/${id}`,
+    BY_CONTRACT: (address) => `${API_BASE_URL}/api/elections/by-contract/${address}`,
     UPDATE_CONTRACT: (id) => `${API_BASE_URL}/api/elections/${id}/contract`,
+    UPDATE_IPFS: (id) => `${API_BASE_URL}/api/elections/${id}/ipfs`,
+    UPSERT_IPFS_BY_CONTRACT: (address) => `${API_BASE_URL}/api/elections/by-contract/${address}/ipfs`,
+    PAUSE: (id) => `${API_BASE_URL}/api/elections/${id}/pause`,
+    RESUME: (id) => `${API_BASE_URL}/api/elections/${id}/resume`,
   },
-  // IPFS
+
   IPFS: {
     STATUS: `${API_BASE_URL}/api/ipfs/status`,
     UPLOAD_FILE: `${API_BASE_URL}/api/ipfs/upload/file`,
@@ -46,17 +51,17 @@ export const API_ENDPOINTS = {
     PIN: (hash) => `${API_BASE_URL}/api/ipfs/pin/${hash}`,
     UNPIN: (hash) => `${API_BASE_URL}/api/ipfs/pin/${hash}`,
   },
-  // Activities
+
   ACTIVITIES: {
     LIST: `${API_BASE_URL}/api/activities`,
   },
-  // System Wallet (SUPER_ADMIN only)
+
   WALLET: {
     SYSTEM: `${API_BASE_URL}/api/wallet/system`,
     SYSTEM_CREATE: `${API_BASE_URL}/api/wallet/system/create`,
     SYSTEM_PRIVATE_KEY: `${API_BASE_URL}/api/wallet/system/private-key`,
   },
-  // Dashboard
+
   DASHBOARD: {
     STATISTICS: `${API_BASE_URL}/api/dashboard/statistics`,
   },

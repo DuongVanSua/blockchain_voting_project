@@ -1,9 +1,6 @@
-"""
-IPFS API endpoints
-"""
 import logging
 from fastapi import APIRouter, UploadFile, File, HTTPException, status, Depends
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from typing import Optional, Dict, Any
 from api.services.ipfs_service import ipfs_service
 from api.middleware.auth import get_current_user
@@ -15,7 +12,6 @@ router = APIRouter(prefix="/api/ipfs", tags=["IPFS"])
 
 @router.get("/status")
 async def get_ipfs_status():
-    """Get IPFS node connection status"""
     status_info = ipfs_service.get_status()
     return status_info
 
@@ -26,17 +22,9 @@ async def upload_file(
     pin: bool = True,
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Upload a file to IPFS
-    
-    - **file**: File to upload
-    - **pin**: Whether to pin the file (default: True)
-    """
     try:
-        # Read file content
         file_data = await file.read()
         
-        # Upload to IPFS
         result = ipfs_service.upload_file(
             file_data=file_data,
             filename=file.filename,
@@ -72,12 +60,6 @@ async def upload_json(
     pin: bool = True,
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Upload JSON data to IPFS
-    
-    - **data**: JSON object to upload
-    - **pin**: Whether to pin the file (default: True)
-    """
     try:
         result = ipfs_service.upload_json(data=data, pin=pin)
         
@@ -105,11 +87,6 @@ async def upload_json(
 
 @router.get("/file/{hash}")
 async def get_file(hash: str):
-    """
-    Get file from IPFS by hash
-    
-    - **hash**: IPFS hash (CID)
-    """
     try:
         result = ipfs_service.get_file(hash)
         
@@ -119,8 +96,6 @@ async def get_file(hash: str):
                 detail=result.get("error", "File not found")
             )
         
-        # Return file data as response
-        from fastapi.responses import Response
         return Response(
             content=result["data"],
             media_type="application/octet-stream",
@@ -141,11 +116,6 @@ async def get_file(hash: str):
 
 @router.get("/json/{hash}")
 async def get_json(hash: str):
-    """
-    Get JSON data from IPFS by hash
-    
-    - **hash**: IPFS hash (CID)
-    """
     try:
         result = ipfs_service.get_json(hash)
         
@@ -175,11 +145,6 @@ async def pin_hash(
     hash: str,
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Pin a hash to keep it in IPFS
-    
-    - **hash**: IPFS hash (CID) to pin
-    """
     try:
         result = ipfs_service.pin_hash(hash)
         
@@ -205,11 +170,6 @@ async def unpin_hash(
     hash: str,
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Unpin a hash from IPFS
-    
-    - **hash**: IPFS hash (CID) to unpin
-    """
     try:
         result = ipfs_service.unpin_hash(hash)
         

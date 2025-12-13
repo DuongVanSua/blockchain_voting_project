@@ -5,19 +5,19 @@ import apiService from '../services/apiService';
 const useAuthStore = create(
   persist(
     (set) => ({
-      // Auth state
+
       user: null,
       isAuthenticated: false,
       token: null,
 
-      // Login
+
       login: async (email, password) => {
         try {
           const response = await apiService.login(email, password);
-          
+
           if (response.success && response.user && response.token) {
             const accessToken = response.token.access_token;
-            // Sync token with apiService
+
             apiService.setToken(accessToken);
             set({
               user: response.user,
@@ -26,7 +26,7 @@ const useAuthStore = create(
             });
             return { success: true, user: response.user };
           }
-          
+
           return { success: false, error: response.detail || 'Đăng nhập thất bại' };
         } catch (error) {
           console.error('Login error:', error);
@@ -34,7 +34,7 @@ const useAuthStore = create(
         }
       },
 
-      // Register
+
       register: async (name, email, phone, password) => {
         try {
           const response = await apiService.register({
@@ -43,10 +43,10 @@ const useAuthStore = create(
             phone,
             password,
           });
-          
+
           if (response.success && response.user && response.token) {
             const accessToken = response.token.access_token;
-            // Sync token with apiService
+
             apiService.setToken(accessToken);
             set({
               user: response.user,
@@ -55,8 +55,8 @@ const useAuthStore = create(
             });
             return { success: true, user: response.user };
           }
-          
-          // Handle error response
+
+
           let errorMsg = 'Đăng ký thất bại';
           if (response.detail) {
             if (Array.isArray(response.detail)) {
@@ -68,20 +68,20 @@ const useAuthStore = create(
           return { success: false, error: errorMsg };
         } catch (error) {
           console.error('Register error:', error);
-          // Ensure error.message is always a string
+
           const errorMsg = error?.message || 'Đăng ký thất bại';
           return { success: false, error: typeof errorMsg === 'string' ? errorMsg : 'Đăng ký thất bại' };
         }
       },
 
-      // Logout
+
       logout: async () => {
         try {
           await apiService.logout();
         } catch (error) {
           console.warn('Logout error:', error);
         } finally {
-          // Clear token from apiService
+
           apiService.setToken(null);
           set({
             user: null,
@@ -91,7 +91,7 @@ const useAuthStore = create(
         }
       },
 
-      // Update user
+
       updateUser: (updates) => {
         set((state) => ({
           user: state.user ? { ...state.user, ...updates } : null,
@@ -105,12 +105,12 @@ const useAuthStore = create(
         isAuthenticated: state.isAuthenticated,
         token: state.token,
       }),
-      // Handle errors in persist middleware
+
       onRehydrateStorage: () => (state, error) => {
         if (error) {
           console.error('Error rehydrating auth store:', error);
         }
-        // Sync token with apiService when store rehydrates
+
         if (state?.token) {
           apiService.setToken(state.token);
         }

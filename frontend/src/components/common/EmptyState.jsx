@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
 import './EmptyState.css';
 
-const EmptyState = ({ 
-  icon, 
-  title, 
-  description, 
-  action, 
-  children 
+const EmptyState = ({
+  icon,
+  title,
+  description,
+  action,
+  children
 }) => {
   return (
     <div className="empty-state">
@@ -15,7 +15,7 @@ const EmptyState = ({
           {icon}
         </div>
       )}
-      
+
       <div className="empty-state-content">
         {title && <h3 className="empty-state-title">{title}</h3>}
         {description && <p className="empty-state-description">{description}</p>}
@@ -32,7 +32,7 @@ const EmptyState = ({
 };
 
 EmptyState.propTypes = {
-  // Icon có thể là string (emoji) hoặc React Node (SVG/Component)
+
   icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   title: PropTypes.string,
   description: PropTypes.string,

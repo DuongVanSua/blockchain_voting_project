@@ -1,14 +1,14 @@
 import PropTypes from 'prop-types';
 import './Radio.css';
 
-const Radio = ({ 
-  label, 
-  name, 
-  value, 
-  checked, 
-  onChange, 
-  disabled = false, 
-  required = false, 
+const Radio = ({
+  label,
+  name,
+  value,
+  checked,
+  onChange,
+  disabled = false,
+  required = false,
   error,
   className = ''
 }) => {
@@ -25,8 +25,8 @@ const Radio = ({
           disabled={disabled}
           required={required}
         />
-        
-        {/* Custom Radio Circle */}
+
+        {}
         <span className="radio-custom">
           <span className="radio-dot" />
         </span>
@@ -38,7 +38,7 @@ const Radio = ({
           </span>
         )}
       </label>
-      
+
       {error && <span className="error-message">{error}</span>}
     </div>
   );

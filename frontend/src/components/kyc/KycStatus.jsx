@@ -5,8 +5,8 @@ import Alert from '../common/Alert';
 import './KycStatus.css';
 
 const KycStatus = ({ status = 'NONE', rejectionReason }) => {
-  
-  // Helper: Cấu hình trạng thái
+
+
   const getStatusConfig = () => {
     switch (status) {
       case 'PENDING':
@@ -36,7 +36,7 @@ const KycStatus = ({ status = 'NONE', rejectionReason }) => {
           progress: 100,
           step: 3
         };
-      default: // NONE
+      default:
         return {
           variant: 'neutral',
           label: 'Chưa nộp hồ sơ',
@@ -50,7 +50,7 @@ const KycStatus = ({ status = 'NONE', rejectionReason }) => {
 
   const config = getStatusConfig();
 
-  // Helper: Render Timeline Item
+
   const renderTimelineItem = (stepIndex, title, subtext) => {
     const isCompleted = config.step > stepIndex || (config.step === stepIndex && status === 'APPROVED');
     const isActive = config.step === stepIndex && status === 'PENDING';
@@ -82,7 +82,7 @@ const KycStatus = ({ status = 'NONE', rejectionReason }) => {
       </div>
 
       <Card className="kyc-status-card">
-        {/* Status Header Icon */}
+        {}
         <div className="status-hero">
           <div className={`status-icon-wrapper ${config.variant}`}>
             {config.icon}
@@ -91,21 +91,21 @@ const KycStatus = ({ status = 'NONE', rejectionReason }) => {
           <p className="status-desc">{config.description}</p>
         </div>
 
-        {/* Progress Timeline */}
+        {}
         <div className="kyc-timeline-wrapper">
           {renderTimelineItem(1, 'Nộp hồ sơ', 'Thông tin và tài liệu đã được gửi lên hệ thống.')}
           {renderTimelineItem(2, 'Đang xác minh', 'Hệ thống AI và Admin đang kiểm tra tính hợp lệ.')}
           {renderTimelineItem(3, status === 'REJECTED' ? 'Từ chối' : 'Hoàn tất', status === 'REJECTED' ? 'Hồ sơ không đạt yêu cầu.' : 'Quyền bỏ phiếu đã được kích hoạt.')}
         </div>
 
-        {/* Rejection Alert */}
+        {}
         {status === 'REJECTED' && (
           <Alert variant="error" title="Lý do từ chối" className="rejection-alert">
             {rejectionReason || 'Thông tin không khớp hoặc hình ảnh không rõ nét.'}
           </Alert>
         )}
 
-        {/* Action Buttons */}
+        {}
         <div className="status-actions">
           {status === 'REJECTED' ? (
             <Button variant="primary" onClick={() => window.location.reload()} className="w-full">

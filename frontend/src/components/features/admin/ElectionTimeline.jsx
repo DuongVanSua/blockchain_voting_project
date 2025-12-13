@@ -15,7 +15,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
   const end = new Date(endTime);
   const registration = registrationDeadline ? new Date(registrationDeadline) : null;
 
-  // Helper: Format ngày giờ Việt Nam
+
   const formatDate = (date) => {
     if (!date) return '';
     return date.toLocaleString('vi-VN', {
@@ -27,7 +27,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
     });
   };
 
-  // Xác định trạng thái
+
   const getStatus = () => {
     if (now < start) return { label: 'Sắp diễn ra', className: 'status-upcoming' };
     if (now >= start && now <= end) return { label: 'Đang diễn ra', className: 'status-active' };
@@ -36,7 +36,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
 
   const status = getStatus();
 
-  // Tính toán phần trăm tiến độ (cho thanh Progress Bar tổng)
+
   const totalDuration = end.getTime() - start.getTime();
   const elapsed = now.getTime() - start.getTime();
   const progressPercent = Math.min(Math.max((elapsed / totalDuration) * 100, 0), 100);
@@ -50,17 +50,17 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
         </span>
       </div>
 
-      {/* Visual Timeline Bar */}
+      {}
       <div className="timeline-visual">
-        {/* Thanh nền */}
+        {}
         <div className="timeline-track">
-          <div 
-            className="timeline-progress" 
-            style={{ width: `${progressPercent}%` }} 
+          <div
+            className="timeline-progress"
+            style={{ width: `${progressPercent}%` }}
           />
         </div>
-        
-        {/* Các mốc thời gian (Nodes) */}
+
+        {}
         <div className="timeline-nodes">
           {registration && (
             <div className={`timeline-node ${now > registration ? 'passed' : ''}`}>
@@ -69,7 +69,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
               <div className="node-date">{formatDate(registration)}</div>
             </div>
           )}
-          
+
           <div className={`timeline-node ${now > start ? 'passed' : ''}`}>
             <div className="node-dot" />
             <div className="node-label">Bắt đầu</div>
@@ -84,7 +84,7 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
         </div>
       </div>
 
-      {/* Chi tiết thời gian (Grid Info) */}
+      {}
       <div className="timeline-details">
         <div className="detail-item">
           <span className="detail-label">Tổng thời gian</span>
@@ -95,8 +95,8 @@ const ElectionTimeline = ({ startTime, endTime, registrationDeadline }) => {
         <div className="detail-item">
           <span className="detail-label">Còn lại</span>
           <span className="detail-value">
-            {now < end 
-              ? `${Math.ceil((end - now) / (1000 * 60 * 60 * 24))} ngày` 
+            {now < end
+              ? `${Math.ceil((end - now) / (1000 * 60 * 60 * 24))} ngày`
               : '0 ngày'}
           </span>
         </div>

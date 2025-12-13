@@ -1,16 +1,16 @@
 import PropTypes from 'prop-types';
 import './Select.css';
 
-const Select = ({ 
-  label, 
-  value, 
-  onChange, 
-  options = [], 
-  placeholder = 'Chọn một tùy chọn', 
-  disabled = false, 
-  required = false, 
+const Select = ({
+  label,
+  value,
+  onChange,
+  options = [],
+  placeholder = 'Chọn một tùy chọn',
+  disabled = false,
+  required = false,
   error,
-  className = '' 
+  className = ''
 }) => {
   return (
     <div className={`select-group ${className}`}>
@@ -20,7 +20,7 @@ const Select = ({
           {required && <span className="required-mark">*</span>}
         </label>
       )}
-      
+
       <div className={`select-wrapper ${disabled ? 'disabled' : ''} ${error ? 'has-error' : ''}`}>
         <select
           className="select-input"
@@ -31,15 +31,15 @@ const Select = ({
           aria-invalid={!!error}
         >
           {placeholder && <option value="" disabled>{placeholder}</option>}
-          
+
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
-        
-        {/* Custom Chevron Icon */}
+
+        {}
         <div className="select-arrow">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>

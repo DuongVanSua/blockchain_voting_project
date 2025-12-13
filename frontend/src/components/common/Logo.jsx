@@ -12,12 +12,12 @@ const Logo = ({ size = 32, className = '' }) => {
         xmlns="http://www.w3.org/2000/svg"
         className="logo-svg"
       >
-        {/* Blockchain chain links */}
+        {}
         <circle cx="8" cy="16" r="3" fill="#3b82f6" opacity="0.8"/>
         <circle cx="16" cy="10" r="3" fill="#3b82f6" opacity="0.8"/>
         <circle cx="24" cy="16" r="3" fill="#3b82f6" opacity="0.8"/>
-        
-        {/* Chain connections */}
+
+        {}
         <path
           d="M11 16 L13 10"
           stroke="#3b82f6"
@@ -30,8 +30,8 @@ const Logo = ({ size = 32, className = '' }) => {
           strokeWidth="2"
           strokeLinecap="round"
         />
-        
-        {/* Voting box */}
+
+        {}
         <rect
           x="10"
           y="18"
@@ -40,8 +40,8 @@ const Logo = ({ size = 32, className = '' }) => {
           rx="2"
           fill="#1e3a8a"
         />
-        
-        {/* Voting slot */}
+
+        {}
         <rect
           x="12"
           y="20"
@@ -50,8 +50,8 @@ const Logo = ({ size = 32, className = '' }) => {
           rx="1"
           fill="#60a5fa"
         />
-        
-        {/* Checkmark inside box */}
+
+        {}
         <path
           d="M13 24 L15 26 L19 22"
           stroke="#ffffff"

@@ -1,14 +1,14 @@
 import PropTypes from 'prop-types';
 import './Textarea.css';
 
-const Textarea = ({ 
-  label, 
-  value, 
-  onChange, 
-  placeholder, 
-  rows = 4, 
-  disabled = false, 
-  required = false, 
+const Textarea = ({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  disabled = false,
+  required = false,
   error,
   className = ''
 }) => {
@@ -20,7 +20,7 @@ const Textarea = ({
           {required && <span className="required-mark">*</span>}
         </label>
       )}
-      
+
       <div className={`textarea-wrapper ${disabled ? 'disabled' : ''} ${error ? 'has-error' : ''}`}>
         <textarea
           className="textarea-field"

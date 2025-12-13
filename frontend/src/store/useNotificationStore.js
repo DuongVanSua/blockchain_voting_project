@@ -7,11 +7,11 @@ export const useNotificationStore = create(
       notifications: [],
       unreadCount: 0,
 
-      // Add notification
+
       addNotification: (notification) => {
         const newNotification = {
           id: Date.now().toString(),
-          type: notification.type || 'info', // info, success, warning, error
+          type: notification.type || 'info',
           title: notification.title,
           message: notification.message,
           timestamp: new Date().toISOString(),
@@ -22,14 +22,14 @@ export const useNotificationStore = create(
         };
 
         set((state) => ({
-          notifications: [newNotification, ...state.notifications].slice(0, 100), // Keep last 100
+          notifications: [newNotification, ...state.notifications].slice(0, 100),
           unreadCount: state.unreadCount + 1,
         }));
 
         return newNotification;
       },
 
-      // Mark as read
+
       markAsRead: (notificationId) => {
         set((state) => {
           const updated = state.notifications.map((n) =>
@@ -43,7 +43,7 @@ export const useNotificationStore = create(
         });
       },
 
-      // Mark all as read
+
       markAllAsRead: () => {
         set((state) => ({
           notifications: state.notifications.map((n) => ({ ...n, read: true })),
@@ -51,7 +51,7 @@ export const useNotificationStore = create(
         }));
       },
 
-      // Delete notification
+
       deleteNotification: (notificationId) => {
         set((state) => {
           const notification = state.notifications.find((n) => n.id === notificationId);
@@ -65,7 +65,7 @@ export const useNotificationStore = create(
         });
       },
 
-      // Clear all notifications
+
       clearAll: () => {
         set({
           notifications: [],
@@ -73,7 +73,7 @@ export const useNotificationStore = create(
         });
       },
 
-      // Get unread notifications
+
       getUnreadNotifications: () => {
         return get().notifications.filter((n) => !n.read);
       },

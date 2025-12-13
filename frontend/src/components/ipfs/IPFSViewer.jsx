@@ -21,11 +21,11 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
     const fetchContent = async () => {
       setLoading(true);
       setError(null);
-      
+
       try {
         let result = { success: false };
 
-        // Chiến lược: Thử lấy JSON trước, nếu không được thì lấy Blob/File
+
         if (type === 'json' || type === 'auto') {
           try {
             const jsonResult = await ipfsService.getJSON(hash);
@@ -37,11 +37,11 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
           }
         }
 
-        // Fallback: Lấy dưới dạng File/Blob nếu chưa có kết quả JSON
+
         if (!result.success) {
           const fileResult = await ipfsService.getFile(hash);
           if (fileResult.success) {
-            result = fileResult; // Cấu trúc: { success: true, url: 'blob:...', type: 'image/png'... }
+            result = fileResult;
           } else {
             throw new Error(fileResult.error || 'Không thể tải nội dung từ IPFS');
           }
@@ -58,7 +58,7 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
 
     fetchContent();
 
-    // Cleanup function: Revoke object URL để giải phóng bộ nhớ
+
     return () => {
       isMounted = false;
       if (content?.url) {
@@ -67,7 +67,7 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
     };
   }, [hash, type, content?.url]);
 
-  // --- Render States ---
+
 
   if (!hash) return null;
 
@@ -83,20 +83,20 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
     );
   }
 
-  // Xác định loại nội dung để hiển thị
+
   const isImage = type === 'image' || (content?.type?.startsWith('image/'));
   const isJSON = type === 'json' || (content?.type === 'json' || content?.data);
 
   return (
     <div className={`ipfs-viewer ${className}`}>
-      {/* Case 1: Image */}
+      {}
       {isImage && content.url && (
         <div className="ipfs-image-wrapper">
           <img src={content.url} alt={`IPFS: ${hash}`} loading="lazy" />
         </div>
       )}
 
-      {/* Case 2: JSON Data */}
+      {}
       {isJSON && content.data && (
         <div className="ipfs-json-wrapper">
           <div className="json-header">DATA JSON</div>
@@ -104,7 +104,7 @@ const IPFSViewer = ({ hash, type = 'auto', className = '' }) => {
         </div>
       )}
 
-      {/* Case 3: Generic File (Download Link) */}
+      {}
       {!isImage && !isJSON && content.url && (
         <div className="ipfs-file-wrapper">
           <div className="file-icon">📄</div>

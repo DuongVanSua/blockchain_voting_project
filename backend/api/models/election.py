@@ -21,18 +21,19 @@ class ElectionStatus(str, enum.Enum):
 
 class Election(Base):
     __tablename__ = "elections"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String, nullable=False, index=True)
     description = Column(Text, nullable=True)
     election_type = Column(Enum(ElectionType), nullable=False)
     contract_address = Column(String, unique=True, nullable=True, index=True)
+    ipfs_hash = Column(String, nullable=True, index=True)
     start_time = Column(DateTime(timezone=True), nullable=False, index=True)
     end_time = Column(DateTime(timezone=True), nullable=False, index=True)
     status = Column(Enum(ElectionStatus), default=ElectionStatus.UPCOMING, nullable=False, index=True)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
-    
+
     creator = relationship("User", back_populates="created_elections", foreign_keys=[created_by])
     votes = relationship("Vote", back_populates="election", cascade="all, delete-orphan")

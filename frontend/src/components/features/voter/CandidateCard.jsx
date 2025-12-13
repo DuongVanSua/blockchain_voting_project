@@ -5,30 +5,30 @@ import Button from '../../common/Button';
 import Modal from '../../common/Modal';
 import './CandidateCard.css';
 
-const CandidateCard = ({ 
-  candidate, 
-  isSelected = false, 
-  onSelect, 
-  viewMode = 'grid' 
+const CandidateCard = ({
+  candidate,
+  isSelected = false,
+  onSelect,
+  viewMode = 'grid'
 }) => {
   const [showDetails, setShowDetails] = useState(false);
 
-  // Helper: Xử lý click chọn
+
   const handleSelect = (e) => {
     e.stopPropagation();
     if (onSelect) onSelect(candidate);
   };
 
-  // Helper: Mở modal chi tiết
+
   const handleShowDetails = (e) => {
     e.stopPropagation();
     setShowDetails(true);
   };
 
-  // Render: List View (Dạng danh sách ngang)
+
   if (viewMode === 'list') {
     return (
-      <div 
+      <div
         className={`candidate-card-list ${isSelected ? 'selected' : ''}`}
         onClick={handleSelect}
         role="button"
@@ -43,41 +43,41 @@ const CandidateCard = ({
             </div>
           )}
         </div>
-        
+
         <div className="candidate-info-list">
           <h4 className="candidate-name">{candidate.name}</h4>
           <p className="candidate-party">{candidate.party || 'Độc lập'}</p>
         </div>
 
         <div className="candidate-actions-list">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             size="small"
             onClick={handleShowDetails}
           >
             Chi tiết
           </Button>
-          
+
           <div className="radio-select">
             <div className={`custom-radio ${isSelected ? 'checked' : ''}`} />
           </div>
         </div>
 
-        {/* Modal chi tiết (dùng chung logic render) */}
-        <CandidateDetailModal 
-          isOpen={showDetails} 
-          onClose={() => setShowDetails(false)} 
-          candidate={candidate} 
+        {}
+        <CandidateDetailModal
+          isOpen={showDetails}
+          onClose={() => setShowDetails(false)}
+          candidate={candidate}
           onConfirm={handleSelect}
         />
       </div>
     );
   }
 
-  // Render: Grid View (Dạng thẻ đứng - Mặc định)
+
   return (
     <>
-      <Card 
+      <Card
         className={`candidate-card ${isSelected ? 'selected' : ''}`}
         onClick={handleSelect}
         hoverable
@@ -90,7 +90,7 @@ const CandidateCard = ({
               {candidate.name?.charAt(0) || '?'}
             </div>
           )}
-          
+
           {isSelected && (
             <div className="selected-badge">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
@@ -107,8 +107,8 @@ const CandidateCard = ({
         </div>
 
         <div className="candidate-actions">
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             size="small"
             onClick={handleShowDetails}
             className="w-full"
@@ -118,12 +118,12 @@ const CandidateCard = ({
         </div>
       </Card>
 
-      <CandidateDetailModal 
-        isOpen={showDetails} 
-        onClose={() => setShowDetails(false)} 
-        candidate={candidate} 
+      <CandidateDetailModal
+        isOpen={showDetails}
+        onClose={() => setShowDetails(false)}
+        candidate={candidate}
         onConfirm={() => {
-          handleSelect({ stopPropagation: () => {} }); // Mock event
+          handleSelect({ stopPropagation: () => {} });
           setShowDetails(false);
         }}
       />
@@ -131,10 +131,10 @@ const CandidateCard = ({
   );
 };
 
-// Sub-component: Modal chi tiết ứng viên
+
 const CandidateDetailModal = ({ isOpen, onClose, candidate, onConfirm }) => {
   if (!isOpen) return null;
-  
+
   return (
   <Modal
     isOpen={isOpen}
@@ -167,7 +167,7 @@ const CandidateDetailModal = ({ isOpen, onClose, candidate, onConfirm }) => {
             <p>{candidate.bio}</p>
           </div>
         )}
-        
+
         {candidate.policies && candidate.policies.length > 0 && (
           <div className="details-section">
             <h4>Chính sách & Cương lĩnh</h4>

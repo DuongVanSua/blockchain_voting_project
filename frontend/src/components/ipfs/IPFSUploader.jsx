@@ -7,9 +7,9 @@ import ProgressBar from '../common/ProgressBar';
 import Alert from '../common/Alert';
 import './IPFSUploader.css';
 
-const IPFSUploader = ({ 
-  onUploadComplete, 
-  accept, 
+const IPFSUploader = ({
+  onUploadComplete,
+  accept,
   label = 'Tải lên IPFS',
   className = ''
 }) => {
@@ -53,7 +53,7 @@ const IPFSUploader = ({
     setError(null);
 
     try {
-      // Giả lập progress bar (vì IPFS upload thường không trả về % realtime chính xác)
+
       const progressInterval = window.setInterval(() => {
         setProgress((prev) => {
           if (prev >= 90) {
@@ -65,7 +65,7 @@ const IPFSUploader = ({
       }, 300);
 
       const result = await ipfsService.uploadFile(file);
-      
+
       window.clearInterval(progressInterval);
       setProgress(100);
       setHash(result.hash);
@@ -117,13 +117,13 @@ const IPFSUploader = ({
           <Alert variant="success" title="Upload thành công!">
             File của bạn đã được lưu trữ phi tập trung.
           </Alert>
-          
+
           <div className="ipfs-hash-box">
             <span className="hash-label">IPFS Hash (CID):</span>
             <div className="hash-content">
               <code>{hash}</code>
-              <button 
-                className="copy-btn" 
+              <button
+                className="copy-btn"
                 onClick={handleCopy}
                 title="Sao chép Hash"
               >

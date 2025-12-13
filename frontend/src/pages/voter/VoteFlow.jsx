@@ -16,11 +16,11 @@ import './VoteFlow.css';
 const VoteFlow = () => {
   const { electionAddress } = useParams();
   const navigate = useNavigate();
-  const { electionInfo, candidates, hasVoted, castVote } = useVotingWorkflow(electionAddress);
+  const { electionInfo, candidates, hasVoted, castVote, isLoadingElection, isLoadingCandidates, error: votingError } = useVotingWorkflow(electionAddress);
   const { addVoteHistory, user } = useAppStore();
   const [selectedCandidate, setSelectedCandidate] = useState(null);
-  const [currentStep, setCurrentStep] = useState(1); // 1: Select, 2: Confirm, 3: Processing, 4: Success
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' or 'list'
+  const [currentStep, setCurrentStep] = useState(1);
+  const [viewMode, setViewMode] = useState('grid');
   const [voteReceipt, setVoteReceipt] = useState(null);
   const [confirmed, setConfirmed] = useState(false);
 
@@ -39,7 +39,7 @@ const VoteFlow = () => {
   const handleVote = async () => {
     if (!selectedCandidate) return;
 
-    setCurrentStep(3); // Processing step
+    setCurrentStep(3);
 
     try {
       const result = await new Promise((resolve, reject) => {
@@ -55,7 +55,7 @@ const VoteFlow = () => {
         );
       });
 
-      // Generate receipt
+
       const receipt = {
         electionTitle: electionInfo?.title || 'Cuộc bầu cử',
         electionAddress: electionAddress,
@@ -69,23 +69,22 @@ const VoteFlow = () => {
       };
 
       setVoteReceipt(receipt);
-      
-      // Save to vote history
+
+
       addVoteHistory({
         ...receipt,
         blockNumber: result?.blockNumber || null,
         confirmations: result?.confirmations || 0,
       });
 
-      // Send confirmation email (simulated - in production, call backend API)
       sendVoteConfirmationEmail(receipt).catch(() => {
-        // Silently handle email sending errors
+        // Ignore email errors
       });
 
-      setCurrentStep(4); // Success step
+      setCurrentStep(4);
     } catch (error) {
       toast.error(`Lỗi: ${error.message}`);
-      setCurrentStep(2); // Go back to confirmation
+      setCurrentStep(2);
     }
   };
 
@@ -95,26 +94,20 @@ const VoteFlow = () => {
     }
   };
 
-  // Send vote confirmation email (simulated)
+
   const sendVoteConfirmationEmail = async (_receipt) => {
-    // In production, this would call a backend API
-    // Email sending will be implemented via backend API when needed
     try {
-      // await fetch('/api/email/send-vote-confirmation', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ receipt: _receipt, userEmail: user?.email }),
-      // });
+      // Email confirmation service not implemented yet
+      // This is a placeholder for future email notification feature
+      void _receipt;
     } catch (err) {
-      // Silently handle email sending errors
       if (import.meta.env.DEV) {
-        // eslint-disable-next-line no-console
         console.warn('Email confirmation service not available:', err);
       }
     }
   };
 
-  // Download receipt as PDF
+
   const handleDownloadReceipt = () => {
     if (!voteReceipt) return;
 
@@ -124,21 +117,21 @@ const VoteFlow = () => {
     const margin = 20;
     let yPos = margin;
 
-    // Title
+
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
     doc.text('CHỨNG NHẬN BỎ PHIẾU', pageWidth / 2, yPos, { align: 'center' });
     yPos += 15;
 
-    // Divider
+
     doc.setLineWidth(0.5);
     doc.line(margin, yPos, pageWidth - margin, yPos);
     yPos += 10;
 
-    // Content
+
     doc.setFontSize(12);
     doc.setFont('helvetica', 'normal');
-    
+
     const content = [
       { label: 'Cuộc bầu cử:', value: voteReceipt.electionTitle },
       { label: 'Ứng viên:', value: voteReceipt.candidateName },
@@ -153,19 +146,19 @@ const VoteFlow = () => {
         doc.addPage();
         yPos = margin;
       }
-      
+
       doc.setFont('helvetica', 'bold');
       doc.text(item.label, margin, yPos);
       doc.setFont('helvetica', 'normal');
-      
-      // Handle long text (wrap if needed)
+
+
       const maxWidth = pageWidth - margin * 2 - 60;
       const lines = doc.splitTextToSize(item.value, maxWidth);
       doc.text(lines, margin + 60, yPos);
       yPos += lines.length * 7 + 5;
     });
 
-    // QR Code section
+
     yPos += 10;
     if (yPos > pageHeight - 80) {
       doc.addPage();
@@ -176,7 +169,7 @@ const VoteFlow = () => {
     doc.text('Mã QR Xác minh', pageWidth / 2, yPos, { align: 'center' });
     yPos += 10;
 
-    // Generate QR code data URL (simplified - in production, use a proper QR code library for PDF)
+
     const qrText = `Transaction: ${voteReceipt.transactionHash}\nElection: ${voteReceipt.electionTitle}\nReceipt ID: ${voteReceipt.receiptId}`;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
@@ -184,7 +177,7 @@ const VoteFlow = () => {
     doc.text(qrLines, pageWidth / 2, yPos, { align: 'center' });
     yPos += 15;
 
-    // Footer
+
     doc.setFontSize(10);
     doc.setFont('helvetica', 'italic');
     doc.text(
@@ -194,12 +187,12 @@ const VoteFlow = () => {
       { align: 'center', maxWidth: pageWidth - margin * 2 }
     );
 
-    // Save PDF
+
     doc.save(`vote-receipt-${voteReceipt.receiptId}.pdf`);
     toast.success('Đã tải về chứng nhận PDF!');
   };
 
-  // Download as text (fallback)
+
   const handleDownloadReceiptText = () => {
     if (!voteReceipt) return;
     const receiptText = `
@@ -213,7 +206,7 @@ Transaction Hash: ${voteReceipt.transactionHash}
 Receipt ID: ${voteReceipt.receiptId}
 Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
     `.trim();
-    
+
     const blob = new window.Blob([receiptText], { type: 'text/plain' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -226,8 +219,8 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
     toast.success('Đã tải về chứng nhận TXT!');
   };
 
-  // Loading state
-  if (!electionInfo || !candidates) {
+
+  if (isLoadingElection || isLoadingCandidates) {
     return (
       <div className="vote-flow">
         <div className="vote-flow-loading">
@@ -238,7 +231,51 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
     );
   }
 
-  // Already voted state
+  if (votingError) {
+    return (
+      <div className="vote-flow">
+        <Card className="error-card">
+          <EmptyState
+            icon="⚠️"
+            title="Lỗi tải dữ liệu"
+            description={votingError.message || 'Không thể tải thông tin cuộc bầu cử. Vui lòng thử lại.'}
+          >
+            <Button
+              variant="primary"
+              onClick={() => window.location.reload()}
+              style={{ marginTop: '16px' }}
+            >
+              Tải lại trang
+            </Button>
+          </EmptyState>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!electionInfo || !candidates) {
+    return (
+      <div className="vote-flow">
+        <Card className="error-card">
+          <EmptyState
+            icon="📋"
+            title="Không tìm thấy cuộc bầu cử"
+            description="Cuộc bầu cử này không tồn tại hoặc đã bị xóa."
+          >
+            <Button
+              variant="primary"
+              onClick={() => navigate('/voter/dashboard')}
+              style={{ marginTop: '16px' }}
+            >
+              Về trang chủ
+            </Button>
+          </EmptyState>
+        </Card>
+      </div>
+    );
+  }
+
+
   if (hasVoted) {
     return (
       <div className="vote-flow">
@@ -264,7 +301,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
 
   return (
     <div className="vote-flow">
-      {/* Header */}
       <div className="vote-flow-header">
         <div className="vote-flow-breadcrumb">
           <button onClick={() => navigate('/voter/dashboard')} className="breadcrumb-link">
@@ -279,7 +315,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
         </div>
       </div>
 
-      {/* Progress Steps */}
       <div className="vote-flow-progress">
         <div className={`progress-step ${currentStep >= 1 ? 'active' : ''} ${currentStep > 1 ? 'completed' : ''}`}>
           <div className="step-number">1</div>
@@ -302,7 +337,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
         </div>
       </div>
 
-      {/* Step 1: Candidate Selection */}
       {currentStep === 1 && (
         <Card className="vote-step-card">
           <div className="step-header">
@@ -360,7 +394,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
         </Card>
       )}
 
-      {/* Step 2: Confirmation */}
       {currentStep === 2 && (
         <Card className="vote-step-card">
           <div className="step-header">
@@ -418,7 +451,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
         </Card>
       )}
 
-      {/* Step 3: Processing */}
       {currentStep === 3 && (
         <Card className="vote-step-card processing-card">
           <div className="processing-content">
@@ -446,7 +478,6 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
         </Card>
       )}
 
-      {/* Step 4: Success */}
       {currentStep === 4 && voteReceipt && (
         <Card className="vote-step-card success-card">
           <div className="success-content">
@@ -488,8 +519,8 @@ Block Explorer: https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}
 
               <div className="receipt-qr">
                 <div className="qr-container">
-                  <QRCodeSVG 
-                    value={`https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}`} 
+                  <QRCodeSVG
+                    value={`https://sepolia.etherscan.io/tx/${voteReceipt.transactionHash}`}
                     size={200}
                     level="H"
                     includeMargin={true}

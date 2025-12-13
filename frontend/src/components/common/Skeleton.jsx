@@ -1,15 +1,15 @@
 import PropTypes from 'prop-types';
 import './Skeleton.css';
 
-const Skeleton = ({ 
-  width, 
-  height, 
-  variant = 'text', // text, rectangular, circular
+const Skeleton = ({
+  width,
+  height,
+  variant = 'text',
   className = '',
   style = {}
 }) => {
-  
-  // Merge inline styles
+
+
   const styles = {
     width,
     height,
@@ -17,10 +17,10 @@ const Skeleton = ({
   };
 
   return (
-    <div 
+    <div
       className={`skeleton skeleton-${variant} ${className}`}
       style={styles}
-      aria-hidden="true" // Ẩn với trình đọc màn hình vì chỉ là placeholder
+      aria-hidden="true"
     />
   );
 };

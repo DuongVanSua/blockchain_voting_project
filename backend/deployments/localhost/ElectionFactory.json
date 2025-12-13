@@ -1,6 +1,6 @@
 {
-  "address": "0x504E89ac21e69d107cae466133889aDFC06fEB97",
-  "tx_hash": "751f9d4510cf9c4097dd6e49e6e105bdfd0da4fce86933a1664dc0ed3ba26090",
+  "address": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "tx_hash": "6a0c7784c8b0bee6d016dd697cad4417f94299dd646e2263f9e20fea1b09e394",
   "abi": [
     {
       "name": "ElectionCreated",
@@ -566,6 +566,6 @@
       "outputs": []
     }
   ],
-  "timestamp": 1764316665,
+  "timestamp": 1765500872,
   "network": "localhost"
 }

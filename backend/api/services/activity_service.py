@@ -14,7 +14,6 @@ def create_activity_log(
     ip_address: Optional[str] = None,
     user_agent: Optional[str] = None
 ) -> ActivityLog:
-    """Create a new activity log entry"""
     activity = ActivityLog(
         user_id=user_id,
         action=action,
@@ -35,28 +34,25 @@ def get_activities(
     skip: int = 0,
     user_id: Optional[int] = None
 ) -> List[ActivityLog]:
-    """Get recent activities"""
     query = db.query(ActivityLog)
-    
+
     if user_id:
         query = query.filter(ActivityLog.user_id == user_id)
-    
+
     activities = query.order_by(desc(ActivityLog.timestamp)).offset(skip).limit(limit).all()
     return activities
 
 
 def get_activity_count(db: Session, user_id: Optional[int] = None) -> int:
-    """Get total count of activities"""
     query = db.query(ActivityLog)
-    
+
     if user_id:
         query = query.filter(ActivityLog.user_id == user_id)
-    
+
     return query.count()
 
 
 def delete_activity_log(db: Session, activity_id: int) -> bool:
-    """Delete a specific activity log"""
     activity = db.query(ActivityLog).filter(ActivityLog.id == activity_id).first()
     if activity:
         db.delete(activity)
@@ -66,12 +62,11 @@ def delete_activity_log(db: Session, activity_id: int) -> bool:
 
 
 def delete_all_activities(db: Session, action: Optional[str] = None) -> int:
-    """Delete all activities, optionally filtered by action"""
     query = db.query(ActivityLog)
-    
+
     if action:
         query = query.filter(ActivityLog.action == action)
-    
+
     count = query.count()
     query.delete(synchronize_session=False)
     db.commit()

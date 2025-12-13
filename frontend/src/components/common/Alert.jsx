@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
 import './Alert.css';
 
-const Alert = ({ 
-  variant = 'info', 
-  title, 
-  children, 
-  onClose, 
-  className = '' 
+const Alert = ({
+  variant = 'info',
+  title,
+  children,
+  onClose,
+  className = ''
 }) => {
   return (
     <div className={`alert alert-${variant} ${className}`} role="alert">
@@ -14,10 +14,10 @@ const Alert = ({
         {title && <h4 className="alert-title">{title}</h4>}
         <div className="alert-message">{children}</div>
       </div>
-      
+
       {onClose && (
-        <button 
-          className="alert-close" 
+        <button
+          className="alert-close"
           onClick={onClose}
           aria-label="Close alert"
         >

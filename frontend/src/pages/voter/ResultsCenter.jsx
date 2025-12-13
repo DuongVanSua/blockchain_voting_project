@@ -22,23 +22,22 @@ const ResultsCenter = () => {
   const { results, isLoading, refetch } = useElectionResults(electionAddress);
   const { allElections } = useElectionManagement();
   const [selectedElection, setSelectedElection] = useState(electionAddress);
-  const [viewMode, setViewMode] = useState('overview'); // overview, detailed, analysis, verification
-  const [analysisTab, setAnalysisTab] = useState('overview'); // overview, region, timeline, demographics
+  const [viewMode, setViewMode] = useState('overview');
+  const [analysisTab, setAnalysisTab] = useState('overview');
   const [verificationHash, setVerificationHash] = useState('');
   const [verificationResult, setVerificationResult] = useState(null);
   const [isLive, setIsLive] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [voteHistory, setVoteHistory] = useState([]); // Track vote history for timeline
+  const [voteHistory, setVoteHistory] = useState([]);
 
-  // Find election info
+
   const electionInfo = useMemo(() => {
     if (!allElections || !selectedElection) return null;
-    return allElections.find(e => 
+    return allElections.find(e =>
       (e.electionAddress || e.address) === selectedElection
     );
   }, [allElections, selectedElection]);
 
-  // Check if election is still live
   useEffect(() => {
     if (!electionInfo) {
       setIsLive(false);
@@ -50,13 +49,12 @@ const ResultsCenter = () => {
     setIsLive(now >= startTime && now <= endTime);
   }, [electionInfo]);
 
-  // Real-time polling for live elections
   useEffect(() => {
     if (!isLive || !autoRefresh || !selectedElection) return;
 
     const interval = window.setInterval(() => {
       refetch();
-      // Track vote count changes for timeline
+
       if (results?.totalVotes) {
         setVoteHistory(prev => {
           const newEntry = {
@@ -67,24 +65,22 @@ const ResultsCenter = () => {
               voteCount: c.voteCount,
             })) || [],
           };
-          // Keep last 50 entries
+
           return [...prev.slice(-49), newEntry];
         });
       }
-    }, 10000); // Poll every 10 seconds
+    }, 10000);
 
     return () => window.clearInterval(interval);
   }, [isLive, autoRefresh, selectedElection, refetch, results]);
 
-  // Get winner
   const winner = useMemo(() => {
     if (!results || !results.candidates || results.candidates.length === 0) return null;
-    return results.candidates.reduce((prev, current) => 
+    return results.candidates.reduce((prev, current) =>
       (prev.voteCount > current.voteCount) ? prev : current
     );
   }, [results]);
 
-  // Prepare chart data
   const pieChartData = useMemo(() => {
     if (!results || !results.candidates) return [];
     return results.candidates.map(c => ({
@@ -93,8 +89,7 @@ const ResultsCenter = () => {
     }));
   }, [results]);
 
-  const barChartData = useMemo(() => {
-    if (!results || !results.candidates) return [];
+  const barChartData = useMemo(() => {if (!results || !results.candidates) return [];
     return results.candidates
       .sort((a, b) => (b.voteCount || 0) - (a.voteCount || 0))
       .map(c => ({
@@ -104,27 +99,27 @@ const ResultsCenter = () => {
       }));
   }, [results]);
 
-  // Timeline data for analysis
+
   const timelineData = useMemo(() => {
     if (!voteHistory || voteHistory.length === 0) return [];
-    
+
     return voteHistory.map(entry => {
       const data = {
         time: new Date(entry.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         total: entry.totalVotes,
       };
-      
-      // Add vote count for each candidate
+
+
       entry.candidates?.forEach(candidate => {
         const candidateName = results?.candidates?.find(c => c.candidateId === candidate.candidateId)?.name || `Candidate ${candidate.candidateId}`;
         data[candidateName] = candidate.voteCount;
       });
-      
+
       return data;
     });
   }, [voteHistory, results]);
 
-  // Mock region data for heatmap (in production, fetch from backend)
+
   const regionData = useMemo(() => {
     const regions = [
       { id: 'hanoi', name: 'Hà Nội' },
@@ -136,19 +131,19 @@ const ResultsCenter = () => {
       { id: 'nhatrang', name: 'Nha Trang' },
       { id: 'dalat', name: 'Đà Lạt' },
     ];
-    
-    // Distribute votes randomly across regions (mock data)
+
+
     const totalVotes = results?.totalVotes || 0;
     return regions.map(region => ({
       regionId: region.id,
-      votes: Math.floor(totalVotes * (0.1 + Math.random() * 0.15)), // 10-25% of total votes per region
+      votes: Math.floor(totalVotes * (0.1 + Math.random() * 0.15)),
     }));
   }, [results]);
 
   const handleElectionChange = (address) => {
     setSelectedElection(address);
     setSearchParams({ election: address });
-    setVoteHistory([]); // Reset vote history
+    setVoteHistory([]);
   };
 
   const handleVerify = async () => {
@@ -158,22 +153,22 @@ const ResultsCenter = () => {
     }
 
     try {
-      // Verify transaction on blockchain
-      // In production, this would call backend API or directly query blockchain
+
+
       const web3Service = await import('../../services/web3Service').then(m => m.default);
       const web3 = web3Service.getWeb3();
-      
+
       if (!web3) {
         toast.error('Không thể kết nối đến blockchain');
         return;
       }
 
       const receipt = await web3.eth.getTransactionReceipt(verificationHash);
-      
+
       if (receipt && receipt.status) {
         const block = await web3.eth.getBlock(receipt.blockNumber);
         const confirmations = await web3.eth.getBlockNumber() - receipt.blockNumber;
-        
+
         setVerificationResult({
           valid: true,
           transactionHash: verificationHash,
@@ -200,7 +195,7 @@ const ResultsCenter = () => {
     }
   };
 
-  // Export to PDF
+
   const handleExportPDF = useCallback(() => {
     if (!results || !electionInfo) return;
 
@@ -209,13 +204,13 @@ const ResultsCenter = () => {
     const margin = 20;
     let yPos = margin;
 
-    // Title
+
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
     doc.text('KẾT QUẢ BẦU CỬ', pageWidth / 2, yPos, { align: 'center' });
     yPos += 10;
 
-    // Election info
+
     doc.setFontSize(14);
     doc.setFont('helvetica', 'normal');
     doc.text(`Cuộc bầu cử: ${electionInfo.title || electionInfo.name || 'N/A'}`, margin, yPos);
@@ -225,7 +220,7 @@ const ResultsCenter = () => {
     doc.text(`Số ứng viên: ${results.candidates?.length || 0}`, margin, yPos);
     yPos += 15;
 
-    // Results table
+
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.text('Kết quả chi tiết:', margin, yPos);
@@ -242,8 +237,8 @@ const ResultsCenter = () => {
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    
-    // Table header
+
+
     doc.setFont('helvetica', 'bold');
     doc.text('Hạng', margin, yPos);
     doc.text('Ứng viên', margin + 20, yPos);
@@ -251,7 +246,7 @@ const ResultsCenter = () => {
     doc.text('Tỷ lệ', margin + 140, yPos);
     yPos += 8;
 
-    // Table rows
+
     doc.setFont('helvetica', 'normal');
     tableData.forEach((row) => {
       if (yPos > doc.internal.pageSize.getHeight() - 30) {
@@ -265,7 +260,7 @@ const ResultsCenter = () => {
       yPos += 7;
     });
 
-    // Footer
+
     doc.setFontSize(8);
     doc.setFont('helvetica', 'italic');
     doc.text(
@@ -279,13 +274,13 @@ const ResultsCenter = () => {
     toast.success('Đã tải về PDF!');
   }, [results, electionInfo]);
 
-  // Export to Excel
+
   const handleExportExcel = useCallback(() => {
     if (!results || !electionInfo) return;
 
     const workbook = XLSX.utils.book_new();
 
-    // Results sheet
+
     const resultsData = [
       ['KẾT QUẢ BẦU CỬ'],
       ['Cuộc bầu cử:', electionInfo.title || electionInfo.name || 'N/A'],
@@ -307,7 +302,7 @@ const ResultsCenter = () => {
     const resultsSheet = XLSX.utils.aoa_to_sheet(resultsData);
     XLSX.utils.book_append_sheet(workbook, resultsSheet, 'Kết quả');
 
-    // Timeline sheet (if available)
+
     if (timelineData.length > 0) {
       const timelineSheet = XLSX.utils.json_to_sheet(timelineData);
       XLSX.utils.book_append_sheet(workbook, timelineSheet, 'Timeline');
@@ -354,7 +349,6 @@ const ResultsCenter = () => {
 
   return (
     <div className="results-center">
-      {/* Header */}
       <div className="results-header">
         <div>
           <h1>Kết quả Bầu cử</h1>
@@ -393,7 +387,6 @@ const ResultsCenter = () => {
         </div>
       </div>
 
-      {/* Election Selector */}
       {allElections && allElections.length > 1 && (
         <Card className="election-selector">
           <label>Chọn cuộc bầu cử:</label>
@@ -404,8 +397,8 @@ const ResultsCenter = () => {
           >
             <option value="">-- Chọn cuộc bầu cử --</option>
             {allElections.map(election => (
-              <option 
-                key={election.electionAddress || election.address} 
+              <option
+                key={election.electionAddress || election.address}
                 value={election.electionAddress || election.address}
               >
                 {election.title || election.name || 'Cuộc bầu cử'}
@@ -415,7 +408,6 @@ const ResultsCenter = () => {
         </Card>
       )}
 
-      {/* Tabs */}
       <div className="results-tabs">
         <button
           className={`tab-button ${viewMode === 'overview' ? 'active' : ''}`}
@@ -443,10 +435,8 @@ const ResultsCenter = () => {
         </button>
       </div>
 
-      {/* Overview Tab */}
       {viewMode === 'overview' && (
         <>
-          {/* Stats Cards */}
           <div className="stats-grid">
             <Card className="stat-card">
               <div className="stat-label">Tổng số phiếu</div>
@@ -456,7 +446,7 @@ const ResultsCenter = () => {
             <Card className="stat-card">
               <div className="stat-label">Tỷ lệ bỏ phiếu</div>
               <div className="stat-value">
-                {electionInfo?.totalVoters 
+                {electionInfo?.totalVoters
                   ? `${((results.totalVotes || 0) / electionInfo.totalVoters * 100).toFixed(1)}%`
                   : 'N/A'
                 }
@@ -468,7 +458,6 @@ const ResultsCenter = () => {
             </Card>
           </div>
 
-          {/* Winner Section */}
           {winner && (
             <Card className="winner-card">
               <div className="winner-badge">👑</div>
@@ -491,7 +480,7 @@ const ResultsCenter = () => {
                     </div>
                   </div>
                   <div className="winner-progress">
-                    <div 
+                    <div
                       className="progress-bar-fill"
                       style={{ width: `${winner.percentage || 0}%` }}
                     />
@@ -501,7 +490,6 @@ const ResultsCenter = () => {
             </Card>
           )}
 
-          {/* Charts */}
           <div className="charts-grid">
             <Card className="chart-card">
               <h3>Phân bố phiếu bầu</h3>
@@ -515,7 +503,6 @@ const ResultsCenter = () => {
         </>
       )}
 
-      {/* Detailed Tab */}
       {viewMode === 'detailed' && (
         <Card className="detailed-results">
           <h2>Kết quả chi tiết</h2>
@@ -556,7 +543,7 @@ const ResultsCenter = () => {
                   </div>
                   <div className="table-col chart-col">
                     <div className="mini-bar-chart">
-                      <div 
+                      <div
                         className="mini-bar-fill"
                         style={{ width: `${candidate.percentage || 0}%` }}
                       />
@@ -568,10 +555,8 @@ const ResultsCenter = () => {
         </Card>
       )}
 
-      {/* Analysis Tab */}
       {viewMode === 'analysis' && (
         <div className="analysis-container">
-          {/* Analysis Sub-tabs */}
           <div className="analysis-tabs">
             <button
               className={`analysis-tab ${analysisTab === 'overview' ? 'active' : ''}`}
@@ -599,7 +584,6 @@ const ResultsCenter = () => {
             </button>
           </div>
 
-          {/* Overview Analysis */}
           {analysisTab === 'overview' && (
             <div className="analysis-content">
               <Card>
@@ -608,7 +592,7 @@ const ResultsCenter = () => {
                   <div className="analysis-stat">
                     <div className="analysis-stat-label">Tỷ lệ tham gia</div>
                     <div className="analysis-stat-value">
-                      {electionInfo?.totalVoters 
+                      {electionInfo?.totalVoters
                         ? `${((results.totalVotes || 0) / electionInfo.totalVoters * 100).toFixed(1)}%`
                         : 'N/A'
                       }
@@ -628,7 +612,6 @@ const ResultsCenter = () => {
             </div>
           )}
 
-          {/* Region Analysis */}
           {analysisTab === 'region' && (
             <Card className="analysis-content">
               <h3>Phân bố theo khu vực</h3>
@@ -645,13 +628,12 @@ const ResultsCenter = () => {
                   { id: 'dalat', name: 'Đà Lạt' },
                 ]}
                 onRegionClick={(region, data) => {
-                  toast.info(`${region.name}: ${data.votes} phiếu`);
+                  toast(`${region.name}: ${data.votes} phiếu`);
                 }}
               />
             </Card>
           )}
 
-          {/* Timeline Analysis */}
           {analysisTab === 'timeline' && (
             <Card className="analysis-content">
               <h3>Biểu đồ theo thời gian</h3>
@@ -689,7 +671,6 @@ const ResultsCenter = () => {
             </Card>
           )}
 
-          {/* Demographics Analysis */}
           {analysisTab === 'demographics' && (
             <Card className="analysis-content">
               <h3>Phân tích nhân khẩu học</h3>
@@ -703,7 +684,6 @@ const ResultsCenter = () => {
         </div>
       )}
 
-      {/* Verification Tab */}
       {viewMode === 'verification' && (
         <Card className="verification-card">
           <h2>Xác minh Giao dịch</h2>
@@ -754,8 +734,8 @@ const ResultsCenter = () => {
                     </span>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="small"
                   onClick={() => window.open(`https://sepolia.etherscan.io/tx/${verificationResult.transactionHash}`, '_blank')}
                 >

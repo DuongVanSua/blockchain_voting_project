@@ -1,6 +1,4 @@
-/**
- * Hook for KYC admin operations with backend API
- */
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../services/apiService';
 import { toast } from 'react-hot-toast';
@@ -8,7 +6,7 @@ import { toast } from 'react-hot-toast';
 export const useKYCAdmin = () => {
   const queryClient = useQueryClient();
 
-  // Get pending KYC applications
+
   const {
     data: pendingKYCData,
     isLoading: isLoadingPending,
@@ -22,11 +20,11 @@ export const useKYCAdmin = () => {
       }
       throw new Error(response.error || 'Failed to fetch pending KYC');
     },
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 30000,
     retry: 1,
   });
 
-  // Approve KYC mutation
+
   const approveKYCMutation = useMutation({
     mutationFn: async ({ kycId, adminNotes }) => {
       const response = await apiService.approveKYC(kycId, adminNotes);
@@ -45,7 +43,7 @@ export const useKYCAdmin = () => {
     },
   });
 
-  // Reject KYC mutation
+
   const rejectKYCMutation = useMutation({
     mutationFn: async ({ kycId, reason, adminNotes }) => {
       const response = await apiService.rejectKYC(kycId, reason, adminNotes);

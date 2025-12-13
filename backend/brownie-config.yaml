@@ -20,9 +20,9 @@ networks:
     host: http://127.0.0.1
     port: 8545
     chain_id: 1337
-    gas_limit: 6721975
+    gas_limit: 20000000
     gas_price: 20000000000
-    reverting_tx_gas_limit: 6721975
+    reverting_tx_gas_limit: 20000000
     
   local:
     name: Local Node

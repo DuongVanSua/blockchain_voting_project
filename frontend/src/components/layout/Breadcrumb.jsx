@@ -12,8 +12,8 @@ const Breadcrumb = ({ items = [], className = '' }) => {
           const isLast = index === items.length - 1;
 
           return (
-            <li 
-              key={index} 
+            <li
+              key={index}
               className={`breadcrumb-item ${isLast ? 'active' : ''}`}
               aria-current={isLast ? 'page' : undefined}
             >

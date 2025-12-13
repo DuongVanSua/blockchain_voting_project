@@ -22,8 +22,9 @@ pymysql==1.1.0
 # Authentication & Security
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
-pydantic==2.5.0
-pydantic-settings==2.1.0
+pydantic>=2.5.0
+pydantic-core>=2.5.0
+pydantic-settings>=2.1.0
 email-validator==2.1.0
 
 # Testing
@@ -39,7 +40,8 @@ python-dotenv==1.1.1
 
 # Cryptography
 cryptography==42.0.5
-pycryptodome==3.20.0
+pycryptodome>=3.20.0
+ckzg>=0.1.0
 
 # Utilities
 requests==2.31.0

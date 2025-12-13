@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useSystemMetrics } from '../../hooks/useSystemMetrics';
 import { useActivityFeed } from '../../hooks/useActivityFeed';
 import { useDashboardStatistics } from '../../hooks/useDashboardStatistics';
@@ -9,18 +10,18 @@ import LineChart from '../../components/charts/LineChart';
 import BarChart from '../../components/charts/BarChart';
 import Skeleton from '../../components/common/Skeleton';
 import Button from '../../components/common/Button';
+import EmptyState from '../../components/common/EmptyState';
 import { toast } from 'react-hot-toast';
 import './AdminDashboard.css';
 
 const AdminDashboard = () => {
-  // Load statistics from backend API
   const { statistics, isLoading: isLoadingStats, refetch: refetchStats } = useDashboardStatistics(true, 30000);
   const { metrics, isLoading: isLoadingMetrics, refetch: refetchMetrics } = useSystemMetrics(true, 10000);
   const { activities, isLoading: isLoadingActivities, refetch: refetchActivities } = useActivityFeed(true, 5000);
   const [alerts, setAlerts] = useState([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
 
-  // Use statistics from API
+
   const stats = useMemo(() => {
     return {
       totalUsers: statistics.total_users || 0,
@@ -37,15 +38,15 @@ const AdminDashboard = () => {
     };
   }, [statistics]);
 
-  // Generate alerts based on system status
+
   useEffect(() => {
-    // Only run if metrics and stats are available
+
     if (!metrics || !stats) return;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
 
     const newAlerts = [];
 
-    // Network status alert
+
     if (metrics.networkStatus === 'disconnected') {
       newAlerts.push({
         id: 'network-disconnected',
@@ -56,18 +57,21 @@ const AdminDashboard = () => {
       });
     }
 
-    // IPFS status alert
-    if (!metrics.ipfsConnected) {
-      newAlerts.push({
-        id: 'ipfs-disconnected',
-        type: 'warning',
-        title: 'IPFS Node không kết nối',
-        message: 'IPFS node đang sử dụng gateway công cộng. Hiệu suất có thể bị ảnh hưởng.',
-        timestamp: new Date().toISOString(),
-      });
+
+    if (metrics.ipfsStatus === 'disconnected' && metrics.ipfsConnected === false) {
+      const ipfsError = metrics.ipfsError || '';
+      if (ipfsError && !ipfsError.includes('gateway')) {
+        newAlerts.push({
+          id: 'ipfs-disconnected',
+          type: 'warning',
+          title: 'IPFS không khả dụng',
+          message: 'IPFS đang gặp sự cố. Một số tính năng có thể không hoạt động. Vui lòng kiểm tra kết nối IPFS.',
+          timestamp: new Date().toISOString(),
+        });
+      }
     }
 
-    // High gas price alert
+
     if (metrics.gasPrice && parseFloat(metrics.gasPrice) > 100) {
       newAlerts.push({
         id: 'high-gas-price',
@@ -78,7 +82,7 @@ const AdminDashboard = () => {
       });
     }
 
-    // Pending KYC alert
+
     if (stats.pendingUsers > 10) {
       newAlerts.push({
         id: 'pending-kyc',
@@ -90,12 +94,13 @@ const AdminDashboard = () => {
     }
 
     setAlerts(newAlerts);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [metrics?.networkStatus, metrics?.ipfsConnected, metrics?.gasPrice, stats?.pendingUsers]);
 
-  // Prepare chart data
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metrics?.networkStatus, metrics?.ipfsConnected, metrics?.ipfsStatus, metrics?.ipfsError, metrics?.gasPrice, stats?.pendingUsers]);
+
+
   const userRegistrationData = useMemo(() => {
-    // Simulate registration data over time
+
     const last7Days = Array.from({ length: 7 }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() - (6 - i));
@@ -115,7 +120,7 @@ const AdminDashboard = () => {
     ];
   }, [stats]);
 
-  // System health status
+
   const systemHealth = useMemo(() => {
     const issues = [];
     if (metrics.networkStatus === 'disconnected') issues.push('network');
@@ -181,7 +186,6 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Alerts */}
       {alerts.length > 0 && (
         <div className="alerts-section">
           {alerts.map(alert => (
@@ -197,7 +201,6 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* System Health Status */}
       <Card className={`system-health-card ${systemHealth.status}`}>
         <div className="health-header">
           <div>
@@ -208,7 +211,7 @@ const AdminDashboard = () => {
               {systemHealth.status === 'critical' && 'Hệ thống gặp vấn đề nghiêm trọng'}
             </p>
           </div>
-          <Badge 
+          <Badge
             variant={
               systemHealth.status === 'healthy' ? 'success' :
               systemHealth.status === 'warning' ? 'warning' : 'error'
@@ -220,7 +223,6 @@ const AdminDashboard = () => {
         </div>
       </Card>
 
-      {/* Stats Cards */}
       <div className="stats-grid">
         <Card className="stat-card stat-primary">
           <div className="stat-icon"></div>
@@ -258,7 +260,7 @@ const AdminDashboard = () => {
               {isLoadingStats ? (
                 <Skeleton width="100px" height="20px" />
               ) : (
-                stats.totalUsers > 0 
+                stats.totalUsers > 0
                   ? `${Math.round((stats.approvedUsers / stats.totalUsers) * 100)}% tổng số`
                   : '0%'
               )}
@@ -311,7 +313,6 @@ const AdminDashboard = () => {
         </Card>
       </div>
 
-      {/* Active Elections List */}
       {stats.activeElections > 0 && (
         <Card className="active-elections-card">
           <div className="card-header">
@@ -329,11 +330,15 @@ const AdminDashboard = () => {
                 const timeRemaining = endTime - now;
                 const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
                 const minutesRemaining = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
-                
+
                 return (
                   <div key={election.id} className="active-election-item">
                     <div className="election-info">
-                      <h4>{election.title}</h4>
+                      <h4>
+                        <Link to={`/admin/elections?electionId=${election.contract_address || election.address || election.id}`} className="election-link">
+                          {election.title}
+                        </Link>
+                      </h4>
                       <div className="election-meta">
                         <span>Bắt đầu: {startTime.toLocaleString('vi-VN')}</span>
                         <span>Kết thúc: {endTime.toLocaleString('vi-VN')}</span>
@@ -346,6 +351,11 @@ const AdminDashboard = () => {
                           Còn lại: {hoursRemaining > 0 ? `${hoursRemaining}h ` : ''}{minutesRemaining}m
                         </div>
                       )}
+                      <Link to={`/admin/elections?electionId=${election.contract_address || election.address || election.id}`}>
+                        <Button variant="outline" size="small" style={{ marginTop: '8px' }}>
+                          Xem chi tiết
+                        </Button>
+                      </Link>
                     </div>
                   </div>
                 );
@@ -355,7 +365,6 @@ const AdminDashboard = () => {
         </Card>
       )}
 
-      {/* System Metrics */}
       <Card className="system-metrics-card">
         <div className="metrics-header">
           <h3>Chỉ số Hệ thống</h3>
@@ -411,7 +420,7 @@ const AdminDashboard = () => {
           <div className="metric-item">
             <div className="metric-label">Last Update</div>
             <div className="metric-value">
-              {metrics.lastUpdate 
+              {metrics.lastUpdate
                 ? new Date(metrics.lastUpdate).toLocaleTimeString('vi-VN')
                 : 'N/A'
               }
@@ -421,30 +430,28 @@ const AdminDashboard = () => {
         </div>
       </Card>
 
-      {/* Charts Section */}
       <div className="charts-section">
         <div className="charts-grid">
           <Card className="chart-card">
             <h3>Đăng ký người dùng (7 ngày qua)</h3>
-            <LineChart 
-              data={userRegistrationData} 
-              dataKey="users" 
+            <LineChart
+              data={userRegistrationData}
+              dataKey="users"
               xKey="date"
             />
           </Card>
 
           <Card className="chart-card">
             <h3>Trạng thái KYC</h3>
-            <BarChart 
-              data={kycStatusData} 
-              dataKey="value" 
+            <BarChart
+              data={kycStatusData}
+              dataKey="value"
               xKey="name"
             />
           </Card>
         </div>
       </div>
 
-      {/* Activity Feed */}
       <div className="activity-section">
         <Card className="activity-card">
           <div className="activity-header">
@@ -466,9 +473,11 @@ const AdminDashboard = () => {
                 </div>
               ))
             ) : (
-              <div className="activity-empty">
-                <p>Chưa có hoạt động nào</p>
-              </div>
+              <EmptyState
+                icon="📋"
+                title="Chưa có hoạt động"
+                description="Hệ thống chưa ghi nhận hoạt động nào. Các hoạt động sẽ xuất hiện ở đây khi có người dùng đăng ký, đăng nhập, hoặc thực hiện các thao tác khác."
+              />
             )}
           </div>
         </Card>
@@ -518,7 +527,6 @@ const AdminDashboard = () => {
         </Card>
       </div>
 
-      {/* System Status */}
       <Card className="system-status-card">
         <h3>Trạng thái Hệ thống Chi tiết</h3>
         <div className="status-grid">

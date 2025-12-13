@@ -45,22 +45,9 @@
 
 .login-options {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-top: 8px;
-}
-
-.forgot-password-link {
-  color: var(--primary);
-  font-size: 14px;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s;
-}
-
-.forgot-password-link:hover {
-  color: var(--primary-dark);
-  text-decoration: underline;
 }
 
 .login-button {

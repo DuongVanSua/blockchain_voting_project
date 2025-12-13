@@ -1,50 +1,97 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { contractService } from '../services/contractService';
+import { ipfsService } from '../services/ipfsService';
+import apiService from '../services/apiService';
 
 export const useElectionManagement = () => {
   const queryClient = useQueryClient();
 
-  // Get all elections
+
   const { data: allElections = [], isLoading: isLoadingElections } = useQuery({
     queryKey: ['elections'],
     queryFn: async () => {
       try {
-        // Ensure contracts are initialized
         const initResult = await contractService.init();
         if (!initResult.success) {
           console.warn('Contract initialization failed:', initResult.error);
           return [];
         }
-        
+
         const result = await contractService.getAllElections();
-        if (result.success) {
-          return result.elections || [];
+        if (result.success && result.elections) {
+          const now = Math.floor(Date.now() / 1000);
+          
+          const electionsWithMetadata = await Promise.all(
+            result.elections.map(async (election) => {
+              const startTime = parseInt(election.startTime) || 0;
+              const endTime = parseInt(election.endTime) || 0;
+              let status = 'UPCOMING';
+              if (now >= startTime && now <= endTime) {
+                status = 'LIVE';
+              } else if (now > endTime) {
+                status = 'CLOSED';
+              }
+              
+              const contractAddress = election.address || election.electionAddress || election.contractAddress;
+              
+              let ipfsMetadata = null;
+              let ipfsHash = null;
+              
+              try {
+                const dbElection = await apiService.getElectionByContract(contractAddress);
+                if (dbElection?.ipfs_hash) {
+                  ipfsHash = dbElection.ipfs_hash;
+                  const metadataResult = await ipfsService.getJSON(ipfsHash);
+                  if (metadataResult.success && metadataResult.data) {
+                    ipfsMetadata = metadataResult.data;
+                  }
+                }
+              } catch (error) {
+                if (import.meta.env.DEV) {
+                  console.warn(`Failed to fetch IPFS metadata for ${contractAddress}:`, error);
+                }
+              }
+              
+              return {
+                id: election.electionId || election.id || contractAddress,
+                title: ipfsMetadata?.title || election.title,
+                description: ipfsMetadata?.description || election.description,
+                electionType: ipfsMetadata?.electionType || election.electionType || election.election_type,
+                startTime: startTime,
+                endTime: endTime,
+                status: status,
+                electionAddress: contractAddress,
+                address: contractAddress,
+                contractAddress: contractAddress,
+                createdBy: election.createdBy || election.created_by,
+                createdAt: election.createdAt || election.created_at || startTime,
+                candidates: election.candidates || [],
+                ipfsHash: ipfsHash,
+                ipfsMetadata: ipfsMetadata,
+                bannerHash: ipfsMetadata?.bannerHash || null,
+              };
+            })
+          );
+          
+          return electionsWithMetadata;
         }
-        // Don't show toast for "Wallet not connected" during auto-refetch
-        // Only log to console
+
         if (result.error && !result.error.includes('Wallet not connected')) {
-          console.warn('Failed to fetch elections:', result.error);
+          console.warn('Failed to fetch elections from blockchain:', result.error);
         }
         return [];
       } catch (error) {
-        // Don't show toast for wallet errors during auto-refetch
-        if (!error.message?.includes('Wallet not connected')) {
-          console.error('Error fetching elections:', error);
-        }
+        console.error('Error fetching elections from blockchain:', error);
         return [];
       }
     },
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 30000,
     retry: 1,
     retryDelay: 1000,
-    enabled: true, // Always enabled
-    // Don't show error toasts for query errors
-    onError: () => {
-      // Silently handle errors - don't show toast
-    },
+    enabled: true,
   });
 
-  // Create election mutation
+
   const createElectionMutation = useMutation({
     mutationFn: async (electionData) => {
       const result = await contractService.createElection(
@@ -62,12 +109,12 @@ export const useElectionManagement = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['elections'] });
-      // Don't show toast here - component will handle it via onSuccess callback
+
     },
-    // Don't show error toast here - component will handle it via onError callback
+
   });
 
-  // Get election info
+
   const getElectionInfo = async (electionAddress) => {
     const result = await contractService.getElectionInfo(electionAddress);
     if (result.success) {
@@ -76,7 +123,7 @@ export const useElectionManagement = () => {
     throw new Error(result.error || 'Failed to get election info');
   };
 
-  // Get candidates
+
   const getCandidates = async (electionAddress) => {
     const result = await contractService.getCandidates(electionAddress);
     if (result.success) {

@@ -13,7 +13,7 @@ class KYCStatus(str, enum.Enum):
 
 class KYCSubmission(Base):
     __tablename__ = "kyc_submissions"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     national_id = Column(String, nullable=False)
@@ -33,6 +33,6 @@ class KYCSubmission(Base):
     submitted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    
+
     user = relationship("User", back_populates="kyc_submissions", foreign_keys=[user_id])
     reviewer = relationship("User", foreign_keys=[reviewed_by])

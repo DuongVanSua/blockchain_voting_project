@@ -11,11 +11,11 @@ const ProtectedRoute = ({ children, requiredRole = null }) => {
 
   if (requiredRole) {
     const userRole = user?.role;
-    
-    const hasAccess = 
+
+    const hasAccess =
       userRole === requiredRole ||
       (requiredRole === 'ADMIN' && ['ADMIN', 'SUPER_ADMIN'].includes(userRole));
-    
+
     if (!hasAccess) {
       if (['ADMIN', 'SUPER_ADMIN'].includes(userRole)) {
         return <Navigate to="/admin/dashboard" replace />;

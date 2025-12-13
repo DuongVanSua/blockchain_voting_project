@@ -6,7 +6,7 @@ from api.database import Base
 
 class ActivityLog(Base):
     __tablename__ = "activity_logs"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     action = Column(String, nullable=False, index=True)
@@ -14,5 +14,5 @@ class ActivityLog(Base):
     ip_address = Column(String, nullable=True)
     user_agent = Column(String, nullable=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
-    
+
     user = relationship("User", back_populates="activity_logs")

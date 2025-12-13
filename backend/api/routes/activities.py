@@ -23,16 +23,13 @@ def list_activities(
     db: Session = Depends(get_db),
     current_user: dict = Depends(get_current_user)
 ):
-    """Get recent activities"""
     skip = (page - 1) * limit
-    
+
     activities = get_activities(db=db, limit=limit, skip=skip, user_id=user_id)
     total = get_activity_count(db=db, user_id=user_id)
-    
-    # Format activities for frontend
+
     formatted_activities = []
     for activity in activities:
-        # Map action to Vietnamese message
         action_messages = {
             'USER_REGISTERED': 'Người dùng mới đã đăng ký',
             'USER_LOGIN': 'Người dùng đã đăng nhập',
@@ -46,17 +43,15 @@ def list_activities(
             'VOTE_VERIFIED': 'Giao dịch đã được xác minh',
             'WALLET_CONNECTED': 'Ví đã được kết nối',
         }
-        
+
         message = action_messages.get(activity.action, activity.action)
-        
-        # Get user name if available
+
         user_name = None
         if activity.user:
             user_name = activity.user.name
-        
-        # Format timestamp
+
         timestamp = activity.timestamp.strftime('%H:%M:%S %d/%m/%Y') if activity.timestamp else None
-        
+
         formatted_activities.append({
             'id': activity.id,
             'message': message,
@@ -65,7 +60,7 @@ def list_activities(
             'user_name': user_name,
             'details': activity.details or {}
         })
-    
+
     return {
         'success': True,
         'activities': formatted_activities,
@@ -81,7 +76,6 @@ def delete_activity(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Delete a specific activity (Admin only)"""
     success = delete_activity_log(db, activity_id)
     if not success:
         raise HTTPException(
@@ -97,7 +91,6 @@ def clear_activities(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Delete all activities, optionally filtered by action (Admin only)"""
     count = delete_all_activities(db, action)
     return {
         "success": True,

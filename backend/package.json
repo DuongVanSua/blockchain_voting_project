@@ -1,0 +1,9 @@
+{
+  "name": "blockchain-voting-system-backend",
+  "version": "1.0.0",
+  "description": "Backend for blockchain voting system",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.19.0"
+  }
+}

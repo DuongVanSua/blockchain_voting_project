@@ -16,7 +16,7 @@ const getDefaultUser = () => ({
   wallet: defaultWallet,
 });
 
-// Load users from localStorage
+
 const loadUsers = () => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -28,7 +28,7 @@ const loadUsers = () => {
   } catch (err) {
     console.error('Error loading users:', err);
   }
-  // Return initial test accounts
+
   return [
     {
       id: '0',
@@ -77,7 +77,7 @@ const loadUsers = () => {
   ];
 };
 
-// Save users to localStorage
+
 const saveUsers = (users) => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -100,14 +100,14 @@ export const useAppStore = create(
       },
       selectedElectionId: null,
       realtimeFeed: [],
-      voteHistory: [], // Array of vote records
+      voteHistory: [],
       contractAddresses: {
         VotingToken: null,
         VoterRegistry: null,
         ElectionFactory: null,
       },
 
-      // User management
+
       setSelectedElection: (id) => set({ selectedElectionId: id }),
       pushRealtimeFeed: (message) =>
         set((state) => ({
@@ -134,10 +134,16 @@ export const useAppStore = create(
       setContractAddresses: (addresses) =>
         set({ contractAddresses: addresses }),
 
-      // Sync user from auth store
+
       syncUserFromAuth: (authUser) =>
         set((state) => {
           const globalUser = state.users.find((u) => u.email === authUser?.email);
+          const defaultWallet = {
+            address: null,
+            balance: '0',
+            network: 'localhost',
+            status: 'disconnected',
+          };
           return {
             user: {
               ...state.user,
@@ -147,15 +153,17 @@ export const useAppStore = create(
               email: authUser?.email,
               phone: authUser?.phone || state.user.phone,
               role: authUser?.role,
-              wallet: globalUser?.wallet || authUser?.wallet || state.user.wallet,
+              wallet: authUser?.wallet_address 
+                ? { ...defaultWallet, address: authUser.wallet_address, status: 'connected' }
+                : (globalUser?.wallet || defaultWallet),
             },
           };
         }),
 
-      // Reset user to default
+
       resetUser: () => set({ user: getDefaultUser() }),
 
-      // User management functions
+
       addUser: (userData) => {
         const newUser = {
           id: Date.now().toString(),
@@ -250,7 +258,7 @@ export const useAppStore = create(
         });
       },
 
-      // Vote history management
+
       addVoteHistory: (voteRecord) => {
         set((state) => ({
           voteHistory: [voteRecord, ...state.voteHistory],
@@ -268,12 +276,12 @@ export const useAppStore = create(
     }),
     {
       name: 'app-storage',
-      // Handle errors in persist middleware
+
       onRehydrateStorage: () => (state, error) => {
         if (error) {
           console.error('Error rehydrating app store:', error);
         }
-        // Store rehydrated successfully - no need to log
+
       },
     }
   )

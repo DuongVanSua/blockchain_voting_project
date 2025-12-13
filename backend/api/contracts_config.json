@@ -1,8 +1,8 @@
 {
   "contracts": {
-    "VotingToken": "0x161Bff9Cdb34fBc7201d0E52Bff2e5257B411839",
-    "VoterRegistry": "0xe01F7d1a53FA3996e4cE3D1D851D96FF485b835c",
-    "ElectionFactory": "0x504E89ac21e69d107cae466133889aDFC06fEB97"
+    "VotingToken": "0x40f14A6Bf25A9A9Eb524EB27E6CD7eCbbce21B3a",
+    "VoterRegistry": "0x49931571a29b2abD9341ED0645482B2EaEcbd390",
+    "ElectionFactory": "0x49a272d7B3777954DEF877671CE35f8462C2ab99"
   },
   "network": {
     "name": "localhost",

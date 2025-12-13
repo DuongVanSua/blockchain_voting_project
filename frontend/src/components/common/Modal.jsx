@@ -2,16 +2,16 @@ import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import './Modal.css';
 
-const Modal = ({ 
-  isOpen, 
-  onClose, 
-  title, 
-  children, 
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  children,
   size = 'medium',
   className = ''
 }) => {
-  
-  // Effect: Khóa cuộn trang (Scroll Lock) & Lắng nghe phím ESC
+
+
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.key === 'Escape') onClose();
@@ -34,17 +34,17 @@ const Modal = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div 
+      <div
         className={`modal-content modal-${size} ${className}`}
-        onClick={(e) => e.stopPropagation()} // Ngăn click vào nội dung làm đóng modal
+        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
       >
-        {/* Header */}
+        {}
         <div className="modal-header">
           {title && <h3 className="modal-title">{title}</h3>}
-          <button 
-            className="modal-close-btn" 
+          <button
+            className="modal-close-btn"
             onClick={onClose}
             aria-label="Close modal"
           >
@@ -55,7 +55,7 @@ const Modal = ({
           </button>
         </div>
 
-        {/* Body */}
+        {}
         <div className="modal-body">
           {children}
         </div>

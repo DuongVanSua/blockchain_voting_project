@@ -8,39 +8,44 @@ class IPFSService {
     this.isConnected = false;
   }
 
-  /**
-   * Initialize IPFS client
-   */
   async init() {
     try {
-      // Try to connect to local IPFS node first
       try {
         this.client = create({
           url: IPFS_CONFIG.local.apiUrl,
         });
         
-        // Test connection
-        const version = await this.client.version();
-        this.isConnected = true;
-        this.gatewayUrl = IPFS_CONFIG.local.gatewayUrl;
-        // Connection successful - no need to log in production
-        return { success: true, type: 'local', version: version.version };
+        try {
+          const version = await this.client.version();
+          this.isConnected = true;
+          this.gatewayUrl = IPFS_CONFIG.local.gatewayUrl;
+          return { success: true, type: 'local', version: version.version || 'unknown' };
+        } catch (versionError) {
+          if (import.meta.env.DEV) {
+            console.warn('IPFS version check failed (may be version mismatch), but connection works:', versionError);
+          }
+          this.isConnected = true;
+          this.gatewayUrl = IPFS_CONFIG.local.gatewayUrl;
+          return { success: true, type: 'local', version: 'unknown (version mismatch)' };
+        }
       } catch (localError) {
-        console.warn('Local IPFS node not available, using public gateway');
-        // Fallback to public gateway
+        this.client = null;
         this.isConnected = false;
         this.gatewayUrl = IPFS_CONFIG.public.gatewayUrl;
-        return { success: true, type: 'public' };
+        return { 
+          success: false, 
+          type: 'public', 
+          error: 'IPFS local node không khả dụng. Vui lòng đảm bảo IPFS đang chạy tại http://localhost:5001',
+          localError: localError.message 
+        };
       }
     } catch (error) {
-      console.error('IPFS initialization error:', error);
+      this.client = null;
+      this.isConnected = false;
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Upload file to IPFS
-   */
   async uploadFile(file) {
     try {
       if (!this.client) {
@@ -51,21 +56,29 @@ class IPFSService {
         pin: true,
       });
 
+      const hash = result.cid.toString();
+      const url = `${this.gatewayUrl}/${hash}`;
+      
+      if (import.meta.env.DEV) {
+        // eslint-disable-next-line no-console
+        console.log('📤 IPFS File Upload Success:');
+        // eslint-disable-next-line no-console
+        console.log(`   Hash (CID): ${hash}`);
+        // eslint-disable-next-line no-console
+        console.log(`   Gateway URL: ${url}`);
+      }
+
       return {
         success: true,
-        hash: result.cid.toString(),
+        hash,
         path: result.path,
-        url: `${this.gatewayUrl}/${result.cid.toString()}`,
+        url,
       };
     } catch (error) {
-      console.error('IPFS upload error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Upload JSON data to IPFS
-   */
   async uploadJSON(data) {
     try {
       if (!this.client) {
@@ -80,21 +93,29 @@ class IPFSService {
         pin: true,
       });
 
+      const hash = result.cid.toString();
+      const url = `${this.gatewayUrl}/${hash}`;
+      
+      if (import.meta.env.DEV) {
+        // eslint-disable-next-line no-console
+        console.log('📤 IPFS JSON Upload Success:');
+        // eslint-disable-next-line no-console
+        console.log(`   Hash (CID): ${hash}`);
+        // eslint-disable-next-line no-console
+        console.log(`   Gateway URL: ${url}`);
+      }
+
       return {
         success: true,
-        hash: result.cid.toString(),
+        hash,
         path: result.path,
-        url: `${this.gatewayUrl}/${result.cid.toString()}`,
+        url,
       };
     } catch (error) {
-      console.error('IPFS JSON upload error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Upload multiple files
-   */
   async uploadFiles(files) {
     try {
       if (!this.client) {
@@ -111,14 +132,10 @@ class IPFSService {
 
       return { success: true, results };
     } catch (error) {
-      console.error('IPFS multiple upload error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Get file from IPFS
-   */
   async getFile(hash) {
     try {
       const url = `${this.gatewayUrl}/${hash}`;
@@ -135,14 +152,10 @@ class IPFSService {
         url,
       };
     } catch (error) {
-      console.error('IPFS get file error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Get JSON data from IPFS
-   */
   async getJSON(hash) {
     try {
       const url = `${this.gatewayUrl}/${hash}`;
@@ -159,14 +172,10 @@ class IPFSService {
         url,
       };
     } catch (error) {
-      console.error('IPFS get JSON error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Pin a hash
-   */
   async pinHash(hash) {
     try {
       if (!this.client) {
@@ -176,14 +185,10 @@ class IPFSService {
       await this.client.pin.add(hash);
       return { success: true };
     } catch (error) {
-      console.error('IPFS pin error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Unpin a hash
-   */
   async unpinHash(hash) {
     try {
       if (!this.client) {
@@ -193,22 +198,15 @@ class IPFSService {
       await this.client.pin.rm(hash);
       return { success: true };
     } catch (error) {
-      console.error('IPFS unpin error:', error);
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Get IPFS URL from hash
-   */
   getIPFSUrl(hash) {
     if (!hash) return null;
     return `${this.gatewayUrl}/${hash}`;
   }
 
-  /**
-   * Get status
-   */
   async getStatus() {
     try {
       if (!this.client) {
@@ -216,16 +214,27 @@ class IPFSService {
           connected: false,
           type: 'public',
           gatewayUrl: this.gatewayUrl,
+          error: 'IPFS client not initialized',
         };
       }
 
-      const version = await this.client.version();
-      return {
-        connected: true,
-        type: 'local',
-        version: version.version,
-        gatewayUrl: this.gatewayUrl,
-      };
+      try {
+        const version = await this.client.version();
+        return {
+          connected: true,
+          type: 'local',
+          version: version.version || 'unknown',
+          gatewayUrl: this.gatewayUrl,
+        };
+      } catch (versionError) {
+        return {
+          connected: true,
+          type: 'local',
+          version: 'unknown (version mismatch)',
+          gatewayUrl: this.gatewayUrl,
+          warning: versionError.message,
+        };
+      }
     } catch (error) {
       return {
         connected: false,
@@ -235,9 +244,47 @@ class IPFSService {
       };
     }
   }
+
+  async testConnection() {
+    try {
+      if (!this.client) {
+        return {
+          success: false,
+          error: 'IPFS client not initialized. Please call init() first.',
+        };
+      }
+
+      const testData = { test: true, timestamp: Date.now() };
+      const jsonString = JSON.stringify(testData);
+      const encoder = new window.TextEncoder();
+      const jsonBuffer = encoder.encode(jsonString);
+
+      const result = await this.client.add(jsonBuffer, { pin: true });
+      const hash = result.cid.toString();
+
+      const retrieved = await this.getJSON(hash);
+      
+      if (retrieved && retrieved.test === testData.test) {
+        return {
+          success: true,
+          message: 'IPFS connection test successful',
+          hash,
+          gatewayUrl: `${this.gatewayUrl}/${hash}`,
+        };
+      } else {
+        return {
+          success: false,
+          error: 'IPFS test failed: Data mismatch',
+        };
+      }
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message || 'IPFS connection test failed',
+      };
+    }
+  }
 }
 
-// Export singleton instance
 export const ipfsService = new IPFSService();
 export default ipfsService;
-

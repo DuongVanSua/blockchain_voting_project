@@ -16,7 +16,6 @@ def get_statistics(
     db: Session = Depends(get_db),
     current_user: dict = Depends(require_admin)
 ):
-    """Get dashboard statistics (ADMIN only)"""
     try:
         stats = get_dashboard_statistics(db)
         return DashboardStatistics(**stats)

@@ -40,13 +40,12 @@ def get_users(
     is_blocked: Optional[bool] = None
 ) -> List[User]:
     query = db.query(User)
-    
+
     if role:
         query = query.filter(User.role == role)
     if kyc_status:
         query = query.filter(User.kyc_status == kyc_status)
     if search:
-        # Use LIKE for MySQL compatibility (ilike is PostgreSQL only)
         search_filter = or_(
             User.name.like(f"%{search}%"),
             User.email.like(f"%{search}%")
@@ -56,7 +55,7 @@ def get_users(
         query = query.filter(User.is_active == is_active)
     if is_blocked is not None:
         query = query.filter(User.is_blocked == is_blocked)
-    
+
     return query.offset(skip).limit(limit).all()
 
 
@@ -64,7 +63,7 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> Optional[Us
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         return None
-    
+
     if user_data.name is not None:
         user.name = user_data.name
     if user_data.phone is not None:
@@ -75,7 +74,7 @@ def update_user(db: Session, user_id: int, user_data: UserUpdate) -> Optional[Us
         user.is_active = user_data.is_active
     if user_data.is_blocked is not None:
         user.is_blocked = user_data.is_blocked
-    
+
     db.commit()
     db.refresh(user)
     return user

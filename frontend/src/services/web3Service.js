@@ -10,35 +10,33 @@ class Web3Service {
     this.isConnected = false;
   }
 
-  /**
-   * Initialize Web3 with injected provider (MetaMask) or RPC
-   */
+
   async init() {
     try {
-      // Try to use injected provider (MetaMask)
+
       if (window.ethereum) {
         this.provider = window.ethereum;
         this.web3 = new Web3(window.ethereum);
-        
-        // Request account access
+
+
         const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
         if (accounts.length > 0) {
           this.account = accounts[0];
           this.isConnected = true;
         }
 
-        // Listen for account changes
+
         window.ethereum.on('accountsChanged', (accounts) => {
           this.account = accounts.length > 0 ? accounts[0] : null;
           this.isConnected = accounts.length > 0;
         });
 
-        // Listen for network changes
+
         window.ethereum.on('chainChanged', (_chainId) => {
           window.location.reload();
         });
       } else {
-        // Fallback to RPC provider
+
         const networkConfig = getNetworkConfig();
         this.provider = new Web3.providers.HttpProvider(networkConfig.rpcUrl);
         this.web3 = new Web3(this.provider);
@@ -52,9 +50,7 @@ class Web3Service {
     }
   }
 
-  /**
-   * Connect to MetaMask wallet
-   */
+
   async connectWallet() {
     try {
       if (!window.ethereum) {
@@ -70,10 +66,10 @@ class Web3Service {
       this.isConnected = true;
       this.web3 = new Web3(window.ethereum);
 
-      // Check if we're on the correct network
+
       const chainId = await this.web3.eth.getChainId();
       const networkConfig = getNetworkConfig();
-      
+
       if (chainId !== BigInt(networkConfig.chainId)) {
         await this.switchNetwork(networkConfig.chainId);
       }
@@ -85,9 +81,7 @@ class Web3Service {
     }
   }
 
-  /**
-   * Switch to the correct network
-   */
+
   async switchNetwork(chainId) {
     try {
       if (!window.ethereum) {
@@ -95,14 +89,14 @@ class Web3Service {
       }
 
       const networkConfig = getNetworkConfig();
-      
+
       try {
         await window.ethereum.request({
           method: 'wallet_switchEthereumChain',
           params: [{ chainId: `0x${chainId.toString(16)}` }],
         });
       } catch (switchError) {
-        // If the network doesn't exist, add it
+
         if (switchError.code === 4902) {
           await window.ethereum.request({
             method: 'wallet_addEthereumChain',
@@ -131,33 +125,62 @@ class Web3Service {
     }
   }
 
-  /**
-   * Disconnect wallet
-   */
+
   disconnect() {
     this.account = null;
     this.isConnected = false;
-    // Note: MetaMask doesn't have a disconnect method
-    // The user needs to disconnect manually from MetaMask
+
+
   }
 
-  /**
-   * Connect using private key (for system wallet)
-   */
+
   async connectWithPrivateKey(privateKey) {
     try {
-      const { Account } = await import('web3-eth-accounts');
-      const account = Account.fromPrivateKey(privateKey);
+      if (!privateKey || typeof privateKey !== 'string') {
+        throw new Error('Private key must be a non-empty string');
+      }
+
+      let normalizedKey = privateKey.trim();
       
-      // Initialize Web3 with RPC provider
+      if (!normalizedKey.startsWith('0x')) {
+        normalizedKey = '0x' + normalizedKey;
+      }
+
+      if (normalizedKey.length !== 66) {
+        throw new Error('Invalid private key length. Expected 64 hex characters (with 0x prefix: 66 characters)');
+      }
+
       const networkConfig = getNetworkConfig();
       this.provider = new Web3.providers.HttpProvider(networkConfig.rpcUrl);
       this.web3 = new Web3(this.provider);
+
+      const account = this.web3.eth.accounts.privateKeyToAccount(normalizedKey);
       
       this.account = account.address;
       this.isConnected = true;
-      this.privateKey = privateKey; // Store for signing transactions
-      
+      this.privateKey = normalizedKey;
+
+      this.web3.eth.accounts.wallet.clear();
+      this.web3.eth.accounts.wallet.add(account);
+
+      try {
+        const balance = await this.web3.eth.getBalance(account.address);
+        const balanceInEth = this.web3.utils.fromWei(balance, 'ether');
+        
+        if (import.meta.env.DEV) {
+          // eslint-disable-next-line no-console
+          console.log('Account added to wallet:', account.address);
+          // eslint-disable-next-line no-console
+          console.log('Account balance:', balanceInEth, 'ETH');
+        }
+
+        if (parseFloat(balanceInEth) < 0.001) {
+          console.warn('Account has low balance. Make sure the account has ETH in Ganache.');
+        }
+      } catch (balanceError) {
+        console.warn('Could not check account balance:', balanceError);
+      }
+
       return { success: true, account: this.account };
     } catch (error) {
       console.error('Private key connection error:', error);
@@ -165,19 +188,15 @@ class Web3Service {
     }
   }
 
-  /**
-   * Get current account
-   */
+
   getAccount() {
     return this.account || null;
   }
 
-  /**
-   * Get Web3 instance
-   */
+
   getWeb3() {
     if (!this.web3) {
-      // Try to initialize if not already done
+
       try {
         const networkConfig = getNetworkConfig();
         this.provider = new Web3.providers.HttpProvider(networkConfig.rpcUrl);
@@ -190,9 +209,7 @@ class Web3Service {
     return this.web3;
   }
 
-  /**
-   * Get network ID
-   */
+
   async getNetworkId() {
     if (!this.web3) return null;
     try {
@@ -203,9 +220,7 @@ class Web3Service {
     }
   }
 
-  /**
-   * Get account balance
-   */
+
   async getBalance(address = null) {
     if (!this.web3) return '0';
     try {
@@ -219,9 +234,7 @@ class Web3Service {
     }
   }
 
-  /**
-   * Sign a message
-   */
+
   async signMessage(message) {
     try {
       if (!this.account || !window.ethereum) {
@@ -240,27 +253,24 @@ class Web3Service {
     }
   }
 
-  /**
-   * Send a transaction
-   */
+
   async sendTransaction(transaction) {
     try {
       if (!this.web3 || !this.account) {
         throw new Error('Wallet not connected');
       }
 
-      // If using private key, sign and send manually
+
       if (this.privateKey) {
-        const { Account } = await import('web3-eth-accounts');
-        const account = Account.fromPrivateKey(this.privateKey);
-        
-        // Get transaction count (nonce)
+        const account = this.web3.eth.accounts.privateKeyToAccount(this.privateKey);
+
+
         const nonce = await this.web3.eth.getTransactionCount(this.account);
-        
-        // Get gas price
+
+
         const gasPrice = await this.web3.eth.getGasPrice();
-        
-        // Build transaction
+
+
         const tx = {
           from: this.account,
           to: transaction.to,
@@ -274,16 +284,16 @@ class Web3Service {
           nonce: nonce,
           data: transaction.data || '0x',
         };
-        
-        // Sign transaction
+
+
         const signedTx = account.signTransaction(tx);
-        
-        // Send signed transaction
+
+
         const receipt = await this.web3.eth.sendSignedTransaction(signedTx.rawTransaction);
-        
+
         return { success: true, transactionHash: receipt.transactionHash, receipt: receipt };
       } else {
-        // Use MetaMask or injected provider
+
         const tx = await this.web3.eth.sendTransaction({
           from: this.account,
           ...transaction,
@@ -297,9 +307,7 @@ class Web3Service {
     }
   }
 
-  /**
-   * Estimate gas for a transaction
-   */
+
   async estimateGas(transaction) {
     try {
       if (!this.web3) {
@@ -319,7 +327,7 @@ class Web3Service {
   }
 }
 
-// Export singleton instance
+
 export const web3Service = new Web3Service();
 export default web3Service;
 

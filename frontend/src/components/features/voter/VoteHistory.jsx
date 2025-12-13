@@ -28,7 +28,7 @@ const VoteHistory = ({ votes, onViewReceipt }) => {
       <div className="vote-history-list">
         {votes.map((vote, index) => (
           <Card key={vote.receiptId || index} className="vote-ticket">
-            {/* Left Side: Info */}
+            {}
             <div className="vote-ticket-content">
               <div className="vote-ticket-header">
                 <div>
@@ -51,7 +51,7 @@ const VoteHistory = ({ votes, onViewReceipt }) => {
                     {vote.candidateName}
                   </span>
                 </div>
-                
+
                 <div className="vote-info-row">
                   <span className="info-label">Mã giao dịch (TxHash)</span>
                   <code className="info-value hash">
@@ -75,7 +75,7 @@ const VoteHistory = ({ votes, onViewReceipt }) => {
                 >
                   🔍 Etherscan
                 </Button>
-                
+
                 <Link to={`/voter/results?election=${vote.electionAddress}`}>
                   <Button variant="ghost" size="small">
                     📊 Xem kết quả
@@ -94,7 +94,7 @@ const VoteHistory = ({ votes, onViewReceipt }) => {
               </div>
             </div>
 
-            {/* Right Side: QR Code (Receipt) */}
+            {}
             <div className="vote-ticket-qr">
               <div className="qr-wrapper">
                 <QRCodeSVG

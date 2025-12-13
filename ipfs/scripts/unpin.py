@@ -1,6 +1,3 @@
-"""
-Unpin files from IPFS
-"""
 from pathlib import Path
 from scripts.utils.ipfs_helpers import get_ipfs_manager
 

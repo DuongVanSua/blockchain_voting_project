@@ -349,6 +349,13 @@
   {
     "stateMutability": "nonpayable",
     "type": "function",
+    "name": "checkAndEndElection",
+    "inputs": [],
+    "outputs": []
+  },
+  {
+    "stateMutability": "nonpayable",
+    "type": "function",
     "name": "vote",
     "inputs": [
       {

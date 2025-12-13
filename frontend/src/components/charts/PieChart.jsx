@@ -1,25 +1,25 @@
 import PropTypes from 'prop-types';
-import { 
-  PieChart as RechartsPieChart, 
-  Pie, 
-  Cell, 
-  ResponsiveContainer, 
-  Legend, 
-  Tooltip 
+import {
+  PieChart as RechartsPieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Legend,
+  Tooltip
 } from 'recharts';
-import './Chart.css'; // Sử dụng chung file CSS với BarChart/LineChart
+import './Chart.css';
 
-// Bảng màu chuẩn Indigo/Emerald/Amber...
+
 const DEFAULT_COLORS = [
-  '#4f46e5', '#10b981', '#f59e0b', '#ef4444', 
+  '#4f46e5', '#10b981', '#f59e0b', '#ef4444',
   '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'
 ];
 
-const PieChart = ({ 
-  data = [], 
-  dataKey = 'value', 
+const PieChart = ({
+  data = [],
+  dataKey = 'value',
   nameKey = 'name',
-  colors = DEFAULT_COLORS 
+  colors = DEFAULT_COLORS
 }) => {
   return (
     <div className="chart-container">
@@ -29,26 +29,26 @@ const PieChart = ({
             data={data}
             cx="50%"
             cy="50%"
-            innerRadius={60}  // Tạo lỗ rỗng ở giữa (Donut chart)
+            innerRadius={60}
             outerRadius={100}
-            paddingAngle={4}  // Khoảng cách giữa các miếng
-            cornerRadius={6}  // Bo tròn góc các miếng
+            paddingAngle={4}
+            cornerRadius={6}
             dataKey={dataKey}
             nameKey={nameKey}
           >
             {data.map((entry, index) => (
-              <Cell 
-                key={`cell-${index}`} 
+              <Cell
+                key={`cell-${index}`}
                 fill={colors[index % colors.length]}
-                stroke="none" // Bỏ viền trắng mặc định
+                stroke="none"
               />
             ))}
           </Pie>
-          
-          {/* Tooltip tự động nhận style từ Chart.css */}
+
+          {}
           <Tooltip />
-          
-          <Legend 
+
+          <Legend
             wrapperStyle={{ paddingTop: '20px' }}
             iconType="circle"
             layout="vertical"

@@ -9,12 +9,12 @@ export const useActivityFeed = (autoRefresh = true, interval = 5000) => {
   const fetchActivities = useCallback(async () => {
     setIsLoading(true);
     setError(null);
-    
+
     try {
       const response = await apiService.getActivities({ page: 1, limit: 50 });
-      
+
       if (response.success && response.activities) {
-        // Format activities for display
+
         const formattedActivities = response.activities.map((activity) => ({
           id: activity.id,
           message: activity.message,
@@ -23,7 +23,7 @@ export const useActivityFeed = (autoRefresh = true, interval = 5000) => {
           user_name: activity.user_name,
           details: activity.details || {}
         }));
-        
+
         setActivities(formattedActivities);
       } else {
         setActivities([]);
@@ -38,10 +38,10 @@ export const useActivityFeed = (autoRefresh = true, interval = 5000) => {
   }, []);
 
   useEffect(() => {
-    // Initial fetch
+
     fetchActivities();
 
-    // Set up polling if autoRefresh is enabled
+
     if (autoRefresh) {
       const intervalId = window.setInterval(fetchActivities, interval);
       return () => window.clearInterval(intervalId);

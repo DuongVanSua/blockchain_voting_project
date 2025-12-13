@@ -54,13 +54,13 @@ const Register = () => {
 
   const validate = () => {
     const newErrors = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Vui lòng nhập họ tên';
     } else if (formData.name.trim().length < 2) {
       newErrors.name = 'Họ tên phải có ít nhất 2 ký tự';
     }
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Vui lòng nhập email';
     } else {
@@ -69,7 +69,7 @@ const Register = () => {
         newErrors.email = 'Email không hợp lệ';
       }
     }
-    
+
     if (!formData.phone.trim()) {
       newErrors.phone = 'Vui lòng nhập số điện thoại';
     } else {
@@ -79,23 +79,23 @@ const Register = () => {
         newErrors.phone = 'Số điện thoại không hợp lệ (10-11 số)';
       }
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Vui lòng nhập mật khẩu';
     } else if (formData.password.length < 8) {
       newErrors.password = 'Mật khẩu phải có ít nhất 8 ký tự';
     }
-    
+
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = 'Vui lòng xác nhận mật khẩu';
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Mật khẩu xác nhận không khớp';
     }
-    
+
     if (!formData.agreeToTerms) {
       newErrors.agreeToTerms = 'Vui lòng đồng ý với điều khoản';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -110,12 +110,12 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validate()) {
       toast.error('Vui lòng kiểm tra lại thông tin');
       return;
     }
-    
+
     setIsLoading(true);
     setErrors({});
 
@@ -126,17 +126,17 @@ const Register = () => {
         formData.phone,
         formData.password
       );
-      
+
       if (result.success) {
         toast.success('Đăng ký thành công!');
-        
+
         addUser({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
           role: 'VOTER',
         });
-        
+
         window.setTimeout(() => {
           navigate('/auth/wallet-onboarding');
         }, 500);
@@ -225,7 +225,7 @@ const Register = () => {
                   placeholder="Nhập mật khẩu"
                   className={`form-input ${errors.password ? 'form-input-error' : ''}`}
                   disabled={isLoading}
-                  autoComplete="new-password"   // tránh autofill + icon mạnh
+                  autoComplete="new-password"
                   data-lpignore="true"
                   data-form-type="other"
                 />

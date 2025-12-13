@@ -16,7 +16,7 @@ const KycCenter = () => {
     );
   }
 
-  // If KYC is already submitted, show status
+
   if (kycStatus && kycStatus !== 'NONE') {
     return (
       <div className="kyc-center">
@@ -25,7 +25,7 @@ const KycCenter = () => {
     );
   }
 
-  // Show KYC form if not submitted
+
   return (
     <div className="kyc-center">
       <KycForm />

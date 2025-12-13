@@ -13,7 +13,7 @@ export const useElectionResults = (electionAddress) => {
     },
     enabled: !!electionAddress,
     refetchInterval: (_query) => {
-      // Refetch every 10 seconds for active elections
+
       return 10000;
     },
   });

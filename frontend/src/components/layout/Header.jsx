@@ -2,23 +2,46 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import useAuthStore from '../../store/useAuthStore';
 import { useWallet } from '../../hooks/useWallet';
+import { useAppStore } from '../../store/useAppStore';
 import Button from '../common/Button';
 import Logo from '../common/Logo';
 import './Header.css';
 
 const Header = () => {
   const { isAuthenticated, user, logout } = useAuthStore();
+  const { user: appUser } = useAppStore();
   const wallet = useWallet();
   const navigate = useNavigate();
   const location = useLocation();
   const [showMenu, setShowMenu] = useState(false);
-  
-  // Safely get wallet info
-  const address = wallet?.account || null;
-  const isConnected = wallet?.isConnected || false;
+  // Admin wallet from mnemonic: "test test test test test test test test test test test junk"
+  const ADMIN_WALLET_ADDRESS = '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266';
+
+  const getDisplayAddress = () => {
+    if (!user) return null;
+    
+    if (user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN') {
+      return ADMIN_WALLET_ADDRESS;
+    }
+    
+    if (user?.role === 'VOTER') {
+      if (wallet?.account && wallet?.isConnected) {
+        return wallet.account;
+      }
+      if (appUser?.wallet?.address && appUser?.wallet?.status === 'connected') {
+        return appUser.wallet.address;
+      }
+      return null;
+    }
+    
+    return null;
+  };
+
+  const address = getDisplayAddress();
+  const isConnected = !!address || wallet?.isConnected || false;
   const disconnect = wallet?.disconnect || (() => {});
 
-  // Check if a path is active
+
   const isActive = (path) => {
     if (path === '/voter/dashboard' || path === '/admin/dashboard') {
       return location.pathname === path;
@@ -26,68 +49,60 @@ const Header = () => {
     return location.pathname.startsWith(path);
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
     disconnect();
+    await logout();
     navigate('/');
   };
 
   const getRoleNavigation = () => {
     if (!user) return null;
-    
+
     const role = user.role;
-    
-    // Admin and Super Admin share the same navigation
+
+
     if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       return (
         <>
-          <Link 
-            to="/admin/dashboard" 
+          <Link
+            to="/admin/dashboard"
             className={`nav-link ${isActive('/admin/dashboard') ? 'active' : ''}`}
           >
             Dashboard
           </Link>
-          <Link 
-            to="/admin/users" 
+          <Link
+            to="/admin/users"
             className={`nav-link ${isActive('/admin/users') ? 'active' : ''}`}
           >
             Quản lý Cử tri
           </Link>
-          <Link 
-            to="/admin/elections" 
+          <Link
+            to="/admin/elections"
             className={`nav-link ${isActive('/admin/elections') ? 'active' : ''}`}
           >
             Quản lý Bầu cử
           </Link>
-          {role === 'SUPER_ADMIN' && (
-            <Link 
-              to="/admin/wallet" 
-              className={`nav-link ${isActive('/admin/wallet') ? 'active' : ''}`}
-            >
-              Quản lý Ví
-            </Link>
-          )}
         </>
       );
     }
-    
+
     if (role === 'VOTER') {
       return (
         <>
-          <Link 
-            to="/voter/dashboard" 
+          <Link
+            to="/voter/dashboard"
             className={`nav-link ${isActive('/voter/dashboard') ? 'active' : ''}`}
           >
             TRANG CHỦ
           </Link>
-          <Link 
-            to="/voter/results" 
+          <Link
+            to="/voter/results"
             className={`nav-link ${isActive('/voter/results') ? 'active' : ''}`}
           >
             KẾT QUẢ
           </Link>
-          <Link 
-            to="/voter/kyc" 
+          <Link
+            to="/voter/kyc"
             className={`nav-link ${isActive('/voter/kyc') ? 'active' : ''}`}
           >
             KYC
@@ -95,18 +110,18 @@ const Header = () => {
         </>
       );
     }
-    
+
     if (role === 'AUDITOR') {
       return (
-        <Link 
-          to="/auditor/console" 
+        <Link
+          to="/auditor/console"
           className={`nav-link ${isActive('/auditor/console') ? 'active' : ''}`}
         >
           Kiểm toán
         </Link>
       );
     }
-    
+
     return null;
   };
 
@@ -131,7 +146,7 @@ const Header = () => {
                   )}
                 </div>
                 <div className="user-menu">
-                  <button 
+                  <button
                     className="user-avatar"
                     onClick={() => setShowMenu(!showMenu)}
                   >

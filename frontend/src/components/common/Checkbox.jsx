@@ -1,12 +1,12 @@
 import PropTypes from 'prop-types';
 import './Checkbox.css';
 
-const Checkbox = ({ 
-  label, 
-  checked = false, 
-  onChange, 
-  disabled = false, 
-  required = false, 
+const Checkbox = ({
+  label,
+  checked = false,
+  onChange,
+  disabled = false,
+  required = false,
   error,
   className = ''
 }) => {
@@ -21,10 +21,10 @@ const Checkbox = ({
           disabled={disabled}
           required={required}
         />
-        
-        {/* Custom Box */}
+
+        {}
         <span className="checkbox-custom">
-          {/* SVG Checkmark icon */}
+          {}
           <svg viewBox="0 0 24 24" className="checkbox-icon">
             <polyline points="20 6 9 17 4 12" />
           </svg>
@@ -37,7 +37,7 @@ const Checkbox = ({
           </span>
         )}
       </label>
-      
+
       {error && <span className="error-message">{error}</span>}
     </div>
   );

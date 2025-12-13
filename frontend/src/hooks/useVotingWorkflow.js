@@ -9,8 +9,8 @@ export const useVotingWorkflow = (electionAddress) => {
   const queryClient = useQueryClient();
   const { user } = useAppStore();
 
-  // Get election info
-  const { data: electionInfo, isLoading: isLoadingElection } = useQuery({
+
+  const { data: electionInfo, isLoading: isLoadingElection, error: electionError } = useQuery({
     queryKey: ['election', electionAddress],
     queryFn: async () => {
       const result = await contractService.getElectionInfo(electionAddress);
@@ -20,11 +20,11 @@ export const useVotingWorkflow = (electionAddress) => {
       throw new Error(result.error || 'Failed to fetch election info');
     },
     enabled: !!electionAddress,
-    refetchInterval: 10000, // Refetch every 10 seconds for live elections
+    refetchInterval: 10000,
   });
 
-  // Get candidates
-  const { data: candidates = [], isLoading: isLoadingCandidates } = useQuery({
+
+  const { data: candidates = [], isLoading: isLoadingCandidates, error: candidatesError } = useQuery({
     queryKey: ['candidates', electionAddress],
     queryFn: async () => {
       const result = await contractService.getCandidates(electionAddress);
@@ -36,7 +36,7 @@ export const useVotingWorkflow = (electionAddress) => {
     enabled: !!electionAddress,
   });
 
-  // Check if user has voted
+
   const { data: hasVoted = false } = useQuery({
     queryKey: ['hasVoted', electionAddress, user.wallet?.address],
     queryFn: async () => {
@@ -50,10 +50,10 @@ export const useVotingWorkflow = (electionAddress) => {
     enabled: !!electionAddress && !!user.wallet?.address,
   });
 
-  // Cast vote mutation
+
   const castVoteMutation = useMutation({
     mutationFn: async ({ candidateId, voteData }) => {
-      // Generate vote hash (in production, this would use encryption)
+
       const voteHash = web3Service.getWeb3().utils.keccak256(
         JSON.stringify({
           candidateId,
@@ -61,23 +61,37 @@ export const useVotingWorkflow = (electionAddress) => {
           voter: user.wallet.address,
         })
       );
+      
+      if (import.meta.env.DEV) {
+        // eslint-disable-next-line no-console
+        console.log('🔐 Vote Hash Generated:');
+        // eslint-disable-next-line no-console
+        console.log(`   Vote Hash (bytes32): ${voteHash}`);
+      }
 
-      // Upload vote receipt to IPFS (optional, for audit trail)
+
       let receiptHash = null;
       if (voteData) {
         const ipfsResult = await ipfsService.uploadJSON({
+          schema_version: '1.0',
+          schema_type: 'vote_receipt',
           electionAddress,
           candidateId,
+          voteHash: voteHash,
           timestamp: Date.now(),
-          voter: user.wallet.address,
-          // Note: We don't store the actual vote choice in plain text
         });
         if (ipfsResult.success) {
           receiptHash = ipfsResult.hash;
+          if (import.meta.env.DEV) {
+            // eslint-disable-next-line no-console
+            console.log('📤 Vote Receipt uploaded to IPFS:');
+            // eslint-disable-next-line no-console
+            console.log(`   Receipt Hash (CID): ${receiptHash}`);
+          }
         }
       }
 
-      // Cast vote on blockchain
+
       const result = await contractService.castVote(electionAddress, candidateId, voteHash);
       if (result.success) {
         return {
@@ -114,6 +128,8 @@ export const useVotingWorkflow = (electionAddress) => {
     });
   };
 
+  const votingError = electionError || candidatesError;
+
   return {
     electionInfo,
     isLoadingElection,
@@ -122,6 +138,7 @@ export const useVotingWorkflow = (electionAddress) => {
     hasVoted,
     castVote,
     isCastingVote: castVoteMutation.isPending,
+    error: votingError,
   };
 };
 

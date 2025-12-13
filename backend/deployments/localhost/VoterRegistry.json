@@ -1,6 +1,6 @@
 {
-  "address": "0xe01F7d1a53FA3996e4cE3D1D851D96FF485b835c",
-  "tx_hash": "39b585c3b20647cb7d3e35649c1190b00f91bb382e097ec65aad5b99c7e25e92",
+  "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+  "tx_hash": "fd944d2dcc41c1de9539a8fbcf2796e4e56bda0dae7f705834d02cabfd8eb911",
   "abi": [
     {
       "name": "VoterRegistered",
@@ -665,6 +665,6 @@
       "outputs": []
     }
   ],
-  "timestamp": 1764316661,
+  "timestamp": 1765500862,
   "network": "localhost"
 }

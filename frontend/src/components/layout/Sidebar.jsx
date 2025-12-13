@@ -28,20 +28,20 @@ const Sidebar = () => {
 
   const getMenu = () => {
     const role = user.role;
-    
-    // Admin and Super Admin share the same menu
+
+
     if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
       return adminMenu;
     }
-    
+
     if (role === 'VOTER') {
       return voterMenu;
     }
-    
+
     if (role === 'AUDITOR') {
       return auditorMenu;
     }
-    
+
     return [];
   };
 

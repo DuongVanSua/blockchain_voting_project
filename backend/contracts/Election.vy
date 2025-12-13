@@ -101,8 +101,8 @@ description: public(String[1000])
 election_type: public(String[50])
 
 chairperson: public(address)
-voter_registry: public(immutable(address))
-voting_token: public(immutable(address))
+voter_registry: public(address)
+voting_token: public(address)
 
 start_time: public(uint256)
 end_time: public(uint256)
@@ -146,10 +146,8 @@ def __init__(
     self.description = _description
     self.election_type = _election_type
     self.chairperson = msg.sender
-    
-    voter_registry = _voter_registry
-    voting_token = _voting_token
-    
+    self.voter_registry = _voter_registry
+    self.voting_token = _voting_token
     self.start_time = _start_time
     self.end_time = _end_time
     self.state = ElectionState.CREATED
@@ -307,14 +305,14 @@ def vote(_candidate_id: uint256, _vote_hash: bytes32):
     assert self.candidates[_candidate_id].is_active, "Candidate not active"
     assert _vote_hash != empty(bytes32), "Vote hash cannot be empty"
     
-    is_eligible: bool = staticcall VoterRegistry(voter_registry).isVoterEligible(msg.sender)
+    is_eligible: bool = staticcall VoterRegistry(self.voter_registry).isVoterEligible(msg.sender)
     assert is_eligible, "Voter not eligible"
     
     if self.require_token:
-        token_balance: uint256 = staticcall VotingToken(voting_token).balanceOf(msg.sender)
+        token_balance: uint256 = staticcall VotingToken(self.voting_token).balanceOf(msg.sender)
         assert token_balance >= self.voting_token_amount, "Insufficient voting tokens"
         
-        extcall VotingToken(voting_token).burn(msg.sender, self.voting_token_amount)
+        extcall VotingToken(self.voting_token).burn(msg.sender, self.voting_token_amount)
     
     new_vote: Vote = Vote(
         voter=msg.sender,

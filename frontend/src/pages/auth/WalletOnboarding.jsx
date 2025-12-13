@@ -13,10 +13,9 @@ import './WalletOnboarding.css';
 
 const WalletOnboarding = () => {
   const navigate = useNavigate();
-  const { account, isConnected } = useWallet();
-  const { updateUserByEmail, user } = useAppStore();
-  
-  // Steps: 1: Choose, 2: Create (generate), 3: Create (backup), 4: Import, 6: Success
+  const { account, isConnected, connect, isConnecting } = useWallet();
+  const { user, updateWallet, updateUserByEmail } = useAppStore();
+
   const [step, setStep] = useState(1);
   const [generatedWallet, setGeneratedWallet] = useState(null);
   const [seedPhrase, setSeedPhrase] = useState('');
@@ -26,12 +25,14 @@ const WalletOnboarding = () => {
   const [showPrivateKey, setShowPrivateKey] = useState(false);
   const [importErrors, setImportErrors] = useState({});
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isConnectingMetaMask, setIsConnectingMetaMask] = useState(false);
+  const [hasMetaMask, setHasMetaMask] = useState(() => typeof window !== 'undefined' && !!window.ethereum);
 
-  // Generate new wallet using ethers.js
+
   const handleGenerateWallet = async () => {
     setIsGenerating(true);
     try {
-      // Generate random wallet
+
       const wallet = ethers.Wallet.createRandom();
       const mnemonic = wallet.mnemonic.phrase;
       const address = wallet.address;
@@ -43,7 +44,7 @@ const WalletOnboarding = () => {
         privateKey,
       });
       setSeedPhrase(mnemonic);
-      setStep(3); // Move to backup step
+      setStep(3);
       toast.success('Ví đã được tạo thành công!');
     } catch (error) {
       console.error('Error generating wallet:', error);
@@ -53,14 +54,14 @@ const WalletOnboarding = () => {
     }
   };
 
-  // Validate seed phrase
+
   const validateSeedPhrase = (phrase) => {
     const words = phrase.trim().split(/\s+/);
     if (words.length !== 12 && words.length !== 24) {
       return { valid: false, error: 'Seed phrase phải có 12 hoặc 24 từ' };
     }
-    
-    // Check if all words are valid (basic check)
+
+
     try {
       ethers.Wallet.fromPhrase(phrase);
       return { valid: true };
@@ -69,7 +70,7 @@ const WalletOnboarding = () => {
     }
   };
 
-  // Validate private key
+
   const validatePrivateKey = (key) => {
     if (!key.startsWith('0x')) {
       return { valid: false, error: 'Private key phải bắt đầu bằng 0x' };
@@ -77,7 +78,7 @@ const WalletOnboarding = () => {
     if (key.length !== 66) {
       return { valid: false, error: 'Private key không đúng độ dài' };
     }
-    
+
     try {
       new ethers.Wallet(key);
       return { valid: true };
@@ -86,10 +87,10 @@ const WalletOnboarding = () => {
     }
   };
 
-  // Import wallet from seed phrase or private key
+
   const handleImportWallet = async () => {
     const errors = {};
-    
+
     if (seedPhrase.trim() && privateKey.trim()) {
       errors.general = 'Chỉ nhập seed phrase HOẶC private key, không nhập cả hai';
       setImportErrors(errors);
@@ -103,7 +104,7 @@ const WalletOnboarding = () => {
         setImportErrors(errors);
         return;
       }
-      
+
       try {
         const wallet = ethers.Wallet.fromPhrase(seedPhrase.trim());
         await saveWallet(wallet.address, seedPhrase, wallet.privateKey);
@@ -119,7 +120,7 @@ const WalletOnboarding = () => {
         setImportErrors(errors);
         return;
       }
-      
+
       try {
         const wallet = new ethers.Wallet(privateKey.trim());
         await saveWallet(wallet.address, null, wallet.privateKey);
@@ -137,33 +138,49 @@ const WalletOnboarding = () => {
     setImportErrors({});
   };
 
-  // Save wallet to store and navigate
+
   const saveWallet = async (address, mnemonic, _privateKey) => {
     try {
-      // Update wallet in users array
-      updateUserByEmail(user.email, {
-        wallet: {
-          address,
-          mnemonic: mnemonic || null, // Only store if provided
-          status: 'connected',
-        },
-      });
-      
-      // Also update current user's wallet in store
-      const { updateWallet } = useAppStore.getState();
+      const { updateWallet, updateUserByEmail } = useAppStore.getState();
+
+      if (user?.email) {
+        updateUserByEmail(user.email, {
+          wallet: {
+            address,
+            mnemonic: mnemonic || null,
+            status: 'connected',
+          },
+        });
+      }
+
       updateWallet({
         address,
         status: 'connected',
       });
-      
-      toast.success('Ví đã được import thành công!');
-      setStep(6); // Success step
+
+      const currentUser = useAppStore.getState().user;
+      const updatedUser = {
+        ...currentUser,
+        wallet: {
+          ...currentUser.wallet,
+          address,
+          mnemonic: mnemonic || null,
+          status: 'connected',
+        },
+      };
+
+      useAppStore.setState({ user: updatedUser });
+
+      window.setTimeout(() => {
+        toast.success('Ví đã được import thành công!');
+        setStep(6);
+      }, 100);
     } catch (error) {
       toast.error('Lỗi lưu ví: ' + error.message);
     }
   };
 
-  // Download encrypted backup
+
   const handleDownloadBackup = () => {
     if (!generatedWallet) return;
 
@@ -175,7 +192,6 @@ const WalletOnboarding = () => {
       warning: 'KHÔNG CHIA SẺ FILE NÀY VỚI BẤT KỲ AI!',
     };
 
-    // Simple encryption (in production, use proper encryption)
     const encrypted = window.btoa(JSON.stringify(backupData));
     const blob = new window.Blob([encrypted], { type: 'text/plain' });
     const url = window.URL.createObjectURL(blob);
@@ -186,23 +202,129 @@ const WalletOnboarding = () => {
     a.click();
     document.body.removeChild(a);
     window.URL.revokeObjectURL(url);
-    
+
     toast.success('Đã tải về file backup!');
   };
 
+  const handleConnectMetaMask = async () => {
+    setIsConnectingMetaMask(true);
+    try {
+      if (!window.ethereum) {
+        toast.error('MetaMask chưa được cài đặt. Vui lòng cài đặt MetaMask extension.');
+        setIsConnectingMetaMask(false);
+        return;
+      }
 
-  // Use generated wallet
+      const result = await connect();
+      
+      if (result.success) {
+        const connectedAccount = result.account || account;
+        
+        if (!connectedAccount) {
+          toast.error('Không thể lấy địa chỉ ví từ MetaMask');
+          setIsConnectingMetaMask(false);
+          return;
+        }
+
+        const walletData = {
+          address: connectedAccount,
+          status: 'connected',
+          balance: '0',
+          network: 'localhost',
+          type: 'metamask',
+        };
+
+        if (user?.email) {
+          updateUserByEmail(user.email, {
+            wallet: walletData,
+          });
+        }
+
+        updateWallet(walletData);
+
+        const currentUser = useAppStore.getState().user;
+        const updatedUser = {
+          ...currentUser,
+          wallet: {
+            ...currentUser.wallet,
+            ...walletData,
+          },
+        };
+
+        useAppStore.setState({ user: updatedUser });
+
+        toast.success('Đã kết nối MetaMask thành công!');
+        window.setTimeout(() => {
+          navigate('/voter/dashboard');
+        }, 500);
+      } else {
+        toast.error(result.error || 'Không thể kết nối MetaMask');
+      }
+    } catch (error) {
+      toast.error('Lỗi kết nối MetaMask: ' + error.message);
+    } finally {
+      setIsConnectingMetaMask(false);
+    }
+  };
+
+
+
   const handleUseGeneratedWallet = async () => {
     if (!generatedWallet) return;
     await saveWallet(generatedWallet.address, generatedWallet.mnemonic, generatedWallet.privateKey);
   };
 
-  // Clear errors when input changes
+  const handleInstallMetaMask = () => {
+    const userAgent = window.navigator.userAgent.toLowerCase();
+    let installUrl = 'https://metamask.io/download/';
+    
+    if (userAgent.includes('chrome') || userAgent.includes('chromium')) {
+      installUrl = 'https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn';
+    } else if (userAgent.includes('firefox')) {
+      installUrl = 'https://addons.mozilla.org/en-US/firefox/addon/ether-metamask/';
+    } else if (userAgent.includes('edge')) {
+      installUrl = 'https://microsoftedge.microsoft.com/addons/detail/metamask/ejbalbakoplchlghecdalmeeeajnimhm';
+    } else if (userAgent.includes('opera') || userAgent.includes('opr')) {
+      installUrl = 'https://addons.opera.com/en/extensions/details/metamask/';
+    }
+    
+    window.open(installUrl, '_blank');
+  };
+
   useEffect(() => {
     if (seedPhrase || privateKey) {
       setImportErrors({});
     }
   }, [seedPhrase, privateKey]);
+
+  useEffect(() => {
+    const checkMetaMask = () => {
+      const hasMM = typeof window !== 'undefined' && !!window.ethereum;
+      if (hasMM !== hasMetaMask) {
+        setHasMetaMask(hasMM);
+        if (hasMM) {
+          toast.success('MetaMask đã được phát hiện! Bạn có thể kết nối ngay.');
+        }
+      }
+    };
+
+    checkMetaMask();
+    const interval = window.setInterval(checkMetaMask, 1000);
+    return () => window.clearInterval(interval);
+  }, [hasMetaMask]);
+
+  useEffect(() => {
+    const checkMetaMask = () => {
+      const hasMM = typeof window !== 'undefined' && !!window.ethereum;
+      if (hasMM !== hasMetaMask) {
+        setHasMetaMask(hasMM);
+      }
+    };
+
+    checkMetaMask();
+    const interval = window.setInterval(checkMetaMask, 1000);
+    return () => window.clearInterval(interval);
+  }, [hasMetaMask]);
 
   if (isConnected && account && step !== 6) {
     return (
@@ -227,12 +349,12 @@ const WalletOnboarding = () => {
       <Card className="wallet-card">
         <h1>Thiết lập Ví Blockchain</h1>
 
-        {/* Step 1: Choose Method */}
+        {}
         {step === 1 && (
           <div className="wallet-options">
             <p>Chọn phương thức thiết lập ví của bạn:</p>
-            
-            {/* Security Warning */}
+
+            {}
             <Alert variant="warning" className="security-warning">
               <strong>Cảnh báo bảo mật:</strong>
               <ul>
@@ -244,9 +366,41 @@ const WalletOnboarding = () => {
             </Alert>
 
             <div className="wallet-buttons">
-              <Button 
-                onClick={() => setStep(2)} 
-                variant="primary" 
+              {!hasMetaMask ? (
+                <Button
+                  onClick={handleInstallMetaMask}
+                  variant="primary"
+                  size="large"
+                  className="wallet-option-btn"
+                >
+                  <div className="wallet-btn-content">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span>Cài đặt MetaMask</span>
+                  </div>
+                  <span className="btn-subtitle">Tải và cài đặt MetaMask extension</span>
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleConnectMetaMask}
+                  variant="primary"
+                  size="large"
+                  className="wallet-option-btn"
+                  disabled={isConnectingMetaMask || isConnecting}
+                >
+                  <div className="wallet-btn-content">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <span>{isConnectingMetaMask || isConnecting ? 'Đang kết nối...' : 'Kết nối MetaMask'}</span>
+                  </div>
+                  <span className="btn-subtitle">Kết nối với ví MetaMask của bạn</span>
+                </Button>
+              )}
+              <Button
+                onClick={() => setStep(2)}
+                variant="outline"
                 size="large"
                 className="wallet-option-btn"
               >
@@ -259,9 +413,9 @@ const WalletOnboarding = () => {
                 </div>
                 <span className="btn-subtitle">Tạo ví mới với seed phrase</span>
               </Button>
-              <Button 
-                onClick={() => setStep(4)} 
-                variant="outline" 
+              <Button
+                onClick={() => setStep(4)}
+                variant="outline"
                 size="large"
                 className="wallet-option-btn"
               >
@@ -278,9 +432,9 @@ const WalletOnboarding = () => {
             </div>
 
             <div className="wallet-skip-section">
-              <Button 
-                onClick={() => navigate('/voter/dashboard')} 
-                variant="text" 
+              <Button
+                onClick={() => navigate('/voter/dashboard')}
+                variant="ghost"
                 size="medium"
                 className="skip-button"
               >
@@ -290,35 +444,35 @@ const WalletOnboarding = () => {
           </div>
         )}
 
-        {/* Step 2: Generate Wallet */}
+        {}
         {step === 2 && (
           <div className="wallet-create">
             <Alert variant="info">
-              <strong>Thông tin:</strong> Hệ thống sẽ tạo một ví mới với seed phrase 12 từ. 
+              <strong>Thông tin:</strong> Hệ thống sẽ tạo một ví mới với seed phrase 12 từ.
               Bạn cần lưu lại seed phrase này để có thể khôi phục ví sau này.
             </Alert>
-            
+
             <div className="create-wallet-actions">
-              <Button 
-                onClick={handleGenerateWallet} 
-                variant="primary" 
+              <Button
+                onClick={handleGenerateWallet}
+                variant="primary"
                 size="large"
                 disabled={isGenerating}
               >
                 {isGenerating ? 'Đang tạo ví...' : 'Tạo ví mới'}
               </Button>
-              <Button onClick={() => setStep(1)} variant="text" size="medium">
+              <Button onClick={() => setStep(1)} variant="ghost" size="medium">
                 ← Quay lại
               </Button>
             </div>
           </div>
         )}
 
-        {/* Step 3: Backup Seed Phrase */}
+        {}
         {step === 3 && generatedWallet && (
           <div className="wallet-backup">
             <Alert variant="error" className="critical-warning">
-              <strong>🔴 QUAN TRỌNG:</strong> Hãy ghi lại seed phrase này ngay bây giờ! 
+              <strong>🔴 QUAN TRỌNG:</strong> Hãy ghi lại seed phrase này ngay bây giờ!
               Bạn sẽ không thể xem lại sau khi đóng trang này.
             </Alert>
 
@@ -390,22 +544,22 @@ const WalletOnboarding = () => {
             </div>
 
             <div className="backup-actions-main">
-              <Button 
-                onClick={handleUseGeneratedWallet} 
-                variant="primary" 
+              <Button
+                onClick={handleUseGeneratedWallet}
+                variant="primary"
                 size="large"
                 disabled={!confirmedBackup}
               >
                 Xác nhận và Tiếp tục
               </Button>
-              <Button onClick={() => setStep(1)} variant="text" size="medium">
+              <Button onClick={() => setStep(1)} variant="ghost" size="medium">
                 ← Quay lại
               </Button>
             </div>
           </div>
         )}
 
-        {/* Step 4: Import Wallet */}
+        {}
         {step === 4 && (
           <div className="wallet-import">
             <Alert variant="info">
@@ -428,7 +582,7 @@ const WalletOnboarding = () => {
                       value={seedPhrase}
                       onChange={(e) => {
                         setSeedPhrase(e.target.value);
-                        setPrivateKey(''); // Clear private key if seed phrase is entered
+                        setPrivateKey('');
                       }}
                       placeholder="word1 word2 word3 ..."
                       className={`form-input ${importErrors.seedPhrase ? 'form-input-error' : ''}`}
@@ -469,7 +623,7 @@ const WalletOnboarding = () => {
                       value={privateKey}
                       onChange={(e) => {
                         setPrivateKey(e.target.value);
-                        setSeedPhrase(''); // Clear seed phrase if private key is entered
+                        setSeedPhrase('');
                       }}
                       placeholder="0x..."
                       className={`form-input ${importErrors.privateKey ? 'form-input-error' : ''}`}
@@ -499,9 +653,9 @@ const WalletOnboarding = () => {
             </div>
 
             <div className="wallet-import-actions">
-              <Button 
-                onClick={handleImportWallet} 
-                variant="primary" 
+              <Button
+                onClick={handleImportWallet}
+                variant="primary"
                 size="large"
                 disabled={!seedPhrase.trim() && !privateKey.trim()}
               >
@@ -519,15 +673,19 @@ const WalletOnboarding = () => {
           </div>
         )}
 
-        {/* Step 6: Success */}
+        {}
         {step === 6 && (
           <div className="wallet-success">
             <div className="success-icon"></div>
             <h2>Ví đã được thiết lập thành công!</h2>
             <p>Bạn có thể bắt đầu sử dụng hệ thống bầu cử.</p>
-            <Button 
-              onClick={() => navigate('/voter/dashboard')} 
-              variant="primary" 
+            <Button
+              onClick={() => {
+                window.setTimeout(() => {
+                  navigate('/voter/dashboard');
+                }, 200);
+              }}
+              variant="primary"
               size="large"
             >
               Về trang chủ

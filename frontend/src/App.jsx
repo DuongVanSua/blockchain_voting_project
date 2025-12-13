@@ -3,50 +3,64 @@ import { useEffect } from 'react';
 import useAuthStore from './store/useAuthStore';
 import useAppStore from './store/useAppStore';
 
-// Layout
+
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
-// Auth Pages
+
 import Landing from './pages/auth/Landing';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
-import ForgotPassword from './pages/auth/ForgotPassword';
 import WalletOnboarding from './pages/auth/WalletOnboarding';
 
-// Voter Pages
+
 import VoterDashboard from './pages/voter/VoterDashboard';
 import VoteFlow from './pages/voter/VoteFlow';
 import ResultsCenter from './pages/voter/ResultsCenter';
 import KycCenter from './pages/voter/KycCenter';
 
-// Admin Pages
+
 import AdminDashboard from './pages/admin/AdminDashboard';
 import UserManagement from './pages/admin/UserManagement';
 import AdminElectionManagement from './pages/admin/AdminElectionManagement';
-import SystemWalletManagement from './pages/admin/SystemWalletManagement';
+import DataArchitecture from './pages/admin/DataArchitecture';
 
-// Auditor Pages
+
 import AuditorConsole from './pages/auditor/AuditorConsole';
 
 function App() {
-  // Hooks must be called at top level, not inside try-catch
+
   const { isAuthenticated, user, token } = useAuthStore();
   const { syncUserFromAuth } = useAppStore();
 
-  // Sync token with apiService on mount and when token changes
+
   useEffect(() => {
-    import('./services/apiService').then(({ default: apiService }) => {
+    const initToken = async () => {
+      const { default: apiService } = await import('./services/apiService');
+      
       if (token) {
         apiService.setToken(token);
       } else {
-        // Also try to load from localStorage in case store hasn't rehydrated yet
         const storedToken = localStorage.getItem('api_token');
         if (storedToken) {
           apiService.setToken(storedToken);
+        } else {
+          const authStorage = localStorage.getItem('auth-storage');
+          if (authStorage) {
+            try {
+              const parsed = JSON.parse(authStorage);
+              if (parsed?.state?.token) {
+                apiService.setToken(parsed.state.token);
+              }
+            } catch (e) {
+              console.warn('Failed to parse auth storage:', e);
+            }
+          }
         }
       }
-    });
+    };
+    
+    initToken();
   }, [token]);
 
   useEffect(() => {
@@ -54,20 +68,20 @@ function App() {
       try {
         syncUserFromAuth(user);
       } catch (error) {
-        // eslint-disable-next-line no-console
         console.error('Error syncing user:', error);
       }
+    } else if (!isAuthenticated) {
+      const { resetUser } = useAppStore.getState();
+      resetUser();
     }
   }, [isAuthenticated, user, syncUserFromAuth]);
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
         <Route path="/" element={<Landing />} />
         <Route path="/auth/login" element={<Login />} />
         <Route path="/auth/register" element={<Register />} />
-        <Route path="/auth/forgot-password" element={<ForgotPassword />} />
         <Route
           path="/auth/wallet-onboarding"
           element={
@@ -77,7 +91,6 @@ function App() {
           }
         />
 
-        {/* Voter Routes */}
         <Route
           path="/voter/dashboard"
           element={
@@ -119,7 +132,6 @@ function App() {
           }
         />
 
-        {/* Admin Routes */}
         <Route
           path="/admin/dashboard"
           element={
@@ -151,17 +163,16 @@ function App() {
           }
         />
         <Route
-          path="/admin/wallet"
+          path="/admin/data-architecture"
           element={
-            <ProtectedRoute requiredRole="SUPER_ADMIN">
+            <ProtectedRoute requiredRole={['ADMIN', 'SUPER_ADMIN']}>
               <Layout>
-                <SystemWalletManagement />
+                <DataArchitecture />
               </Layout>
             </ProtectedRoute>
           }
         />
 
-        {/* Auditor Routes */}
         <Route
           path="/auditor/console"
           element={
@@ -173,7 +184,6 @@ function App() {
           }
         />
 
-        {/* Default redirect */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

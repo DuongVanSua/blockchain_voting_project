@@ -9,7 +9,7 @@ import { toast } from 'react-hot-toast';
 import './AuditorConsole.css';
 
 const AuditorConsole = () => {
-  const [searchType, setSearchType] = useState('transaction'); // transaction, block, address
+  const [searchType, setSearchType] = useState('transaction');
   const [searchValue, setSearchValue] = useState('');
   const [searchResult, setSearchResult] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -95,7 +95,7 @@ const AuditorConsole = () => {
     try {
       const web3 = web3Service.getWeb3();
       const receipt = await web3.eth.getTransactionReceipt(verificationHash);
-      
+
       if (!receipt) {
         setVerificationResult({
           valid: false,
@@ -104,7 +104,7 @@ const AuditorConsole = () => {
         return;
       }
 
-      // Verify transaction
+
       const block = await web3.eth.getBlock(receipt.blockNumber);
       const confirmations = await web3.eth.getBlockNumber() - receipt.blockNumber;
 
@@ -137,7 +137,7 @@ const AuditorConsole = () => {
         <p className="console-subtitle">Khám phá và xác minh dữ liệu blockchain</p>
       </div>
 
-      {/* Blockchain Explorer */}
+      {}
       <Card className="explorer-card">
         <h2>Blockchain Explorer</h2>
         <div className="explorer-search">
@@ -297,7 +297,7 @@ const AuditorConsole = () => {
         )}
       </Card>
 
-      {/* Verification Tool */}
+      {}
       <Card className="verification-card">
         <h2>Xác minh Tính toàn vẹn</h2>
         <p className="verification-description">
@@ -366,7 +366,7 @@ const AuditorConsole = () => {
         )}
       </Card>
 
-      {/* Contract Inspector */}
+      {}
       <Card className="contract-inspector-card">
         <h2>Smart Contract Inspector</h2>
         <div className="contract-info">

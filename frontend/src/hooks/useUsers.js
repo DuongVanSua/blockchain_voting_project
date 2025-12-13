@@ -1,6 +1,4 @@
-/**
- * Hook for user management with backend API
- */
+
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import apiService from '../services/apiService';
 import { toast } from 'react-hot-toast';
@@ -8,7 +6,7 @@ import { toast } from 'react-hot-toast';
 export const useUsers = (params = {}) => {
   const queryClient = useQueryClient();
 
-  // Get users list
+
   const {
     data: usersData,
     isLoading,
@@ -18,8 +16,8 @@ export const useUsers = (params = {}) => {
     queryKey: ['users', params],
     queryFn: async () => {
       const response = await apiService.getUsers(params);
-      // Backend returns { users: [...], total: ..., page: ..., limit: ... }
-      // or { success: true, users: [...] }
+
+
       if (response.success || (response.users && Array.isArray(response.users))) {
         return response;
       }
@@ -29,7 +27,7 @@ export const useUsers = (params = {}) => {
     retryDelay: 1000,
   });
 
-  // Create user mutation
+
   const createUserMutation = useMutation({
     mutationFn: async (userData) => {
       const response = await apiService.createUser(userData);
@@ -47,7 +45,7 @@ export const useUsers = (params = {}) => {
     },
   });
 
-  // Update user mutation
+
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, userData }) => {
       const response = await apiService.updateUser(userId, userData);
@@ -65,7 +63,7 @@ export const useUsers = (params = {}) => {
     },
   });
 
-  // Block user mutation
+
   const blockUserMutation = useMutation({
     mutationFn: async (userId) => {
       const response = await apiService.blockUser(userId);
@@ -83,7 +81,7 @@ export const useUsers = (params = {}) => {
     },
   });
 
-  // Unblock user mutation
+
   const unblockUserMutation = useMutation({
     mutationFn: async (userId) => {
       const response = await apiService.unblockUser(userId);
@@ -101,7 +99,7 @@ export const useUsers = (params = {}) => {
     },
   });
 
-  // Delete user mutation
+
   const deleteUserMutation = useMutation({
     mutationFn: async (userId) => {
       const response = await apiService.deleteUser(userId);

@@ -6,40 +6,40 @@ import App from './App';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import './styles.css';
 
-// Create React Query client
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
       retry: 1,
-      staleTime: 30000, // 30 seconds
+      staleTime: 30000,
     },
   },
 });
 
-// Initialize services asynchronously (non-blocking)
-// Note: Services are initialized lazily when needed, not on app startup
-// This prevents blocking the UI if services fail to initialize
+
+
+
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Root element not found');
 }
 
-// Debug logs (only in development)
+
 if (import.meta.env.DEV) {
   // eslint-disable-next-line no-console
   console.log('🚀 Starting React app...');
 }
 
-// Add error handler for unhandled errors
+
 window.addEventListener('error', (event) => {
-  // eslint-disable-next-line no-console
+
   console.error('Unhandled error:', event.error);
 });
 
 window.addEventListener('unhandledrejection', (event) => {
-  // eslint-disable-next-line no-console
+
   console.error('Unhandled promise rejection:', event.reason);
 });
 
@@ -49,8 +49,8 @@ try {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <App />
-          <Toaster 
-            position="top-right" 
+          <Toaster
+            position="top-right"
             toastOptions={{
               duration: 4000,
               style: {
@@ -78,9 +78,7 @@ try {
     </React.StrictMode>
   );
 } catch (error) {
-  // eslint-disable-next-line no-console
   console.error('Failed to render React app:', error);
-  // eslint-disable-next-line no-console
   console.error('Error stack:', error.stack);
   rootElement.innerHTML = `
     <div style="padding: 20px; text-align: center; font-family: Arial, sans-serif;">

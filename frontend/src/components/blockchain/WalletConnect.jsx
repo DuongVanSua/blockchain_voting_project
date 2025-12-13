@@ -5,17 +5,17 @@ import Modal from '../common/Modal';
 import './WalletConnect.css';
 
 const WalletConnect = () => {
-  const { 
-    connect, 
-    disconnect, 
-    account: address, 
-    isConnected, 
-    isConnecting 
+  const {
+    connect,
+    disconnect,
+    account: address,
+    isConnected,
+    isConnecting
   } = useWallet();
-  
+
   const [showModal, setShowModal] = useState(false);
 
-  // Helper: Định dạng địa chỉ ví (0x123...abcd)
+
   const formatAddress = (addr) => {
     if (!addr) return '';
     return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
@@ -23,12 +23,12 @@ const WalletConnect = () => {
 
   const handleConnect = async (providerType = 'injected') => {
     try {
-      // Có thể mở rộng để truyền loại ví (MetaMask/WalletConnect) vào hàm connect
-      await connect(providerType); 
+
+      await connect(providerType);
       setShowModal(false);
     } catch (error) {
       console.error('Failed to connect wallet:', error);
-      // Có thể thêm toast notification ở đây
+
     }
   };
 
@@ -37,18 +37,18 @@ const WalletConnect = () => {
     setShowModal(false);
   };
 
-  // Render: Trạng thái đã kết nối
+
   if (isConnected && address) {
     return (
       <div className="wallet-connected">
-        {/* Thêm chấm xanh trạng thái online */}
-        <span className="status-dot"></span> 
+        {}
+        <span className="status-dot"></span>
         <div className="wallet-address">
           {formatAddress(address)}
         </div>
-        <Button 
-          variant="outline" 
-          size="small" 
+        <Button
+          variant="outline"
+          size="small"
           onClick={handleDisconnect}
           className="ml-2"
         >
@@ -58,7 +58,7 @@ const WalletConnect = () => {
     );
   }
 
-  // Render: Trạng thái chưa kết nối
+
   return (
     <>
       <Button
@@ -79,11 +79,11 @@ const WalletConnect = () => {
           <p className="mb-4 text-gray-600 text-sm">
             Chọn phương thức kết nối ví blockchain của bạn:
           </p>
-          
+
           <div className="wallet-options">
-            {/* MetaMask Option */}
-            <button 
-              className="wallet-option" 
+            {}
+            <button
+              className="wallet-option"
               onClick={() => handleConnect('injected')}
             >
               <div className="wallet-icon">🦊</div>
@@ -93,9 +93,9 @@ const WalletConnect = () => {
               </div>
             </button>
 
-            {/* WalletConnect Option */}
-            <button 
-              className="wallet-option" 
+            {}
+            <button
+              className="wallet-option"
               onClick={() => handleConnect('walletconnect')}
             >
               <div className="wallet-icon">🔷</div>

@@ -1,6 +1,6 @@
 from typing import Optional
-from fastapi import Depends, HTTPException, status  # type: ignore
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials  # type: ignore
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from api.database import get_db
 from api.services.auth_service import verify_token
@@ -25,7 +25,7 @@ def get_current_user(
             detail="No authentication credentials provided",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     token = credentials.credentials
     if not token:
         logger.warning("No token string found in credentials")
@@ -34,7 +34,7 @@ def get_current_user(
             detail="No token string provided",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     logger.info(f"Verifying token: {token[:30]}... (length: {len(token)})")
     logger.debug(f"JWT_SECRET_KEY: {settings.JWT_SECRET_KEY[:20]}... (length: {len(settings.JWT_SECRET_KEY)})")
     token_data = verify_token(token, token_type="access")
@@ -45,7 +45,7 @@ def get_current_user(
             detail="Could not validate credentials",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
+
     user = get_user(db, token_data.user_id)
     if user is None:
         logger.warning(f"User not found for token user_id: {token_data.user_id}")
@@ -65,7 +65,7 @@ def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User is blocked",
         )
-    
+
     logger.debug(f"User authenticated: {user.email} (ID: {user.id}, Role: {user.role})")
     return {
         "id": user.id,
@@ -94,7 +94,6 @@ def require_auditor(current_user: dict = Depends(get_current_user)) -> dict:
 
 
 def require_super_admin(current_user: dict = Depends(get_current_user)) -> dict:
-    """Require SUPER_ADMIN role"""
     if current_user["role"] != UserRole.SUPER_ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

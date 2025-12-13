@@ -69,13 +69,13 @@ def get_deployments_path(network: str) -> Path:
 
 def get_network_config() -> Dict[str, Any]:
     from dotenv import load_dotenv
-    
+
     root = get_project_root()
     env_path = root / ".env"
     load_dotenv(dotenv_path=env_path)
-    
+
     network = os.getenv("NETWORK", "localhost")
-    
+
     configs = {
         "localhost": {
             "rpc_url": os.getenv("LOCAL_RPC_URL", "http://127.0.0.1:8545"),
@@ -102,10 +102,10 @@ def get_network_config() -> Dict[str, Any]:
             "gas_price": "auto"
         }
     }
-    
+
     config = configs.get(network, configs["localhost"])
     config["network"] = network
-    
+
     return config
 
 def get_account(private_key: Optional[str] = None) -> Account:
@@ -115,13 +115,13 @@ def get_account(private_key: Optional[str] = None) -> Account:
         env_path = root / ".env"
         load_dotenv(dotenv_path=env_path)
         private_key = os.getenv("PRIVATE_KEY")
-    
+
     if not private_key:
         raise ValueError("Private key not found. Set PRIVATE_KEY in .env file")
-    
+
     if private_key.startswith("0x"):
         private_key = private_key[2:]
-    
+
     try:
         account = Account.from_key(private_key)
         return account
@@ -130,15 +130,15 @@ def get_account(private_key: Optional[str] = None) -> Account:
 
 def get_web3() -> Web3:
     config = get_network_config()
-    
+
     w3 = Web3(Web3.HTTPProvider(config["rpc_url"]))
-    
+
     if not w3.is_connected():
         raise ConnectionError(
             f"Failed to connect to {config['network']} at {config['rpc_url']}\n"
             f"Make sure your blockchain node is running (e.g., Ganache)"
         )
-    
+
     if config['network'] in ['sepolia', 'goerli']:
         try:
             from web3.middleware import ExtraDataToPOAMiddleware
@@ -149,18 +149,18 @@ def get_web3() -> Web3:
                 w3.middleware_onion.inject(geth_poa_middleware, layer=0)
             except:
                 pass
-    
+
     print_success(f"Connected to {config['network']} network")
     return w3
 
 def compile_contract(contract_name: str) -> Dict[str, Any]:
     contract_path = get_contract_path(contract_name)
-    
+
     if not contract_path.exists():
         raise FileNotFoundError(f"Contract not found: {contract_path}")
-    
+
     print_info(f"Compiling {contract_name}.vy...")
-    
+
     try:
         abi_result = subprocess.run(
             [sys.executable, '-m', 'vyper', '-f', 'abi', str(contract_path)],
@@ -168,50 +168,50 @@ def compile_contract(contract_name: str) -> Dict[str, Any]:
             text=True,
             check=True
         )
-        
+
         if not abi_result.stdout.strip():
             raise Exception("Vyper returned empty ABI")
-        
+
         abi = json.loads(abi_result.stdout)
-        
+
         bytecode_result = subprocess.run(
             [sys.executable, '-m', 'vyper', '-f', 'bytecode', str(contract_path)],
             capture_output=True,
             text=True,
             check=True
         )
-        
+
         if not bytecode_result.stdout.strip():
             raise Exception("Vyper returned empty bytecode")
-        
+
         bytecode = bytecode_result.stdout.strip()
-        
+
         if not bytecode.startswith('0x'):
             bytecode = '0x' + bytecode
-        
+
         abi_path = get_abi_path(contract_name)
         abi_path.parent.mkdir(parents=True, exist_ok=True)
-        
+
         with open(abi_path, 'w', encoding='utf-8') as f:
             json.dump(abi, f, indent=2)
-        
+
         print_success(f"Compiled {contract_name} successfully")
-        
+
         return {
             'abi': abi,
             'bytecode': bytecode
         }
-    
+
     except subprocess.CalledProcessError as e:
         error_msg = e.stderr if e.stderr else str(e)
         print_error(f"Compilation failed: {error_msg}")
         raise Exception(f"Vyper compilation error: {error_msg}")
-    
+
     except json.JSONDecodeError as e:
         print_error(f"Failed to parse ABI JSON: {str(e)}")
         print_error(f"Vyper output: {abi_result.stdout}")
         raise
-    
+
     except Exception as e:
         print_error(f"Compilation failed: {str(e)}")
         raise
@@ -226,30 +226,33 @@ def deploy_contract(
 ) -> Dict[str, Any]:
     if w3 is None:
         w3 = get_web3()
-    
-    if account is None:
+
+    if from_address:
+        deployer_address = from_address
+    elif account is None:
         account = get_account()
-    
-    deployer_address = from_address if from_address else account.address
-    
+        deployer_address = account.address
+    else:
+        deployer_address = account.address
+
     compiled = compile_contract(contract_name)
-    
+
     Contract = w3.eth.contract(
         abi=compiled['abi'],
         bytecode=compiled['bytecode']
     )
-    
+
     if constructor_args is None:
         constructor_args = []
-    
+
     print_info(f"Deploying {contract_name}...")
     print_info(f"From: {deployer_address}")
-    
+
     try:
         nonce = w3.eth.get_transaction_count(deployer_address)
-        
+
         gas_price = w3.eth.gas_price
-        
+
         construct_txn = Contract.constructor(*constructor_args).build_transaction({
             'from': deployer_address,
             'nonce': nonce,
@@ -257,21 +260,27 @@ def deploy_contract(
             'gasPrice': gas_price,
             'chainId': w3.eth.chain_id
         })
-        
-        if from_address and from_address != account.address:
+
+        if from_address and (account is None or from_address != account.address):
             tx_hash = w3.eth.send_transaction(construct_txn)
         else:
+            if account is None:
+                account = get_account()
             signed_txn = account.sign_transaction(construct_txn)
             tx_hash = w3.eth.send_raw_transaction(signed_txn.raw_transaction)
         print_info(f"Transaction hash: {tx_hash.hex()}")
-        
+        print_info(f"Block Explorer: (Local - Ganache UI)")
+
         print_info("Waiting for transaction confirmation...")
         tx_receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=300)
-        
+
         if tx_receipt['status'] == 1:
             contract_address = tx_receipt['contractAddress']
             print_success(f"{contract_name} deployed at: {contract_address}")
-            
+            print_info(f"Block Number: {tx_receipt['blockNumber']}")
+            print_info(f"Block Hash: {tx_receipt['blockHash'].hex()}")
+            print_info(f"Gas Used: {tx_receipt['gasUsed']}")
+
             config = get_network_config()
             save_deployment(
                 config['network'],
@@ -280,7 +289,7 @@ def deploy_contract(
                 tx_hash.hex(),
                 compiled['abi']
             )
-            
+
             return {
                 'address': contract_address,
                 'tx_hash': tx_hash.hex(),
@@ -288,8 +297,45 @@ def deploy_contract(
                 'receipt': tx_receipt
             }
         else:
-            raise Exception(f"Deployment failed. Transaction status: {tx_receipt['status']}")
-    
+            error_msg = f"Deployment failed. Transaction status: {tx_receipt['status']}"
+            try:
+                tx = w3.eth.get_transaction(tx_hash)
+                print_error(f"Transaction hash: {tx_hash.hex()}")
+                print_error(f"Gas used: {tx_receipt.get('gasUsed', 'N/A')}")
+                print_error(f"Gas limit: {gas_limit}")
+                
+                try:
+                    result = w3.eth.call({
+                        'from': deployer_address,
+                        'to': None,
+                        'data': tx['input'],
+                        'gas': gas_limit,
+                        'gasPrice': gas_price,
+                        'value': 0,
+                        'chainId': w3.eth.chain_id
+                    })
+                except Exception as call_error:
+                    error_str = str(call_error)
+                    if 'revert' in error_str.lower() or 'execution reverted' in error_str.lower():
+                        error_msg += f"\nRevert reason: {error_str}"
+                        print_error(f"Revert reason: {error_str}")
+                    else:
+                        error_msg += f"\nCall error: {error_str}"
+                        print_error(f"Call error: {error_str}")
+                
+                if 'revert' not in error_msg.lower():
+                    try:
+                        trace = w3.manager.request_blocking("debug_traceTransaction", [tx_hash.hex(), {"tracer": "callTracer"}])
+                        if trace and 'error' in trace:
+                            error_msg += f"\nTrace error: {trace['error']}"
+                            print_error(f"Trace error: {trace['error']}")
+                    except:
+                        pass
+            except Exception as e:
+                error_msg += f"\nCould not decode error: {str(e)}"
+                print_error(f"Error decoding: {str(e)}")
+            raise Exception(error_msg)
+
     except Exception as e:
         print_error(f"Deployment error: {str(e)}")
         raise
@@ -297,11 +343,11 @@ def deploy_contract(
 def get_contract(contract_name: str, address: str, w3: Web3 = None):
     if w3 is None:
         w3 = get_web3()
-    
+
     address = w3.to_checksum_address(address)
-    
+
     abi_path = get_abi_path(contract_name)
-    
+
     if not abi_path.exists():
         print_warning(f"ABI not found at {abi_path}, compiling...")
         compiled = compile_contract(contract_name)
@@ -309,28 +355,32 @@ def get_contract(contract_name: str, address: str, w3: Web3 = None):
     else:
         with open(abi_path, 'r', encoding='utf-8') as f:
             abi = json.load(f)
-    
+
     contract = w3.eth.contract(address=address, abi=abi)
     return contract
 
 def wait_for_transaction(tx_hash: Union[str, bytes], w3: Web3 = None, timeout: int = 300):
     if w3 is None:
         w3 = get_web3()
-    
+
     if isinstance(tx_hash, str):
         if tx_hash.startswith('0x'):
             tx_hash = bytes.fromhex(tx_hash[2:])
         else:
             tx_hash = bytes.fromhex(tx_hash)
-    
+
     print_info(f"Waiting for transaction...")
     receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=timeout)
-    
+
     if receipt['status'] == 1:
         print_success("Transaction successful")
+        print_info(f"Block Number: {receipt['blockNumber']}")
+        print_info(f"Block Hash: {receipt['blockHash'].hex()}")
+        print_info(f"Gas Used: {receipt['gasUsed']}")
     else:
         print_error("Transaction failed")
-    
+        print_error(f"Block Number: {receipt.get('blockNumber', 'N/A')}")
+
     return receipt
 
 def save_deployment(
@@ -341,7 +391,7 @@ def save_deployment(
     abi: list
 ):
     deployments_dir = get_deployments_path(network)
-    
+
     deployment_info = {
         'address': address,
         'tx_hash': tx_hash,
@@ -349,32 +399,32 @@ def save_deployment(
         'timestamp': int(time.time()),
         'network': network
     }
-    
+
     deployment_file = deployments_dir / f"{contract_name}.json"
-    
+
     with open(deployment_file, 'w', encoding='utf-8') as f:
         json.dump(deployment_info, f, indent=2)
-    
+
     chain_id_file = deployments_dir / ".chainId"
     config = get_network_config()
     with open(chain_id_file, 'w', encoding='utf-8') as f:
         f.write(str(config['chain_id']))
-    
+
     print_success(f"Deployment info saved to {deployment_file}")
 
 def load_deployment(network: str, contract_name: str) -> Dict[str, Any]:
     deployments_dir = get_deployments_path(network)
     deployment_file = deployments_dir / f"{contract_name}.json"
-    
+
     if not deployment_file.exists():
         raise FileNotFoundError(
             f"Deployment info not found: {deployment_file}\n"
             f"Please deploy {contract_name} to {network} first."
         )
-    
+
     with open(deployment_file, 'r', encoding='utf-8') as f:
         deployment_info = json.load(f)
-    
+
     return deployment_info
 
 def send_transaction(
@@ -384,44 +434,63 @@ def send_transaction(
     account: Account = None,
     w3: Web3 = None,
     value: int = 0,
-    gas_limit: int = 500000
+    gas_limit: int = 500000,
+    from_address: str = None
 ) -> Dict[str, Any]:
     if w3 is None:
         w3 = get_web3()
-    
-    if account is None:
+
+    if from_address:
+        deployer_address = from_address
+    elif account is None:
         account = get_account()
-    
+        deployer_address = account.address
+    else:
+        deployer_address = account.address
+
     if args is None:
         args = []
-    
+
     try:
         function = getattr(contract.functions, function_name)
-        
-        nonce = w3.eth.get_transaction_count(account.address)
-        
+
+        nonce = w3.eth.get_transaction_count(deployer_address)
+
         txn = function(*args).build_transaction({
-            'from': account.address,
+            'from': deployer_address,
             'nonce': nonce,
             'gas': gas_limit,
             'gasPrice': w3.eth.gas_price,
             'value': value,
             'chainId': w3.eth.chain_id
         })
-        
-        signed_txn = account.sign_transaction(txn)
-        tx_hash = w3.eth.send_raw_transaction(signed_txn.raw_transaction)
-        
+
+        if from_address and (account is None or from_address != account.address):
+            tx_hash = w3.eth.send_transaction(txn)
+        else:
+            if account is None:
+                account = get_account()
+            signed_txn = account.sign_transaction(txn)
+            tx_hash = w3.eth.send_raw_transaction(signed_txn.raw_transaction)
+
         print_info(f"Transaction sent: {tx_hash.hex()}")
-        
+        print_info(f"Waiting for confirmation...")
+
         receipt = wait_for_transaction(tx_hash, w3)
         
+        if receipt['status'] == 1:
+            print_success(f"Transaction confirmed in block: {receipt['blockNumber']}")
+            print_info(f"Block Hash: {receipt['blockHash'].hex()}")
+            print_info(f"Gas Used: {receipt['gasUsed']}")
+        else:
+            print_error(f"Transaction failed. Status: {receipt['status']}")
+
         return {
             'tx_hash': tx_hash.hex(),
             'receipt': receipt,
             'status': receipt['status']
         }
-    
+
     except Exception as e:
         print_error(f"Transaction error: {str(e)}")
         raise
@@ -433,12 +502,12 @@ def call_function(
 ) -> Any:
     if args is None:
         args = []
-    
+
     try:
         function = getattr(contract.functions, function_name)
         result = function(*args).call()
         return result
-    
+
     except Exception as e:
         print_error(f"Call error: {str(e)}")
         raise
@@ -452,19 +521,19 @@ def estimate_gas(
 ) -> int:
     if w3 is None:
         w3 = get_web3()
-    
+
     if args is None:
         args = []
-    
+
     if from_address is None:
         account = get_account()
         from_address = account.address
-    
+
     try:
         function = getattr(contract.functions, function_name)
         gas_estimate = function(*args).estimate_gas({'from': from_address})
         return gas_estimate
-    
+
     except Exception as e:
         print_warning(f"Gas estimation failed: {str(e)}")
         return 500000
@@ -472,7 +541,7 @@ def estimate_gas(
 def get_transaction_receipt(tx_hash: str, w3: Web3 = None) -> Dict[str, Any]:
     if w3 is None:
         w3 = get_web3()
-    
+
     try:
         receipt = w3.eth.get_transaction_receipt(tx_hash)
         return dict(receipt)
@@ -483,7 +552,7 @@ def get_transaction_receipt(tx_hash: str, w3: Web3 = None) -> Dict[str, Any]:
 def get_balance(address: str, w3: Web3 = None) -> int:
     if w3 is None:
         w3 = get_web3()
-    
+
     address = w3.to_checksum_address(address)
     balance = w3.eth.get_balance(address)
     return balance
@@ -495,34 +564,34 @@ def format_ether(wei_amount: int) -> str:
 def get_block_number(w3: Web3 = None) -> int:
     if w3 is None:
         w3 = get_web3()
-    
+
     return w3.eth.block_number
 
 def get_chain_id(w3: Web3 = None) -> int:
     if w3 is None:
         w3 = get_web3()
-    
+
     return w3.eth.chain_id
 
 def compile_all_contracts() -> Dict[str, Dict[str, Any]]:
     contracts_dir = get_project_root() / "contracts"
-    
+
     if not contracts_dir.exists():
         raise FileNotFoundError(f"Contracts directory not found: {contracts_dir}")
-    
+
     contract_files = list(contracts_dir.glob("*.vy"))
-    
+
     if not contract_files:
         raise FileNotFoundError(f"No .vy files found in {contracts_dir}")
-    
+
     print_header("Compiling All Contracts")
-    
+
     results = {}
     failed = []
-    
+
     for contract_file in contract_files:
         contract_name = contract_file.stem
-        
+
         try:
             result = compile_contract(contract_name)
             results[contract_name] = result
@@ -530,11 +599,11 @@ def compile_all_contracts() -> Dict[str, Dict[str, Any]]:
         except Exception as e:
             print_error(f"[FAIL] {contract_name}: {str(e)}")
             failed.append(contract_name)
-    
+
     print("\n" + "="*60)
     print(f"Compiled: {len(results)}/{len(contract_files)}")
     if failed:
         print(f"Failed: {', '.join(failed)}")
     print("="*60 + "\n")
-    
+
     return results

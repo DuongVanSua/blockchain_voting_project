@@ -14,7 +14,7 @@ import * as XLSX from 'xlsx';
 import './UserManagement.css';
 
 const UserManagement = () => {
-  // Fetch users from backend API
+
   const [filters, setFilters] = useState({
     page: 1,
     limit: 100,
@@ -56,7 +56,7 @@ const UserManagement = () => {
   const [showActivityLogs, setShowActivityLogs] = useState(null);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
-  // Update filters when search/filter changes
+
   useEffect(() => {
     setFilters(prev => ({
       ...prev,
@@ -68,11 +68,11 @@ const UserManagement = () => {
     }));
   }, [searchTerm, statusFilter, kycFilter, roleFilter]);
 
-  // Filter users (client-side filtering for date range only)
+
   const filteredUsers = useMemo(() => {
     let result = users;
 
-    // Date range filter (client-side)
+
     if (dateRangeFilter.start || dateRangeFilter.end) {
       result = result.filter(user => {
         const userDate = user.created_at ? new Date(user.created_at) : null;
@@ -166,7 +166,7 @@ const UserManagement = () => {
     }
   };
 
-  // Export to CSV
+
   const handleExportCSV = () => {
     const csvData = filteredUsers.map(user => ({
       ID: user.id,
@@ -198,7 +198,7 @@ const UserManagement = () => {
     toast.success('Đã xuất CSV!');
   };
 
-  // Export to Excel
+
   const handleExportExcel = () => {
     const excelData = filteredUsers.map(user => ({
       ID: user.id,
@@ -219,7 +219,7 @@ const UserManagement = () => {
     toast.success('Đã xuất Excel!');
   };
 
-  // Get user activity logs (mock data - in production, fetch from backend API)
+
   const getUserActivityLogs = (userId) => {
     const user = users.find(u => u.id === userId);
     if (!user) return [];
@@ -320,7 +320,7 @@ const UserManagement = () => {
         </div>
       </div>
 
-      {/* Filters */}
+      {}
       <Card className="filters-card">
         <div className="filters-header">
           <h3>Bộ lọc</h3>
@@ -377,7 +377,7 @@ const UserManagement = () => {
           />
         </div>
 
-        {/* Advanced Filters */}
+        {}
         {showAdvancedFilters && (
           <div className="advanced-filters">
             <h4>Bộ lọc nâng cao</h4>
@@ -442,7 +442,7 @@ const UserManagement = () => {
         )}
       </Card>
 
-      {/* Users Table */}
+      {}
       <Card className="users-table-card">
         {isLoadingUsers ? (
           <div className="table-loading">
@@ -539,7 +539,7 @@ const UserManagement = () => {
                         </Badge>
                       </td>
                       <td className="wallet-address">
-                        {user.wallet_address 
+                        {user.wallet_address
                           ? `${user.wallet_address.slice(0, 6)}...${user.wallet_address.slice(-4)}`
                           : 'Chưa có'
                         }
@@ -624,7 +624,7 @@ const UserManagement = () => {
         )}
       </Card>
 
-      {/* User Detail Modal */}
+      {}
       <Modal
         isOpen={!!showUserDetail}
         onClose={() => setShowUserDetail(null)}
@@ -740,7 +740,7 @@ const UserManagement = () => {
         )}
       </Modal>
 
-      {/* Bulk Actions Modal */}
+      {}
       <Modal
         isOpen={showBulkActions}
         onClose={() => setShowBulkActions(false)}
@@ -775,7 +775,7 @@ const UserManagement = () => {
         </div>
       </Modal>
 
-      {/* Activity Logs Modal */}
+      {}
       <Modal
         isOpen={!!showActivityLogs}
         onClose={() => setShowActivityLogs(null)}

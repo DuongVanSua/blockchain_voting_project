@@ -19,7 +19,7 @@ const HeatMap = ({ data = [], regions = [], onRegionClick }) => {
       <div className="heatmap-grid">
         {regions.map((region) => {
           const regionData = data.find(d => d.regionId === region.id) || { votes: 0 };
-          
+
           return (
             <div
               key={region.id}
@@ -38,7 +38,7 @@ const HeatMap = ({ data = [], regions = [], onRegionClick }) => {
           );
         })}
       </div>
-      
+
       <div className="heatmap-legend">
         <span className="legend-label">Mật độ:</span>
         <div className="legend-scale">

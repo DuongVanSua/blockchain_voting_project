@@ -1,15 +1,15 @@
 import PropTypes from 'prop-types';
 import './ProgressBar.css';
 
-const ProgressBar = ({ 
-  value = 0, 
-  max = 100, 
-  label, 
-  showPercentage = true, 
+const ProgressBar = ({
+  value = 0,
+  max = 100,
+  label,
+  showPercentage = true,
   variant = 'primary',
-  className = '' 
+  className = ''
 }) => {
-  // Đảm bảo phần trăm luôn nằm trong khoảng 0-100
+
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
 
   return (
@@ -24,8 +24,8 @@ const ProgressBar = ({
           )}
         </div>
       )}
-      
-      <div 
+
+      <div
         className="progress-bar-track"
         role="progressbar"
         aria-valuenow={value}

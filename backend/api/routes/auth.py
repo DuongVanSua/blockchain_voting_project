@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request  # type: ignore
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 from api.database import get_db
 from api.schemas.auth import Token
@@ -21,21 +21,20 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 @router.post("/register", response_model=dict, status_code=status.HTTP_201_CREATED)
 def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    
+
     try:
         logger.info(f"Register attempt for email: {user_data.email}")
-        
+
         existing_user = get_user_by_email(db, user_data.email)
         if existing_user:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email already registered"
             )
-        
+
         user = create_user(db, user_data)
         logger.info(f"User created successfully: {user.id}")
-        
-        # Log activity
+
         try:
             create_activity_log(
                 db=db,
@@ -45,10 +44,10 @@ def register(user_data: UserCreate, db: Session = Depends(get_db)):
             )
         except Exception as e:
             logger.warning(f"Failed to log activity: {e}")
-        
+
         access_token = create_access_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
         refresh_token = create_refresh_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
-        
+
         return {
             "success": True,
             "user": UserResponse.model_validate(user).model_dump(),
@@ -77,8 +76,7 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    
-    # Log activity
+
     try:
         ip_address = request.client.host if request else None
         user_agent = request.headers.get("user-agent") if request else None
@@ -92,10 +90,10 @@ def login(credentials: UserLogin, request: Request, db: Session = Depends(get_db
         )
     except Exception as e:
         logger.warning(f"Failed to log activity: {e}")
-    
+
     access_token = create_access_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
     refresh_token = create_refresh_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
-    
+
     return {
         "success": True,
         "user": UserResponse.model_validate(user).model_dump(),
@@ -115,17 +113,17 @@ def refresh_token(refresh_token: str, db: Session = Depends(get_db)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid refresh token",
         )
-    
+
     user = get_user_by_email(db, token_data.email)
     if not user or not user.is_active or user.is_blocked:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found or inactive",
         )
-    
+
     access_token = create_access_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
     new_refresh_token = create_refresh_token(data={"sub": str(user.id), "email": user.email, "role": user.role.value})
-    
+
     return {
         "success": True,
         "token": Token(

@@ -8,7 +8,7 @@ const Footer = () => {
     <footer className="footer">
       <div className="footer-container">
         <div className="footer-content">
-          {/* Brand Section */}
+          {}
           <div className="footer-section brand-section">
             <h4 className="footer-title">Hệ thống Bầu cử Blockchain</h4>
             <p className="footer-desc">
@@ -16,7 +16,7 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Links Section */}
+          {}
           <div className="footer-section">
             <h4 className="footer-title">Điều hướng</h4>
             <ul className="footer-links">
@@ -26,7 +26,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Account Section */}
+          {}
           <div className="footer-section">
             <h4 className="footer-title">Tài khoản</h4>
             <ul className="footer-links">
@@ -36,7 +36,7 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Support Section */}
+          {}
           <div className="footer-section">
             <h4 className="footer-title">Hỗ trợ</h4>
             <ul className="footer-links">

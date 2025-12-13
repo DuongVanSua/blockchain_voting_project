@@ -10,12 +10,12 @@ export const useKYCWorkflow = () => {
   const { updateKYCStatus, updateUser, user } = useAppStore();
   const { user: authUser } = useAuthStore();
 
-  // Get KYC status from backend API
+
   const { data: kycStatusData, isLoading } = useQuery({
     queryKey: ['kycStatus', authUser?.id],
     queryFn: async () => {
       if (!authUser?.id) return { status: 'NONE' };
-      
+
       try {
         const response = await apiService.getKYCStatus();
         if (response.success) {
@@ -28,7 +28,7 @@ export const useKYCWorkflow = () => {
         return { status: 'NONE' };
       } catch (error) {
         console.warn('Error fetching KYC status from API:', error);
-        // Fallback to blockchain check if API fails
+
         if (user?.wallet?.address) {
           try {
             const eligibleResult = await contractService.isVoterEligible(user.wallet.address);
@@ -47,17 +47,17 @@ export const useKYCWorkflow = () => {
     retryDelay: 1000,
   });
 
-  // Submit KYC mutation - Submit to backend API
+
   const submitKYCMutation = useMutation({
     mutationFn: async (kycData) => {
-      // First upload documents to IPFS
+
       const documents = {
         idFront: kycData.idFrontHash,
         idBack: kycData.idBackHash,
         photo: kycData.photoHash,
       };
 
-      // Upload KYC data to IPFS
+
       const ipfsResult = await ipfsService.uploadJSON({
         fullName: kycData.fullName,
         nationalId: kycData.nationalId,
@@ -73,7 +73,7 @@ export const useKYCWorkflow = () => {
         throw new Error('Failed to upload KYC data to IPFS');
       }
 
-      // Submit to backend API
+
       const apiResponse = await apiService.submitKYC({
         full_name: kycData.fullName,
         national_id: kycData.nationalId,
@@ -108,7 +108,7 @@ export const useKYCWorkflow = () => {
     },
   });
 
-  // Register voter mutation (legacy, for backward compatibility)
+
   const registerVoterMutation = useMutation({
     mutationFn: async (kycData) => {
       return submitKYCMutation.mutateAsync({
@@ -126,14 +126,14 @@ export const useKYCWorkflow = () => {
   });
 
   return {
-    // New API
+
     submitKYC: submitKYCMutation.mutateAsync,
     isSubmitting: submitKYCMutation.isPending,
     kycStatus: kycStatusData?.status || 'NONE',
     rejectionReason: kycStatusData?.reason,
     isLoading,
-    
-    // Legacy API (for backward compatibility)
+
+
     registerVoter: registerVoterMutation.mutate,
     isRegistering: registerVoterMutation.isPending,
   };

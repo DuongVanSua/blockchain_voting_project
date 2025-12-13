@@ -24,8 +24,20 @@ const VoterDashboard = () => {
   const { user, getVoteHistory } = useAppStore();
   const { addNotification, unreadCount } = useNotificationStore();
   const wallet = useWallet();
-  // Check both MetaMask connection and wallet from store
-  const isConnected = wallet?.isConnected || (user?.wallet?.address && user?.wallet?.status === 'connected') || false;
+
+  const [walletStatus, setWalletStatus] = useState(() => {
+    return wallet?.isConnected || (user?.wallet?.address && user?.wallet?.status === 'connected') || false;
+  });
+
+  useEffect(() => {
+    const checkWalletStatus = () => {
+      const connected = wallet?.isConnected || (user?.wallet?.address && user?.wallet?.status === 'connected') || false;
+      setWalletStatus(connected);
+    };
+    checkWalletStatus();
+  }, [wallet?.isConnected, user?.wallet?.address, user?.wallet?.status]);
+
+  const isConnected = walletStatus;
   const [stats, setStats] = useState({
     totalElections: 0,
     votedCount: 0,
@@ -36,36 +48,36 @@ const VoterDashboard = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showTimeline, setShowTimeline] = useState(false);
 
-  // Get vote history
+
   const voteHistory = useMemo(() => {
     return getVoteHistory() || [];
   }, [getVoteHistory]);
 
-  // Separate elections by status - MUST BE BEFORE recommendations
+
   const upcomingElections = useMemo(() => {
     if (!allElections) return [];
-    const now = new Date().getTime() / 1000;
+    const now = Math.floor(Date.now() / 1000);
     return allElections.filter(election => {
-      const startTime = election.startTime || 0;
+      const startTime = parseInt(election.startTime) || 0;
       return now < startTime;
     });
   }, [allElections]);
 
   const liveElections = useMemo(() => {
     if (!allElections) return [];
-    const now = new Date().getTime() / 1000;
+    const now = Math.floor(Date.now() / 1000);
     return allElections.filter(election => {
-      const startTime = election.startTime || 0;
-      const endTime = election.endTime || 0;
+      const startTime = parseInt(election.startTime) || 0;
+      const endTime = parseInt(election.endTime) || 0;
       return now >= startTime && now <= endTime;
     });
   }, [allElections]);
 
-  // Generate personalized recommendations
+
   const recommendations = useMemo(() => {
     const recs = [];
 
-    // Recommend based on user preferences and history
+
     if (liveElections.length > 0 && voteHistory.length === 0) {
       recs.push({
         id: 'vote-now',
@@ -82,7 +94,7 @@ const VoterDashboard = () => {
       const nextElection = upcomingElections[0];
       const startTime = (nextElection.startTime || 0) * 1000;
       const daysUntil = Math.floor((startTime - Date.now()) / (1000 * 60 * 60 * 24));
-      
+
       if (daysUntil <= 7 && daysUntil > 0) {
         recs.push({
           id: 'upcoming-soon',
@@ -126,22 +138,22 @@ const VoterDashboard = () => {
     });
   }, [liveElections, upcomingElections, voteHistory.length, kycStatus, isConnected]);
 
-  // Generate notifications for elections (only once per election)
+
   useEffect(() => {
     if (!allElections || allElections.length === 0) return;
 
     const { notifications } = useNotificationStore.getState();
     const now = Date.now();
-    
+
     allElections.forEach((election) => {
       const electionId = election.electionAddress || election.address;
       if (!electionId) return;
 
       const startTime = (election.startTime || 0) * 1000;
       const endTime = (election.endTime || 0) * 1000;
-      const oneDayBefore = startTime - 86400000; // 1 day in ms
+      const oneDayBefore = startTime - 86400000;
 
-      // Check if notification already exists
+
       const hasUpcomingNotification = notifications.some(
         (n) => n.actionUrl?.includes(electionId) && n.type === 'election'
       );
@@ -149,7 +161,7 @@ const VoterDashboard = () => {
         (n) => n.actionUrl?.includes(electionId) && n.type === 'vote'
       );
 
-      // Check if election starts in 1 day
+
       if (now >= oneDayBefore && now < startTime && !hasUpcomingNotification) {
         addNotification({
           type: 'election',
@@ -160,7 +172,7 @@ const VoterDashboard = () => {
         });
       }
 
-      // Check if election is live
+
       if (now >= startTime && now <= endTime && !hasLiveNotification) {
         const hasVoted = voteHistory.some(
           (vote) => vote.electionAddress === electionId
@@ -176,27 +188,27 @@ const VoterDashboard = () => {
         }
       }
     });
-    // Only run when elections change, not on every render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allElections.length, voteHistory.length]);
 
-  // Calculate stats
+
   useEffect(() => {
     if (!allElections) return;
-    
-    const now = new Date().getTime() / 1000;
+
+    const now = Math.floor(Date.now() / 1000);
     const live = allElections.filter(e => {
-      const start = e.startTime || 0;
-      const end = e.endTime || 0;
+      const start = parseInt(e.startTime) || 0;
+      const end = parseInt(e.endTime) || 0;
       return now >= start && now <= end;
     }).length;
-    
+
     const upcoming = allElections.filter(e => {
-      const start = e.startTime || 0;
+      const start = parseInt(e.startTime) || 0;
       return now < start;
     }).length;
 
-    // Get actual voted count from voting history
+
     const voted = voteHistory.length;
 
     setStats({
@@ -207,30 +219,30 @@ const VoterDashboard = () => {
     });
   }, [allElections, voteHistory.length]);
 
-  // Find active elections that haven't been voted on
+
   const activeElections = useMemo(() => {
     if (!allElections || allElections.length === 0) return [];
-    const now = new Date().getTime() / 1000;
+    const now = Math.floor(Date.now() / 1000);
     return allElections.filter(election => {
-      const startTime = election.startTime || 0;
-      const endTime = election.endTime || 0;
+      const startTime = parseInt(election.startTime) || 0;
+      const endTime = parseInt(election.endTime) || 0;
       return now >= startTime && now <= endTime;
     });
   }, [allElections]);
 
   const closedElections = useMemo(() => {
     if (!allElections) return [];
-    const now = new Date().getTime() / 1000;
+    const now = Math.floor(Date.now() / 1000);
     return allElections.filter(election => {
-      const endTime = election.endTime || 0;
+      const endTime = parseInt(election.endTime) || 0;
       return now > endTime;
     });
   }, [allElections]);
 
-  // Get first active election for banner
+
   const firstActiveElection = activeElections[0];
 
-  // Early return AFTER all hooks
+
   if (isLoadingElections) {
     return (
       <div className="voter-dashboard">
@@ -272,11 +284,10 @@ const VoterDashboard = () => {
         </div>
       </div>
 
-      {/* Status Alerts */}
       <div className="dashboard-alerts">
         {!isConnected && (
           <Alert variant="warning" title="Ví chưa kết nối">
-            Vui lòng kết nối ví để tham gia bỏ phiếu. 
+            Vui lòng kết nối ví để tham gia bỏ phiếu.
             <Link to="/auth/wallet-onboarding" style={{ marginLeft: '8px', textDecoration: 'underline' }}>
               Kết nối ngay
             </Link>
@@ -297,7 +308,7 @@ const VoterDashboard = () => {
         )}
       </div>
 
-      {/* Stats Cards */}
+      {}
       <div className="dashboard-stats">
         <StatsCard
           title="Tổng cuộc bầu cử"
@@ -325,7 +336,6 @@ const VoterDashboard = () => {
         />
       </div>
 
-      {/* Notification Center */}
       {showNotifications && (
         <section className="dashboard-section">
           <div className="section-header-with-toggle">
@@ -342,7 +352,6 @@ const VoterDashboard = () => {
         </section>
       )}
 
-      {/* Personalized Recommendations */}
       {recommendations.length > 0 && (
         <section className="dashboard-section">
           <h2 className="section-title">Gợi ý cho bạn</h2>
@@ -367,7 +376,7 @@ const VoterDashboard = () => {
         </section>
       )}
 
-      {/* Election Timeline */}
+      {}
       <section className="dashboard-section">
         <div className="section-header-with-toggle">
           <h2 className="section-title">Lịch trình Bầu cử</h2>
@@ -384,7 +393,7 @@ const VoterDashboard = () => {
         )}
       </section>
 
-      {/* Quick Actions */}
+      {}
       <div className="dashboard-quick-actions">
         <h2 className="section-title">Thao tác nhanh</h2>
         <div className="quick-actions-grid">
@@ -414,19 +423,19 @@ const VoterDashboard = () => {
         </div>
       </div>
 
-      {/* Banner for active election */}
+      {}
       {firstActiveElection && (
         <ActiveElectionBanner election={firstActiveElection} />
       )}
 
-      {/* Live Elections */}
+      {}
       {liveElections.length > 0 && (
         <section className="dashboard-section">
           <h2 className="section-title">Cuộc bầu cử đang diễn ra</h2>
           <div className="elections-grid">
             {liveElections.map((election) => (
-              <ElectionCard 
-                key={election.electionId || election.address} 
+              <ElectionCard
+                key={election.electionId || election.address}
                 election={election}
                 hasVoted={voteHistory.some(
                   (vote) => (vote.electionAddress || vote.electionId) === (election.electionAddress || election.address)
@@ -437,14 +446,14 @@ const VoterDashboard = () => {
         </section>
       )}
 
-      {/* Upcoming Elections */}
+      {}
       {upcomingElections.length > 0 && (
         <section className="dashboard-section">
           <h2 className="section-title">Cuộc bầu cử sắp diễn ra</h2>
           <div className="elections-grid">
             {upcomingElections.map((election) => (
-              <ElectionCard 
-                key={election.electionId || election.address} 
+              <ElectionCard
+                key={election.electionId || election.address}
                 election={election}
               />
             ))}
@@ -452,14 +461,14 @@ const VoterDashboard = () => {
         </section>
       )}
 
-      {/* Closed Elections */}
+      {}
       {closedElections.length > 0 && (
         <section className="dashboard-section">
           <h2 className="section-title">Cuộc bầu cử đã kết thúc</h2>
           <div className="elections-grid">
             {closedElections.map((election) => (
-              <ElectionCard 
-                key={election.electionId || election.address} 
+              <ElectionCard
+                key={election.electionId || election.address}
                 election={election}
               />
             ))}
@@ -467,7 +476,7 @@ const VoterDashboard = () => {
         </section>
       )}
 
-      {/* Empty State */}
+      {}
       {allElections.length === 0 && (
         <EmptyState
           title="Chưa có cuộc bầu cử nào"
@@ -475,7 +484,7 @@ const VoterDashboard = () => {
         />
       )}
 
-      {/* Vote History Section */}
+      {}
       <section className="dashboard-section">
         <div className="section-header-with-toggle">
           <h2 className="section-title">Lịch sử Bỏ phiếu</h2>
@@ -498,7 +507,7 @@ const VoterDashboard = () => {
   );
 };
 
-// Stats Card Component
+
 const StatsCard = ({ title, value, icon, color }) => {
   const getIcon = () => {
     switch (icon) {
@@ -558,7 +567,7 @@ const StatsCard = ({ title, value, icon, color }) => {
   );
 };
 
-// Quick Action Card Component
+
 const QuickActionCard = ({ title, description, icon, link, disabled }) => {
   return (
     <Card className={`quick-action-card ${disabled ? 'disabled' : ''}`}>
@@ -594,7 +603,7 @@ QuickActionCard.propTypes = {
   disabled: PropTypes.bool,
 };
 
-// Active Election Banner Component
+
 const ActiveElectionBanner = ({ election }) => {
   const now = new Date();
   const endTime = new Date((election.endTime || 0) * 1000);
@@ -605,7 +614,7 @@ const ActiveElectionBanner = ({ election }) => {
     const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
     const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     if (days > 0) return `${days} ngày ${hours} giờ`;
     if (hours > 0) return `${hours} giờ ${minutes} phút`;
     return `${minutes} phút`;
@@ -621,8 +630,8 @@ const ActiveElectionBanner = ({ election }) => {
           <p className="banner-countdown">Còn lại: {formatTimeRemaining()}</p>
         </div>
         <div className="banner-action">
-          <Button 
-            variant="primary" 
+          <Button
+            variant="primary"
             size="large"
             onClick={() => {
               const address = election.electionAddress || election.address;

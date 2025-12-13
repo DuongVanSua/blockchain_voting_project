@@ -6,38 +6,46 @@ import Button from '../../common/Button';
 import './ElectionCard.css';
 
 const ElectionCard = ({ election, hasVoted = false }) => {
-  
-  // Helper: Xác định trạng thái bầu cử
+
+
   const getStatus = () => {
     const now = new Date();
     const startTime = new Date(election.startTime * 1000);
     const endTime = new Date(election.endTime * 1000);
+    const dbStatus = election.status || 'UPCOMING';
 
-    if (now < startTime) return { type: 'upcoming', label: 'Sắp diễn ra', variant: 'warning' };
-    if (now >= startTime && now <= endTime) return { type: 'live', label: 'Đang diễn ra', variant: 'success' };
-    return { type: 'closed', label: 'Đã kết thúc', variant: 'default' }; // 'default' cho Badge xám
+    if (dbStatus === 'CLOSED' || now > endTime) {
+      return { type: 'closed', label: 'Đã kết thúc', variant: 'default' };
+    }
+    if (dbStatus === 'LIVE' && now >= startTime && now <= endTime) {
+      return { type: 'live', label: 'Đang diễn ra', variant: 'success' };
+    }
+    if (now < startTime) {
+      return { type: 'upcoming', label: 'Sắp diễn ra', variant: 'warning' };
+    }
+    return { type: 'closed', label: 'Đã kết thúc', variant: 'default' };
   };
 
   const status = getStatus();
-  
-  // Helper: Tính toán thời gian còn lại
+
+
   const formatTimeRemaining = () => {
     const now = new Date();
     const endTime = new Date(election.endTime * 1000);
     const timeRemaining = endTime - now;
 
     if (timeRemaining <= 0) return 'Đã kết thúc';
-    
+
     const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
     const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     if (days > 0) return `${days} ngày ${hours} giờ`;
     if (hours > 0) return `${hours} giờ ${minutes} phút`;
     return `${minutes} phút`;
   };
 
-  // Helper: Format ngày giờ Việt Nam
+
   const formatDate = (timestamp) => {
     return new Date(timestamp * 1000).toLocaleString('vi-VN', {
       year: 'numeric',
@@ -50,7 +58,7 @@ const ElectionCard = ({ election, hasVoted = false }) => {
 
   return (
     <Card className="election-card" hoverable>
-      {/* Header: Title & Badge */}
+      {}
       <div className="election-card-header">
         <h3 className="election-card-title">
           {election.title || election.name || 'Cuộc bầu cử'}
@@ -58,7 +66,7 @@ const ElectionCard = ({ election, hasVoted = false }) => {
         <Badge variant={status.variant} size="small">{status.label}</Badge>
       </div>
 
-      {/* Countdown (chỉ hiện khi đang diễn ra) */}
+      {}
       {status.type === 'live' && (
         <div className="election-card-countdown">
           <svg className="countdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -69,7 +77,7 @@ const ElectionCard = ({ election, hasVoted = false }) => {
         </div>
       )}
 
-      {/* Info Grid */}
+      {}
       <div className="election-card-info">
         <div className="info-row">
           <span className="info-label">Bắt đầu:</span>
@@ -79,8 +87,8 @@ const ElectionCard = ({ election, hasVoted = false }) => {
           <span className="info-label">Kết thúc:</span>
           <span className="info-value">{formatDate(election.endTime)}</span>
         </div>
-        
-        {/* Số lượng phiếu bầu (nếu có) */}
+
+        {}
         {election.totalVotes !== undefined && (
           <div className="info-row highlight">
             <span className="info-label">Đã bỏ phiếu:</span>
@@ -89,14 +97,14 @@ const ElectionCard = ({ election, hasVoted = false }) => {
         )}
       </div>
 
-      {/* Progress Bar (chỉ hiện khi đang diễn ra) */}
+      {}
       {status.type === 'live' && (
         <div className="election-card-progress">
           <div className="progress-track">
-            <div 
-              className="progress-fill" 
-              style={{ 
-                width: `${Math.min((election.totalVotes || 0) / (election.totalVoters || 1) * 100, 100)}%` 
+            <div
+              className="progress-fill"
+              style={{
+                width: `${Math.min((election.totalVotes || 0) / (election.totalVoters || 1) * 100, 100)}%`
               }}
             />
           </div>
@@ -107,7 +115,7 @@ const ElectionCard = ({ election, hasVoted = false }) => {
         </div>
       )}
 
-      {/* Action Buttons */}
+      {}
       <div className="election-card-actions">
         {status.type === 'live' && !hasVoted && (
           <Link to={`/voter/vote/${election.electionAddress || election.address}`} className="w-full">
@@ -116,13 +124,13 @@ const ElectionCard = ({ election, hasVoted = false }) => {
             </Button>
           </Link>
         )}
-        
+
         {status.type === 'live' && hasVoted && (
           <Button variant="outline" size="medium" disabled className="w-full">
             Đã bỏ phiếu
           </Button>
         )}
-        
+
         {status.type === 'closed' && (
           <Link to={`/voter/results?election=${election.electionAddress || election.address}`} className="w-full">
             <Button variant="secondary" size="medium" className="w-full">
@@ -130,7 +138,7 @@ const ElectionCard = ({ election, hasVoted = false }) => {
             </Button>
           </Link>
         )}
-        
+
         {status.type === 'upcoming' && (
           <Button variant="ghost" size="medium" disabled className="w-full">
             Chưa bắt đầu
@@ -148,6 +156,7 @@ ElectionCard.propTypes = {
     name: PropTypes.string,
     startTime: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
     endTime: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+    status: PropTypes.string,
     totalVotes: PropTypes.number,
     totalVoters: PropTypes.number,
     electionAddress: PropTypes.string,

@@ -51,6 +51,6 @@ class KYCResponse(BaseModel):
     submitted_at: datetime
     reviewed_at: Optional[datetime] = None
     reviewed_by: Optional[int] = None
-    
+
     class Config:
         from_attributes = True

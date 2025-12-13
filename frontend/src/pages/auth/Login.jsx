@@ -22,7 +22,7 @@ const Login = () => {
 
   const validate = () => {
     const newErrors = {};
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'Vui lòng nhập email';
     } else {
@@ -31,13 +31,13 @@ const Login = () => {
         newErrors.email = 'Email không hợp lệ';
       }
     }
-    
+
     if (!formData.password) {
       newErrors.password = 'Vui lòng nhập mật khẩu';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Mật khẩu phải có ít nhất 6 ký tự';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -52,11 +52,11 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!validate()) {
       return;
     }
-    
+
     setIsLoading(true);
     setErrors({});
 
@@ -64,13 +64,13 @@ const Login = () => {
       const result = await login(formData.email, formData.password);
       if (result.success) {
         toast.success('Đăng nhập thành công!');
-        
+
         if (formData.rememberMe) {
           localStorage.setItem('rememberEmail', formData.email);
         } else {
           localStorage.removeItem('rememberEmail');
         }
-        
+
         window.setTimeout(() => {
           const role = result.user.role;
           if (role === 'ADMIN' || role === 'SUPER_ADMIN') {
@@ -174,9 +174,6 @@ const Login = () => {
                 label="Ghi nhớ đăng nhập"
                 disabled={isLoading}
               />
-              <Link to="/auth/forgot-password" className="forgot-password-link">
-                Quên mật khẩu?
-              </Link>
             </div>
 
             {errors.submit && (

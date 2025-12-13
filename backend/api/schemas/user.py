@@ -37,7 +37,7 @@ class UserResponse(UserBase):
     is_blocked: bool
     created_at: datetime
     updated_at: datetime
-    
+
     class Config:
         from_attributes = True
         use_enum_values = True
